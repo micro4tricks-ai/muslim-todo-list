@@ -98,6 +98,10 @@
       const books = index.books.filter((b) => shelfOf(b) === kind)
         .sort((a, b) => (kind === 'tr' ? langName(a).localeCompare(langName(b), I.locale) : 0) || a.title.localeCompare(b.title, 'ar') || a.id.localeCompare(b.id));
       if (!books.length) continue;
+      // Several editions of one language: number them (1, 2, …) so the cards are told apart.
+      const sameLang = {};
+      for (const b of books) (sameLang[b.lang] = sameLang[b.lang] || []).push(b.id);
+      const editionOf = (b) => (kind === 'tr' && sameLang[b.lang].length > 1 ? ` · ${I.num(sameLang[b.lang].indexOf(b.id) + 1)}` : '');
       const sec = el('section', 'fb-shelf');
       const shelfCards = [];
       const grid1 = el('div', 'fb-grid');
@@ -108,7 +112,7 @@
         img.src = coverUrl(b); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
         const place = M.places[b.id];
         // On the translations shelf the language is the name; elsewhere the book's own title.
-        const name = el('b', '', kind === 'tr' ? langName(b) : b.title);
+        const name = el('b', '', kind === 'tr' ? langName(b) + editionOf(b) : b.title);
         name.dir = 'auto'; // an Arabic title reads right to left in any interface
         c.append(img, name, el('span', '', `${I.num(b.pages)} ${T('صفحة')}`));
         if (place) c.append(el('small', 'lib-at', `${T('وقفت عند')} ${T('صفحة')} ${I.num(place.p)}`));
