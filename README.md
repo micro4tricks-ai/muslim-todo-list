@@ -4,7 +4,7 @@
 
 # Muslim Activity · مهام المسلم
 
-**Plan your day around the prayers — the Quran, hadith, Quran radio and live TV from Makkah and Madinah, adhkar, tasks and focus, in Arabic and English.**
+**Plan your day around the prayers — the Quran, hadith, Quran radio and live TV from Makkah and Madinah, adhkar, tasks and focus, in six languages.**
 
 **نظّم يومك حول الصلاة: المصحف، والحديث، وإذاعات القرآن، والبث المباشر من الحرمين، والأذكار، والمهام والتركيز.**
 
@@ -72,7 +72,17 @@
 
 A calm daily companion built around the five prayers, made as an ongoing charity (*sadaqa jariya*): **free, with no ads and no tracking**. A watch-face clock shows the next prayer, sunrise and sunset, the moon and the Hijri and Gregorian dates. Around it: the full Mushaf with nine tafsirs, the six hadith books and more, Quran radio and live TV from the Two Holy Mosques, adhkar, a Hijri calendar with Sunnah fasting reminders, and a day of tasks, habits and focus sessions.
 
-It runs in any browser, installs as an app on phones, tablets and computers, works offline after the first visit, and can sync between your devices. It opens in Arabic; one switch turns everything to English.
+It runs in any browser, installs as an app on phones, tablets and computers, works offline after the first visit, and can sync between your devices. It opens in Arabic; one switch turns everything to English, Spanish, Indonesian, Turkish or Urdu.
+
+## What's new since 2.8
+
+| | |
+|---|---|
+| 🌍 **Six interface languages (2.9)** | Arabic and English, plus Spanish, Indonesian, Turkish and Urdu. |
+| 📖 **48 translated Mushafs that turn like paper (2.11–2.20)** | Scanned and translated Mushafs in many languages (Russian, German, Chinese, French, Bengali, Persian, Hausa and more) as flip-books, with a page-turn sound, bookmarks with notes that sync, and a recited translation after each verse in 8 languages. |
+| 🎓 **The teaching Mushaf (2.18)** | On a wide screen each page's tafsir beside it, verse by verse, with the verse being recited lit; a reciter picker; the Husary teaching switch. |
+| 🔎 **Search (2.15–2.16)** | Quran search with every result, words in any order and form; library search by title or author, and 32 more books from the Shamela packs. |
+| 📺 **Android TV (2.19)** | The app on the TV's home screen, driven by the remote's arrows. |
 
 ## What's new in 2.x
 
@@ -125,7 +135,7 @@ It runs in any browser, installs as an app on phones, tablets and computers, wor
 | ✅ | **Tasks and focus** | Tasks with subtasks and time tracking, the day split by prayer; a Pomodoro timer, full-screen focus mode, useful breaks, sticky notes, review cards with spaced repetition, habits with streaks, and a report with charts. |
 | 🎧 | **Focus sounds** | 32 recordings (rain, nature, places, noise…) to mix, plus your own music folder; fetched once and kept on the phone. |
 | ⚙️ | **Settings, fonts, dark mode** | One Settings screen; 9 Arabic and 5 English interface fonts; light, dark or following the device; four text sizes. |
-| 🌐 | **Arabic ⇄ English** | Full RTL/LTR switch. Direct English link: `/en/` or `?lang=en`. |
+| 🌐 | **Six languages** | Arabic, English, Spanish, Indonesian, Turkish and Urdu, with a full RTL/LTR switch. Direct English link: `/en/` or `?lang=en`. |
 | 🔄 | **Sync** | Email and password sign-in; tasks and settings sync across devices through Supabase. |
 
 ## Install
@@ -136,7 +146,7 @@ Step-by-step page for every device: **[install.html](https://micro4tricks-ai.git
 |---|---|
 | **Android** | Download the [APK from the site](https://micro4tricks-ai.github.io/muslim-todo-list/muslim-todo-list.apk) (also on the [releases page](https://github.com/micro4tricks-ai/muslim-todo-list/releases/latest)). Updates arrive inside the app (Settings → About). |
 | **iPhone / iPad** | In Safari: Share → "Add to Home Screen". |
-| **Computer** | The "Install the app" button above the task list, or the install icon in the address bar. |
+| **Computer** | The Windows and macOS installers from the [install page](https://micro4tricks-ai.github.io/muslim-todo-list/install.html), or the "Install the app" button above the task list. |
 
 After the first visit the app works offline (`sw.js`); the radio, live TV and recitations need the internet.
 
@@ -244,6 +254,14 @@ The code is released under the [MIT License](LICENSE). Texts, recordings, broadc
 <div dir="rtl">
 
 **مهام المسلم** رفيق يومي هادئ مبني حول الصلوات الخمس، معمول **صدقة جارية: مجاني بالكامل، بلا إعلانات وبلا تتبّع**. ساعة عقارب تعرض الصلاة القادمة، والشروق والغروب، والقمر، والتاريخ الهجري والميلادي، وحولها كل ما يحتاجه المسلم في يومه.
+
+### الجديد منذ ٢٫٨
+
+- **ست لغات للواجهة (٢٫٩):** العربية والإنجليزية، والإسبانية والإندونيسية والتركية والأردية.
+- **٤٨ مصحفاً مترجماً تتقلّب صفحاته كالورق (٢٫١١–٢٫٢٠):** مصاحف مصوّرة بلغات كثيرة، مع صوت قلب الصفحة، وعلامات بملاحظات تتزامن، وترجمة مقروءة بعد كل آية بـ٨ لغات.
+- **المصحف المعلّم (٢٫١٨):** على الشاشة العريضة يظهر تفسير كل صفحة بجانبها آية آية، وتُضاء الآية المتلوّة.
+- **البحث (٢٫١٥–٢٫١٦):** بحث في القرآن بكل النتائج، وبحث في المكتبة بالعنوان أو المؤلف، و٣٢ كتاباً إضافياً من حزم الشاملة.
+- **أندرويد TV (٢٫١٩):** التطبيق على الشاشة الرئيسية للتلفاز بأسهم الريموت.
 
 ### الجديد في الإصدار ٢
 
