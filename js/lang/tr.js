@@ -1082,6 +1082,8 @@ window.noonI18n.use({
   'حفظ التذكير': 'Hatırlatıcıyı kaydet',
   'حذف التذكير': 'Hatırlatıcıyı sil',
   'حُذف التذكير.': 'Hatırlatıcı silindi.',
+  'حُذف من المحفوظ.': 'Ezberlerinden silindi.',
+  'تراجع': 'Geri al',
   'اكتب نص التذكير.': 'Size neyi hatırlatacağımı yazın.',
   'اختر وقتاً قادماً.': 'Henüz gelmemiş bir zaman seçin.',
   'سأذكّرك': 'Hatırlatma ayarlandı –',
