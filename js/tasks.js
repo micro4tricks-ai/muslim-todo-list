@@ -858,7 +858,7 @@
   });
 
   // ---- tick ----
-  let lastSlot = null;
+  let lastSlot = null, lastLive = 0;
   function tick() {
     if (F.day !== dayKey()) { F.day = dayKey(); F.count = 0; }
     if (F.running && Date.now() >= F.endEpoch) {
@@ -873,8 +873,11 @@
     // Move the "now" label when the next prayer comes in.
     const slotNow = (slotTimes() || {}).current;
     if (slotNow !== lastSlot) { lastSlot = slotNow; render(); return; }
-    renderLive();
-    if (Date.now() - lastSave > 5000) save();
+    // Nothing running: no figure on the screen moves by the second and there is nothing to save.
+    if (!F.running && !isTracking() && Date.now() - lastLive < 30000) return;
+    lastLive = Date.now();
+    if (!document.hidden) renderLive();
+    if ((F.running || isTracking()) && Date.now() - lastSave > 5000) save();
   }
   setInterval(tick, 500);
   document.addEventListener('visibilitychange', () => { commitTracking(); save(); });

@@ -13,14 +13,15 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const LINK = /(src|href)="((?:js|fonts)\/[^"?]+\.(?:js|css))\?v=[^"]*"/g;
+const byI18n = (dir) => [...readdirSync(path.join(dir, 'js/lang')).sort().map((l) => `js/lang/${l}`), 'js/adhkar-i18n.js'];
 const short = (hash) => hash.digest('hex').slice(0, 10);
 
 export function stampSite(dir) {
   const read = (f) => readFileSync(path.join(dir, f));
   const fingerprint = (f) => {
     const h = createHash('sha256').update(read(f));
-    // js/i18n.js asks for js/lang/<code>.js with its own ?v=, so its fingerprint covers those too.
-    if (f === 'js/i18n.js') for (const l of readdirSync(path.join(dir, 'js/lang')).sort()) h.update(read(`js/lang/${l}`));
+    // js/i18n.js asks for the files of a language with its own ?v=, so its fingerprint covers those too.
+    if (f === 'js/i18n.js') for (const l of byI18n(dir)) h.update(read(l));
     return short(h);
   };
   const stamps = {};
@@ -29,9 +30,7 @@ export function stampSite(dir) {
     return `${attr}="${f}?v=${stamps[f]}"`;
   });
   if (!stamps['js/i18n.js'] || Object.keys(stamps).length < 20) throw new Error('index.html: its scripts were not found');
-  for (const l of readdirSync(path.join(dir, 'js/lang'))) {
-    if (!stamps[`js/lang/${l}`]) stamps[`js/lang/${l}`] = stamps['js/i18n.js'];
-  }
+  for (const l of byI18n(dir)) if (!stamps[l]) stamps[l] = stamps['js/i18n.js'];
   const sw = read('sw.js').toString('utf8');
   // With each, the fingerprint of its contents alone, which sw.js checks before it keeps a file.
   const sums = Object.fromEntries(Object.entries(stamps).map(([f, v]) => [f, [v, short(createHash('sha256').update(read(f)))]]));

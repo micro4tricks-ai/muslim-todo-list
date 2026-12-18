@@ -56,13 +56,13 @@ test('the published copy: each file by its own contents, and sw.js knows the sam
     appendFileSync(path.join(b, 'js/nav.js'), '\n// changed');
     appendFileSync(path.join(b, 'js/lang/en.js'), '\n// changed');
     const x = stampSite(a), y = stampSite(b);
-    const changed = Object.keys(x).filter((f) => x[f] !== y[f] && !f.startsWith('js/lang/'));
-    assert.deepEqual(changed.sort(), ['js/i18n.js', 'js/nav.js'], 'only the changed files get a new stamp (i18n.js for its dictionaries)');
+    const changed = Object.keys(x).filter((f) => x[f] !== y[f] && !f.startsWith('js/lang/') && f !== 'js/adhkar-i18n.js');
+    assert.deepEqual(changed.sort(), ['js/i18n.js', 'js/nav.js'], 'only the changed files get a new stamp (i18n.js for the language files it asks for)');
     const page = readFileSync(path.join(a, 'index.html'), 'utf8');
     assert.ok(!page.includes(`?v=${scripts[0].v}"`), 'a file kept the app version');
     const isStamped = worker(readFileSync(path.join(a, 'sw.js'), 'utf8'));
     for (const s of scripts) assert.ok(page.includes(`"${s.file}?v=${x[s.file]}"`) && isStamped(`${s.file}?v=${x[s.file]}`), s.file);
-    assert.equal(isStamped(`js/lang/en.js?v=${x['js/i18n.js']}`), true);
+    for (const f of ['js/lang/en.js', 'js/adhkar-i18n.js']) assert.equal(isStamped(`${f}?v=${x['js/i18n.js']}`), true, f);
     assert.equal(isStamped('js/nav.js?v=0000000000'), false);
     assert.equal(isStamped('js/nav.js'), false);
   } finally { rmSync(a, { recursive: true, force: true }); rmSync(b, { recursive: true, force: true }); }

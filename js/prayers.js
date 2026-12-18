@@ -118,5 +118,5 @@
   let last = dayKey();
   setInterval(() => { if (last !== dayKey()) { last = dayKey(); render(); } }, 60000);
   window.noonPrayers = { mark: (p, s) => mark(p, s), score, get: (k) => (S.log[k] || {}) };
-  render();
+  if (!root.closest('.view').hidden) render(); // else when the section opens (noon-view above)
 })();

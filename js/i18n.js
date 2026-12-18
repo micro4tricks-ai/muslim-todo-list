@@ -152,7 +152,10 @@
   // can't be deferred: a deferred script can't write into the page.
   const me = document.currentScript;
   const src = me && me.src ? me.src.replace(/i18n\.js(\?.*)?$/, `lang/${lang}.js$1`) : `js/lang/${lang}.js`;
-  document.write(`<script src="${src.replace(/"/g, '&quot;')}" defer><\/script>`);
+  const write = (s) => document.write(`<script src="${s.replace(/"/g, '&quot;')}" defer><\/script>`);
+  write(src);
+  // The adhkar's own translations: for the languages that have them (English is in js/adhkar-data.js).
+  if (lang !== 'en') write(src.replace(/lang\/\w+\.js/, 'adhkar-i18n.js'));
 
   function translatePage() {
     if (has(document.title)) document.title = dict[document.title];
