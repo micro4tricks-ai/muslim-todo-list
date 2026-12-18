@@ -1,0 +1,277 @@
+{
+  "label": "live, phase 2",
+  "url": "https://micro4tricks-ai.github.io/muslim-todo-list/",
+  "when": "2026-12-18T22:15:32.938Z",
+  "runs": 5,
+  "profile": "Chromium 412x900, CPU 4x slower, 150 ms RTT, 1.6 Mbps down",
+  "median": {
+    "cold": {
+      "fcp": 720,
+      "dcl": 4916,
+      "load": 5232,
+      "maxScriptsAtOnce": 60,
+      "transferKB": 753
+    },
+    "warm": {
+      "fcp": 228,
+      "dcl": 979,
+      "load": 1096,
+      "maxScriptsAtOnce": 25
+    },
+    "warmEn": {
+      "fcp": 264,
+      "dcl": 889,
+      "load": 1052
+    },
+    "mushafTab": 695,
+    "flipList": 618,
+    "listenTab": 858
+  },
+  "stuck": {
+    "mushafTab": 0,
+    "flipList": 0,
+    "listenTab": 0
+  },
+  "runsDetail": [
+    {
+      "run": 1,
+      "cold": {
+        "fcp": 980,
+        "dcl": 5058,
+        "load": 5577,
+        "scripts": 61,
+        "maxScriptsAtOnce": 60,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 751
+      },
+      "swControlled": true,
+      "warm": {
+        "fcp": 192,
+        "dcl": 797,
+        "load": 828,
+        "scripts": 61,
+        "maxScriptsAtOnce": 37,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 0
+      },
+      "mushafTab": 695,
+      "mushafModes": [
+        "المصحف المعلّم",
+        "مصاحف مترجمة ومصوّرة",
+        "التسميع والحفظ",
+        "متابعة الحفظ",
+        "الختمة الجماعية"
+      ],
+      "mushafSkeleton": false,
+      "flipList": 1339,
+      "listenTab": 1249,
+      "warmEn": {
+        "fcp": 148,
+        "dcl": 889,
+        "load": 1052,
+        "scripts": 62,
+        "maxScriptsAtOnce": 1,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 0,
+        "blockingOverlap": null,
+        "transferKB": 0
+      }
+    },
+    {
+      "run": 2,
+      "cold": {
+        "fcp": 680,
+        "dcl": 4477,
+        "load": 5041,
+        "scripts": 61,
+        "maxScriptsAtOnce": 60,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 753
+      },
+      "swControlled": true,
+      "warm": {
+        "fcp": 96,
+        "dcl": 412,
+        "load": 465,
+        "scripts": 61,
+        "maxScriptsAtOnce": 60,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 0
+      },
+      "mushafTab": 447,
+      "mushafModes": [
+        "المصحف المعلّم",
+        "مصاحف مترجمة ومصوّرة",
+        "التسميع والحفظ",
+        "متابعة الحفظ",
+        "الختمة الجماعية"
+      ],
+      "mushafSkeleton": false,
+      "flipList": 564,
+      "listenTab": 472,
+      "warmEn": {
+        "fcp": 144,
+        "dcl": 727,
+        "load": 737,
+        "scripts": 62,
+        "maxScriptsAtOnce": 1,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 0,
+        "blockingOverlap": null,
+        "transferKB": 0
+      }
+    },
+    {
+      "run": 3,
+      "cold": {
+        "fcp": 720,
+        "dcl": 5249,
+        "load": 5450,
+        "scripts": 61,
+        "maxScriptsAtOnce": 60,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 753
+      },
+      "swControlled": true,
+      "warm": {
+        "fcp": 388,
+        "dcl": 1233,
+        "load": 1263,
+        "scripts": 61,
+        "maxScriptsAtOnce": 8,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 0
+      },
+      "mushafTab": 713,
+      "mushafModes": [
+        "المصحف المعلّم",
+        "مصاحف مترجمة ومصوّرة",
+        "التسميع والحفظ",
+        "متابعة الحفظ",
+        "الختمة الجماعية"
+      ],
+      "mushafSkeleton": false,
+      "flipList": 532,
+      "listenTab": 858,
+      "warmEn": {
+        "fcp": 264,
+        "dcl": 839,
+        "load": 979,
+        "scripts": 62,
+        "maxScriptsAtOnce": 1,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 0,
+        "blockingOverlap": null,
+        "transferKB": 0
+      }
+    },
+    {
+      "run": 4,
+      "cold": {
+        "fcp": 720,
+        "dcl": 4916,
+        "load": 5232,
+        "scripts": 61,
+        "maxScriptsAtOnce": 60,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 753
+      },
+      "swControlled": true,
+      "warm": {
+        "fcp": 228,
+        "dcl": 1313,
+        "load": 1371,
+        "scripts": 61,
+        "maxScriptsAtOnce": 19,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 0
+      },
+      "mushafTab": 728,
+      "mushafModes": [
+        "المصحف المعلّم",
+        "مصاحف مترجمة ومصوّرة",
+        "التسميع والحفظ",
+        "متابعة الحفظ",
+        "الختمة الجماعية"
+      ],
+      "mushafSkeleton": false,
+      "flipList": 767,
+      "listenTab": 919,
+      "warmEn": {
+        "fcp": 276,
+        "dcl": 1052,
+        "load": 1101,
+        "scripts": 62,
+        "maxScriptsAtOnce": 1,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 0,
+        "blockingOverlap": null,
+        "transferKB": 0
+      }
+    },
+    {
+      "run": 5,
+      "cold": {
+        "fcp": 668,
+        "dcl": 4776,
+        "load": 5088,
+        "scripts": 61,
+        "maxScriptsAtOnce": 60,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 753
+      },
+      "swControlled": true,
+      "warm": {
+        "fcp": 228,
+        "dcl": 979,
+        "load": 1096,
+        "scripts": 61,
+        "maxScriptsAtOnce": 25,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 0
+      },
+      "mushafTab": 599,
+      "mushafModes": [
+        "المصحف المعلّم",
+        "مصاحف مترجمة ومصوّرة",
+        "التسميع والحفظ",
+        "متابعة الحفظ",
+        "الختمة الجماعية"
+      ],
+      "mushafSkeleton": false,
+      "flipList": 618,
+      "listenTab": 782,
+      "warmEn": {
+        "fcp": 308,
+        "dcl": 1012,
+        "load": 1103,
+        "scripts": 62,
+        "maxScriptsAtOnce": 1,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 0,
+        "blockingOverlap": null,
+        "transferKB": 0
+      }
+    }
+  ]
+}
