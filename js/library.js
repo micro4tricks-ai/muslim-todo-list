@@ -836,5 +836,5 @@
     _data: { gz, url: bookUrl, shelfBook, book: anyBook, pageLabel, norm, MARKS, state: () => S, save,
       showBook: (slug) => { window.noonUI.go('library'); go(String(slug).startsWith('h:') ? { name: 'book', book: slug.slice(2) } : { name: 'shelf', slug }); } }
   };
-  render();
+  if (!root.hidden) render(); // else when the section opens (noon-view above)
 })();
