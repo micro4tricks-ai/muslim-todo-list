@@ -1,15 +1,21 @@
 // ---------- Offline support for the installed app (PWA) ----------
-// Page files: network first, so every visit gets the newest version, with the
-// saved copy as the fallback when there is no connection.
+// The page itself: network first, so every visit gets the newest version, with the saved copy as the
+// fallback when there is no connection. Its scripts and styles carry a fingerprint of their contents
+// on the published site (tools/stamp_site.mjs): the saved copy at once, the network only for a new one.
 // Sound recordings: saved the first time they play, then served from the device.
 const VERSION = 'v67';
-const SHELL = 'shell-' + VERSION;
+// Both filled in on the published site by tools/stamp_site.mjs; empty in the repository, where every
+// file is asked for from the network first. STAMPS: file -> [its ?v=, the start of its contents' SHA-256].
+// BUILD: one per published page.
+const STAMPS = {};
+const BUILD = '';
+const SHELL = 'shell-' + VERSION + BUILD;
 const MEDIA = 'media-v1';
 const QURAN = 'quran-v1'; // the Mushaf texts: large and fixed, so kept once fetched
 const LIBRARY = 'library-v1'; // hadith chapters, tafsirs and the full books (books/), kept once read
 const SAVED = 'saved-v1'; // the parts of books kept whole (js/book-reader.js): never trimmed
 const LISTEN = 'listen-v1'; // the station and reciter lists, kept by js/listen.js itself
-const OURS = /^(shell|media|quran|library|saved|listen|sounds)-v\d+$/; // every cache name this app uses
+const OURS = /^(shell|media|quran|library|saved|listen|sounds)-v\d+(-[0-9a-f]+)?$/; // every cache name this app uses
 const FILES = [
   './', 'index.html', 'en/', 'install.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
@@ -45,7 +51,22 @@ const FILES = [
 ];
 
 self.addEventListener('install', (ev) => {
-  ev.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  ev.waitUntil((async () => {
+    const cache = await caches.open(SHELL);
+    // A file whose fingerprint is already saved (by the build before) is copied, not downloaded again.
+    const missing = [];
+    await Promise.all(FILES.map(async (f) => {
+      if (!STAMPS[f]) { missing.push(f); return; }
+      const url = `${f}?v=${STAMPS[f][0]}`;
+      const hit = await caches.match(url);
+      // Checked too: the worker before this one saves files under stamps it doesn't know.
+      if (hit && await isWhole(f, hit)) { await cache.put(url, hit); return; }
+      const res = await fetchWhole(f, url, cache);
+      if (!res.ok) throw new Error(`${f}: ${res.status}`);
+    }));
+    await cache.addAll(missing);
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', (ev) => {
   ev.waitUntil((async () => {
@@ -82,8 +103,43 @@ self.addEventListener('fetch', (ev) => {
   if (/\/mushafs\/[^/]+\/p\d+\.webp$/.test(url.pathname)) return;
   if (/\/mushafs\/[^/]+\/cover\.webp$/.test(url.pathname)) { ev.respondWith(cacheFirst(req, LIBRARY)); return; }
   if (/\/books\/.+\.json\.gz$/.test(url.pathname)) { ev.respondWith(cacheFirst(req, LIBRARY)); return; } // the books never change once built
+  if (isStamped(url)) { ev.respondWith(stamped(req, url)); return; }
   ev.respondWith(networkFirst(req, SHELL));
 });
+// Asked for with exactly the fingerprint this build knows.
+const fileOf = (url) => { const base = new URL('./', location.href).pathname; return url.pathname.startsWith(base) ? url.pathname.slice(base.length) : ''; };
+function isStamped(url) {
+  const v = url.searchParams.get('v'), s = STAMPS[fileOf(url)];
+  return !!v && !!s && s[0] === v;
+}
+// GitHub Pages' servers ignore ?v= and can hand out the file of the build before for a while after
+// publishing, so a file is kept under its fingerprint only when its contents match it.
+async function isWhole(file, res) {
+  const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', await res.clone().arrayBuffer()));
+  return [...sum].map((b) => b.toString(16).padStart(2, '0')).join('').startsWith(STAMPS[file][1]);
+}
+// Asks for a file, once more past the browser's own cache if what came is another build's, and
+// saves it when it is the right one. What came is handed back either way.
+async function fetchWhole(file, req, cache) {
+  for (const how of ['default', 'reload']) {
+    const res = await fetch(req, { cache: how });
+    const whole = res.status === 200 && await isWhole(file, res);
+    if (whole) await cache.put(req, res.clone());
+    if (whole || !res.ok || how === 'reload') return res;
+  }
+}
+async function stamped(req, url) {
+  const cache = await caches.open(SHELL);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  try {
+    return await fetchWhole(fileOf(url), req, cache);
+  } catch (e) {
+    const other = await cache.match(req, { ignoreSearch: true });
+    if (other) return other;
+    throw e;
+  }
+}
 
 // Browsing copies only: a book kept whole also sits in SAVED, which is never trimmed.
 const LIBRARY_MAX = 3000;
@@ -107,7 +163,8 @@ async function cacheFirst(req, cacheName) {
 async function networkFirst(req, cacheName) {
   const cache = await caches.open(cacheName);
   const key = stripSearch(req);
-  const saved = () => cache.match(key).then(async (hit) => hit
+  // A script saved under another fingerprint is better than none.
+  const saved = () => cache.match(key).then(async (hit) => hit || await cache.match(key, { ignoreSearch: true })
     || (req.mode === 'navigate' && (/\/en\//.test(new URL(req.url).pathname) && await cache.match('./en/') || cache.match('./'))));
   const net = fetch(req).then((res) => {
     if (res.ok && res.type !== 'opaque') cache.put(key, res.clone());
@@ -122,10 +179,10 @@ async function networkFirst(req, cacheName) {
     throw e;
   }
 }
-// "?lang=en" and the like open the same page, so they share one saved copy.
+// "?lang=en" and the like open the same page, so they share one saved copy; a script keeps its ?v=.
 function stripSearch(req) {
   const url = new URL(req.url);
-  if (url.origin !== location.origin || !url.search) return req;
+  if (url.origin !== location.origin || !url.search || /\.(js|css)$/.test(url.pathname)) return req;
   url.search = '';
   return new Request(url.href);
 }

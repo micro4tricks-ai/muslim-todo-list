@@ -54,6 +54,7 @@ jobs:
           tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName 2>/dev/null || echo v0.0.0)
           echo "{\"version\":\"${tag#v}\"}" > _site/version.json
           cat _site/version.json
+          node tools/stamp_site.mjs _site
           ls -la _site
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
