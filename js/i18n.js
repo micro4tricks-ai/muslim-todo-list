@@ -147,10 +147,15 @@
   document.documentElement.lang = lang;
   document.documentElement.dir = dir;
   if (isAr) return;
-  // The dictionary: written in now so it runs before the next script of the page.
+  // The dictionary: written in right here, so it comes before the page's other scripts. Deferred like
+  // them (deferred scripts run in the page's order), so they all download together. This file itself
+  // can't be deferred: a deferred script can't write into the page.
   const me = document.currentScript;
   const src = me && me.src ? me.src.replace(/i18n\.js(\?.*)?$/, `lang/${lang}.js$1`) : `js/lang/${lang}.js`;
-  document.write(`<script src="${src.replace(/"/g, '&quot;')}"><\/script>`);
+  const write = (s) => document.write(`<script src="${s.replace(/"/g, '&quot;')}" defer><\/script>`);
+  write(src);
+  // The adhkar's own translations: for the languages that have them (English is in js/adhkar-data.js).
+  if (lang !== 'en') write(src.replace(/lang\/\w+\.js/, 'adhkar-i18n.js'));
 
   function translatePage() {
     if (has(document.title)) document.title = dict[document.title];

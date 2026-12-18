@@ -9,8 +9,16 @@
   const root = document.getElementById('view-adhkar');
   const blank = () => ({ day: dayKey(), counts: {}, tasbeeh: { phrase: 0, n: 0 } });
   let S = load(KEY, blank());
+  // The morning and evening adhkar are one category, counted apart: "am-pm:am" and "am-pm:pm"
+  // (one count made the evening show as done once the morning was). Counts kept under the old
+  // "am-pm" (before 2.21, or from a device not yet updated) go to the morning, once.
+  const split = () => {
+    const c = S.counts || (S.counts = {});
+    if (c['am-pm']) { if (!c['am-pm:am']) c['am-pm:am'] = c['am-pm']; delete c['am-pm']; }
+  };
   const fresh = () => { if (S.day !== dayKey()) { const t = S.tasbeeh; S = blank(); S.tasbeeh = { phrase: t ? t.phrase : 0, n: 0 }; } };
   fresh();
+  split();
   const save = () => store(KEY, S);
   let open = null; // category id
   let audio = null;
@@ -21,7 +29,9 @@
     ['اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', 'Allahumma salli ala Muhammad'], ['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', 'Subhan Allahi wa bihamdihi']
   ];
 
-  const countOf = (cat, item) => ((S.counts[cat] || {})[item.id] || 0);
+  // Where a category's counts are kept: the morning/evening adhkar by the part of the day.
+  const slot = (cat) => (cat === 'am-pm' ? `am-pm:${period()}` : cat);
+  const countOf = (cat, item) => ((S.counts[slot(cat)] || {})[item.id] || 0);
   const progress = (cat) => {
     const c = DATA.find((x) => x.id === cat);
     const total = c.items.reduce((a, it) => a + it.repeat, 0);
@@ -62,7 +72,7 @@
     const head = el('div', 'view-head');
     head.append(button('btn btn-quiet', T('← كل الأذكار'), () => { stopAudio(); open = null; render(); }), el('h2', '', I.pick(c)));
     const p = progress(c.id);
-    head.append(button('btn btn-quiet', T('إعادة العد'), () => { S.counts[c.id] = {}; save(); render(); }));
+    head.append(button('btn btn-quiet', T('إعادة العد'), () => { S.counts[slot(c.id)] = {}; save(); render(); }));
     root.append(head);
     const bar = el('div', 'adhkar-progress');
     const fill = el('span'); fill.style.width = `${p.total ? Math.round((p.done / p.total) * 100) : 0}%`;
@@ -94,7 +104,8 @@
       const row = el('div', 'dhikr-row');
       const counter = button('dhikr-count', '', () => {
         if (countOf(c.id, it) >= it.repeat) return;
-        (S.counts[c.id] = S.counts[c.id] || {})[it.id] = countOf(c.id, it) + 1;
+        const k = slot(c.id);
+        (S.counts[k] = S.counts[k] || {})[it.id] = countOf(c.id, it) + 1;
         window.noonBuzz(12);
         save();
         const now = countOf(c.id, it);
@@ -167,8 +178,14 @@
 
   // The chosen category stays open across renders; refresh after midnight.
   window.addEventListener('noon-view', (ev) => { if (ev.detail.view !== 'adhkar') stopAudio(); });
-  setInterval(() => { if (S.day !== dayKey()) render(); }, 60000);
-  onRemote(KEY, () => { S = load(KEY, blank()); render(); });
+  // At Asr the morning adhkar give way to the evening ones: an open list is drawn again with its own counts.
+  let shownPeriod = period();
+  setInterval(() => {
+    const p = period();
+    if (S.day !== dayKey() || (p !== shownPeriod && open === 'am-pm')) render();
+    shownPeriod = p;
+  }, 60000);
+  onRemote(KEY, () => { S = load(KEY, blank()); split(); render(); });
   // The clock's tasbih slot counts on the same free counter.
   function tasbeehTap() {
     fresh();

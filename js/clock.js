@@ -22,24 +22,29 @@
     try {
       const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      return await res.json();
+      return await res.text();
     } finally {
       clearTimeout(timer);
     }
   }
 
+  // Time servers that answer a page from any site, the app's included (checked December 2026:
+  // worldtimeapi.org no longer connects, and timeapi.io is at times refused by the browser).
   const TIME_SOURCES = [
-    ['https://worldtimeapi.org/api/timezone/Etc/UTC', (j) => Date.parse(j.utc_datetime)],
-    ['https://timeapi.io/api/time/current/zone?timeZone=UTC', (j) => Date.parse(j.dateTime.replace(/Z?$/, 'Z'))]
+    // Akamai's time service: seconds since 1970, to the millisecond.
+    ['https://time.akamai.com/?ms', (t) => Number(t.trim()) * 1000],
+    // Cloudflare's trace page: a line "ts=1797625124.000".
+    ['https://www.cloudflare.com/cdn-cgi/trace', (t) => { const m = /(?:^|\n)ts=([\d.]+)/.exec(t); return m ? Number(m[1]) * 1000 : NaN; }],
+    ['https://timeapi.io/api/time/current/zone?timeZone=UTC', (t) => Date.parse(JSON.parse(t).dateTime.replace(/Z?$/, 'Z'))]
   ];
 
   async function syncInternetTime() {
     for (const [url, parse] of TIME_SOURCES) {
       try {
         const t0 = performance.now();
-        const json = await fetchWithTimeout(url, 4000);
+        const text = await fetchWithTimeout(url, 4000);
         const t1 = performance.now();
-        const serverMs = parse(json);
+        const serverMs = parse(text);
         if (!Number.isFinite(serverMs)) continue;
         // Server stamped roughly halfway through the round trip.
         offsetMs = serverMs - (EPOCH_ANCHOR + (t0 + t1) / 2);
@@ -79,7 +84,9 @@
     };
   }
 
-  syncInternetTime();
+  // Once the page has loaded (not while it loads), then every RESYNC_MS.
+  const firstSync = () => setTimeout(syncInternetTime, 1500);
+  if (document.readyState === 'complete') firstSync(); else addEventListener('load', firstSync, { once: true });
   setInterval(syncInternetTime, RESYNC_MS);
 
   // ---------- Looks: dial finishes and case metals ----------

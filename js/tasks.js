@@ -114,7 +114,10 @@
   function commitTracking() {
     if (!isTracking()) return;
     const t = taskById(S.track.taskId);
-    const now = Date.now();
+    // While a focus session runs, its task is credited up to the session's end at most: time away
+    // after it ended (the screen off, the app in the background) is not work on the task.
+    const F0 = S.focus;
+    const now = F0 && F0.running && F0.mode === 'focus' && F0.endEpoch ? Math.min(Date.now(), F0.endEpoch) : Date.now();
     if (t) {
       const k = dayKey();
       t.timeSpent[k] = (t.timeSpent[k] || 0) + Math.max(0, now - S.track.since);
@@ -184,7 +187,9 @@
     F.running = false;
     if (autoStart) focusStart();
   }
-  function focusFinish(counted) {
+  // late: the session ran out a while ago, unseen (the app was in the background): the break after it
+  // waits for a press, as after the page was closed, instead of starting now as if just ended.
+  function focusFinish(counted, late) {
     if (F.mode === 'focus') {
       if (counted) {
         F.count += 1;
@@ -193,8 +198,8 @@
           start: F.startEpoch, minutes: Math.round((F.endEpoch - F.startEpoch) / 60000),
           taskId: cur ? cur.id : null, taskTitle: cur ? cur.title : '' } }));
       }
-      stopTracking();
-      setMode(F.count > 0 && F.count % LONG_EVERY === 0 && counted ? 'long' : 'short', true);
+      stopTracking(); // credited up to the session's end (commitTracking)
+      setMode(F.count > 0 && F.count % LONG_EVERY === 0 && counted ? 'long' : 'short', !late);
     } else {
       setMode('focus', false);
     }
@@ -853,13 +858,14 @@
   });
 
   // ---- tick ----
-  let lastSlot = null;
+  let lastSlot = null, lastLive = 0;
   function tick() {
     if (F.day !== dayKey()) { F.day = dayKey(); F.count = 0; }
     if (F.running && Date.now() >= F.endEpoch) {
       const wasFocus = F.mode === 'focus';
-      focusFinish(true);
-      chime();
+      const late = Date.now() > F.endEpoch + 60000;
+      focusFinish(true, late);
+      if (!late) chime(); // no chime for a session that ended long ago
       save(); render();
       if (wasFocus) return;
     }
@@ -867,8 +873,11 @@
     // Move the "now" label when the next prayer comes in.
     const slotNow = (slotTimes() || {}).current;
     if (slotNow !== lastSlot) { lastSlot = slotNow; render(); return; }
-    renderLive();
-    if (Date.now() - lastSave > 5000) save();
+    // Nothing running: no figure on the screen moves by the second and there is nothing to save.
+    if (!F.running && !isTracking() && Date.now() - lastLive < 30000) return;
+    lastLive = Date.now();
+    if (!document.hidden) renderLive();
+    if ((F.running || isTracking()) && Date.now() - lastSave > 5000) save();
   }
   setInterval(tick, 500);
   document.addEventListener('visibilitychange', () => { commitTracking(); save(); });

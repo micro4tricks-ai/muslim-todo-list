@@ -129,7 +129,15 @@
         const r = el('div', 'hz-row');
         const txt = el('div', 'hz-text');
         txt.append(el('b', '', label(it)), el('small', '', `${T('المراجعة القادمة')}: ${when(it.due < today() ? today() : it.due)}`));
-        const del = button('link-btn danger', T('حذف'), () => { S.items = S.items.filter((x) => x !== it); save(); render(); });
+        // One tap deletes; «تراجع» in the message brings it back where it was (7 s).
+        const del = button('link-btn danger', T('حذف'), () => {
+          const at = S.items.indexOf(it);
+          S.items = S.items.filter((x) => x !== it); save(); render();
+          toast(T('حُذف من المحفوظ.'), { label: T('تراجع'), run: () => {
+            if (!S.items.includes(it)) S.items.splice(Math.min(at, S.items.length), 0, it);
+            save(); render();
+          } });
+        });
         r.append(txt, del);
         list.append(r);
       });

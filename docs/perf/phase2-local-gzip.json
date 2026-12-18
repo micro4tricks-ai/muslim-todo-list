@@ -1,0 +1,181 @@
+{
+  "label": "phase 2, published copy, compressed (local, relative only)",
+  "url": "http://localhost:8767/",
+  "when": "2026-12-18T21:56:20.364Z",
+  "runs": 3,
+  "profile": "Chromium 412x900, CPU 4x slower, 150 ms RTT, 1.6 Mbps down",
+  "median": {
+    "cold": {
+      "fcp": 596,
+      "dcl": 4905,
+      "load": 4981,
+      "maxScriptsAtOnce": 60,
+      "transferKB": 749
+    },
+    "warm": {
+      "fcp": 188,
+      "dcl": 357,
+      "load": 519,
+      "maxScriptsAtOnce": 60
+    },
+    "warmEn": {
+      "fcp": 240,
+      "dcl": 911,
+      "load": 1006
+    },
+    "mushafTab": 558,
+    "flipList": 686,
+    "listenTab": 880
+  },
+  "stuck": {
+    "mushafTab": 0,
+    "flipList": 0,
+    "listenTab": 0
+  },
+  "runsDetail": [
+    {
+      "run": 1,
+      "cold": {
+        "fcp": 640,
+        "dcl": 4898,
+        "load": 4981,
+        "scripts": 61,
+        "maxScriptsAtOnce": 60,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 749
+      },
+      "swControlled": true,
+      "warm": {
+        "fcp": 188,
+        "dcl": 823,
+        "load": 979,
+        "scripts": 61,
+        "maxScriptsAtOnce": 60,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 0
+      },
+      "mushafTab": 802,
+      "mushafModes": [
+        "المصحف المعلّم",
+        "مصاحف مترجمة ومصوّرة",
+        "التسميع والحفظ",
+        "متابعة الحفظ",
+        "الختمة الجماعية"
+      ],
+      "mushafSkeleton": false,
+      "flipList": 686,
+      "listenTab": 636,
+      "warmEn": {
+        "fcp": 240,
+        "dcl": 819,
+        "load": 988,
+        "scripts": 62,
+        "maxScriptsAtOnce": 1,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 0,
+        "blockingOverlap": null,
+        "transferKB": 0
+      }
+    },
+    {
+      "run": 2,
+      "cold": {
+        "fcp": 596,
+        "dcl": 4905,
+        "load": 4920,
+        "scripts": 61,
+        "maxScriptsAtOnce": 60,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 749
+      },
+      "swControlled": true,
+      "warm": {
+        "fcp": 200,
+        "dcl": 357,
+        "load": 519,
+        "scripts": 61,
+        "maxScriptsAtOnce": 60,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 0
+      },
+      "mushafTab": 558,
+      "mushafModes": [
+        "المصحف المعلّم",
+        "مصاحف مترجمة ومصوّرة",
+        "التسميع والحفظ",
+        "متابعة الحفظ",
+        "الختمة الجماعية"
+      ],
+      "mushafSkeleton": false,
+      "flipList": 571,
+      "listenTab": 880,
+      "warmEn": {
+        "fcp": 216,
+        "dcl": 935,
+        "load": 1006,
+        "scripts": 62,
+        "maxScriptsAtOnce": 1,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 0,
+        "blockingOverlap": null,
+        "transferKB": 0
+      }
+    },
+    {
+      "run": 3,
+      "cold": {
+        "fcp": 588,
+        "dcl": 4934,
+        "load": 5007,
+        "scripts": 61,
+        "maxScriptsAtOnce": 60,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 749
+      },
+      "swControlled": true,
+      "warm": {
+        "fcp": 96,
+        "dcl": 294,
+        "load": 368,
+        "scripts": 61,
+        "maxScriptsAtOnce": 60,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 1,
+        "blockingOverlap": 1,
+        "transferKB": 0
+      },
+      "mushafTab": 510,
+      "mushafModes": [
+        "المصحف المعلّم",
+        "مصاحف مترجمة ومصوّرة",
+        "التسميع والحفظ",
+        "متابعة الحفظ",
+        "الختمة الجماعية"
+      ],
+      "mushafSkeleton": false,
+      "flipList": 722,
+      "listenTab": 919,
+      "warmEn": {
+        "fcp": 256,
+        "dcl": 911,
+        "load": 1069,
+        "scripts": 62,
+        "maxScriptsAtOnce": 1,
+        "blockingScripts": 1,
+        "maxBlockingAtOnce": 0,
+        "blockingOverlap": null,
+        "transferKB": 0
+      }
+    }
+  ]
+}

@@ -1082,6 +1082,8 @@ window.noonI18n.use({
   'حفظ التذكير': 'Simpan pengingat',
   'حذف التذكير': 'Hapus pengingat',
   'حُذف التذكير.': 'Pengingat dihapus.',
+  'حُذف من المحفوظ.': 'Dihapus dari daftar hafalan.',
+  'تراجع': 'Urungkan',
   'اكتب نص التذكير.': 'Tulis apa yang perlu diingatkan.',
   'اختر وقتاً قادماً.': 'Pilih waktu yang belum lewat.',
   'سأذكّرك': 'Saya akan mengingatkan Anda',

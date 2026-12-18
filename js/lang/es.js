@@ -1082,6 +1082,8 @@ window.noonI18n.use({
   'حفظ التذكير': 'Guardar el recordatorio',
   'حذف التذكير': 'Eliminar el recordatorio',
   'حُذف التذكير.': 'Recordatorio eliminado.',
+  'حُذف من المحفوظ.': 'Eliminado de lo que has memorizado.',
+  'تراجع': 'Deshacer',
   'اكتب نص التذكير.': 'Escribe qué quieres que te recuerde.',
   'اختر وقتاً قادماً.': 'Elige una hora que aún no haya pasado.',
   'سأذكّرك': 'Te lo recordaré',
