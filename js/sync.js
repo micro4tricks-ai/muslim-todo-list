@@ -28,6 +28,9 @@
     'noon-sweep-library', 'noon-sweep-card-look', 'noon-sweep-prayers', 'noon-sweep-zakat', 'noon-sweep-hifz', 'noon-sweep-reminders',
     'noon-sweep-today', 'noon-sweep-mushafs'];
   const SETTINGS_KEYS = RELOAD_KEYS.concat(LIVE_KEYS);
+  // Saved on every tap or pause in typing (the adhkar counters, the tasbih, the notes): pushed 10 s
+  // after the first change, so a run of taps is one push and not one every 1.5 s.
+  const TAP_KEYS = ['noon-sweep-adhkar', 'noon-sweep-notes'];
   const META_KEY = 'noon-sweep-sync-meta';
   const OWNER_KEY = 'noon-sweep-sync-owner';   // the account this device's data was last synced with
   const BACKUP_KEY = 'noon-sweep-sync-backup'; // another account's data, kept when starting from this one's
@@ -231,7 +234,7 @@
       // Signed out, only a change of a value already stored is stamped (a real edit made offline still
       // wins); a first write (an app default on a fresh device) stays unstamped so the account's copy wins.
       if (k === TASKS_KEY) { if (syncing) onTasksSaved(); }
-      else if (prev !== v && (syncing || prev !== null)) { meta.ts[k] = Date.now(); saveMeta(); if (syncing) schedule(1500); }
+      else if (prev !== v && (syncing || prev !== null)) { meta.ts[k] = Date.now(); saveMeta(); if (syncing) schedule(TAP_KEYS.includes(k) ? 10000 : 1500); }
     };
   } catch (_) { /* storage unavailable: nothing to watch */ }
 
@@ -249,7 +252,11 @@
   function unsubscribe() {
     if (channel) { client.removeChannel(channel); channel = null; }
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && user) syncNow(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && user) syncNow();
+    // Leaving the app with a push still waiting (the counters' 10 s): send it now.
+    else if (document.hidden && pushTimer) { clearTimeout(pushTimer); pushTimer = null; syncNow(); }
+  });
   window.addEventListener('online', () => { if (user) syncNow(); });
 
   // ---- sign in / out ----
