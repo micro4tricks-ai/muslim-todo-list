@@ -178,7 +178,7 @@ async function oneRun(browser, i) {
       await pageShows(100);
       out.flipPage = Date.now() - t0;
     } catch (_) { out.flipPage = null; }
-    await page.click('.fb-x');
+    if (await page.isVisible('.fb-x')) await page.click('.fb-x');
     await page.waitForTimeout(500);
   }
 

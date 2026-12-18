@@ -942,9 +942,13 @@
     if (ev.detail.view === 'listen') { if (!rendered) render(); } else stopTv();
   });
   if (window.noonUI.currentView && window.noonUI.currentView() === 'listen') render();
-  // For those who use this tab, the stations are refreshed before they open it (the app does it in
-  // sendCatalog). Others' devices don't contact mp3quran.net until they do.
-  if (!NP && S.updatedAt) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { radios().catch(() => {}); }), 4000);
+  // On a device where this tab was used (its saved lists are there), the stations are refreshed before
+  // it is opened; the app does it in sendCatalog. Other devices don't contact mp3quran.net until then.
+  if (!NP && window.caches) {
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(() => {
+      caches.has('listen-v1').then((used) => used && radios()).catch(() => {});
+    }), 4000);
+  }
 
   // The first favourite station, for the «favourite station» card on the home screen.
   const favorite = () => (S.fav.length ? { id: S.fav[0], name: (S.favName || {})[S.fav[0]] || '' } : null);
