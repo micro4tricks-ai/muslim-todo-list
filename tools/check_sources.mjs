@@ -132,10 +132,18 @@ await check('Mosques near me (Overpass)', 'Tools › mosques', 'three servers, t
     return { ok: true, note: `first answer from ${host}` };
   } catch (_) { return { ok: false, note: 'no server answers' }; }
 }, true);
-await check('Clock correction (worldtimeapi.org / timeapi.io)', 'Clock accuracy', 'the website’s own clock, then the device clock', async () => {
-  const a = (await get('https://worldtimeapi.org/api/timezone/Etc/UTC')).ok;
-  const b = (await get('https://timeapi.io/api/time/current/zone?timeZone=UTC')).ok;
-  return { ok: a || b, note: `worldtimeapi ${a ? 'up' : 'down'}, timeapi.io ${b ? 'up' : 'down'}` };
+await check('Clock correction (time.akamai.com / Cloudflare / timeapi.io)', 'Clock accuracy', 'the website’s own clock, then the device clock', async () => {
+  // The sources js/clock.js asks, in its order; each must give a time within a minute of this machine's.
+  const near = (ms) => Number.isFinite(ms) && Math.abs(ms - Date.now()) < 60000;
+  const a = await get('https://time.akamai.com/?ms', { text: true });
+  const b = await get('https://www.cloudflare.com/cdn-cgi/trace', { text: true });
+  const c = await get('https://timeapi.io/api/time/current/zone?timeZone=UTC', { text: true });
+  const ok = [
+    a.ok && near(Number(String(a.body).trim()) * 1000),
+    b.ok && near(Number((/(?:^|\n)ts=([\d.]+)/.exec(String(b.body)) || [])[1]) * 1000),
+    c.ok && (() => { try { return near(Date.parse(JSON.parse(c.body).dateTime.replace(/Z?$/, 'Z'))); } catch (_) { return false; } })(),
+  ];
+  return { ok: ok.some(Boolean), note: `akamai ${ok[0] ? 'up' : 'down'}, cloudflare ${ok[1] ? 'up' : 'down'}, timeapi.io ${ok[2] ? 'up' : 'down'}` };
 }, true);
 
 const jsonAt = process.argv.indexOf('--json');
