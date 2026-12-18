@@ -583,6 +583,7 @@
     return { day: h.d, juz: Math.min(30, h.d), next };
   }
   window.noonSunnah = { ramadanNow, plan, eventsOn, hijri, settings: () => S, verseOfDay: (t) => verseOfDay(t || Date.now()) };
-  render();
+  // The calendar is drawn when opened (noon-view above), not behind another section while the page starts.
+  if (!root.hidden) render();
   strip();
 })();

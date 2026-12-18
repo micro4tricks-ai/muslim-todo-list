@@ -910,6 +910,8 @@ window.noonI18n.use({
   'حفظ التذكير': 'Save the reminder',
   'حذف التذكير': 'Delete the reminder',
   'حُذف التذكير.': 'Reminder deleted.',
+  'حُذف من المحفوظ.': 'Removed from what you have memorised.',
+  'تراجع': 'Undo',
   'اكتب نص التذكير.': 'Write what to remind you of.',
   'اختر وقتاً قادماً.': 'Pick a time that is still to come.',
   'سأذكّرك': 'I will remind you',
