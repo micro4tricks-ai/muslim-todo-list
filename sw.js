@@ -158,7 +158,7 @@ async function cacheFirst(req, cacheName) {
   }
   return res;
 }
-// The network, unless it takes over 4 s and a saved copy exists: then the copy, while the
+// The network, unless it takes over 2 s and a saved copy exists: then the copy, while the
 // download still goes on and refreshes it for next time.
 async function networkFirst(req, cacheName) {
   const cache = await caches.open(cacheName);
@@ -170,7 +170,7 @@ async function networkFirst(req, cacheName) {
     if (res.ok && res.type !== 'opaque') cache.put(key, res.clone());
     return res;
   });
-  const slow = new Promise((resolve) => setTimeout(resolve, 4000)).then(saved).then((hit) => hit || net);
+  const slow = new Promise((resolve) => setTimeout(resolve, 2000)).then(saved).then((hit) => hit || net);
   try {
     return await Promise.race([net, slow]);
   } catch (e) {

@@ -1,11 +1,11 @@
 // ---------- Listen: Quran radio, live TV, whole-surah recitations and audio tafsir ----------
-// The lists come from the open API of mp3quran.net on every visit (so their fixes arrive by
-// themselves) and are kept on the device for when there is no connection. live.json on the
+// The lists come from the open API of mp3quran.net. The copy kept on the device shows at once and is
+// refreshed on every visit, so their fixes arrive by themselves. live.json on the
 // website adds the TV channels and backup links, so a dead link is fixed there without an app
 // update. One player bar serves the audio and keeps playing while other tabs are open.
 (() => {
   'use strict';
-  const { T, I, $, el, button, load, store, toast } = window.noonUI;
+  const { T, I, $, el, button, load, store, toast, skeleton } = window.noonUI;
   const M = window.NOON_QURAN_META;
   const API = 'https://www.mp3quran.net/api/v3/';
   const KEY = 'noon-sweep-listen';
@@ -44,30 +44,46 @@
   }
 
   // ================= data =================
-  const got = new Map();
   function api(path, lang) {
-    const url = `${API}${path}${path.includes('?') ? '&' : '?'}language=${lang || ({ en: 'eng' }[I.lang] || I.lang)}`;
-    if (!got.has(url)) {
-      const p = kept(url);
-      p.catch(() => got.delete(url));
-      got.set(url, p);
-    }
-    return got.get(url);
+    return kept(`${API}${path}${path.includes('?') ? '&' : '?'}language=${lang || ({ en: 'eng' }[I.lang] || I.lang)}`);
   }
-  // Network first; the last good copy when offline.
-  async function kept(url) {
-    let box = null;
-    try { box = await caches.open('listen-v1'); } catch (_) { /* no Cache API here */ }
-    try {
-      const r = await fetch(url);
-      if (!r.ok) throw new Error(r.status);
-      if (box) box.put(url, r.clone()).catch(() => {});
-      return await r.json();
-    } catch (e) {
-      const hit = box && await box.match(url);
-      if (hit) return hit.json();
-      throw e;
+  // The copy saved on the device at once, while the network brings a newer one for the next time the
+  // list is drawn. With `wait`, the network is given that long (ms) first. Nothing saved: the network.
+  const asked = new Map(); // address -> this visit's download; a failed one is asked for again
+  const here = new Map();  // address -> the newest copy read so far
+  async function kept(url, wait = 0) {
+    if (!asked.has(url)) {
+      const p = download(url);
+      asked.set(url, p);
+      p.then((d) => here.set(url, d), () => asked.delete(url));
     }
+    const fresh = asked.get(url);
+    fresh.catch(() => {}); // the saved copy may already have been handed out
+    if (!here.has(url)) {
+      const old = await savedCopy(url);
+      if (old && !here.has(url)) here.set(url, old);
+    }
+    if (!here.has(url)) return fresh;
+    if (wait) await Promise.race([fresh.catch(() => {}), new Promise((r) => setTimeout(r, wait))]);
+    return here.get(url);
+  }
+  // What a list can do without: `other` in its place when it fails or takes over `ms`.
+  const within = (p, ms, other) => Promise.race([p.catch(() => other), new Promise((r) => setTimeout(r, ms, other))]);
+  async function savedCopy(url) {
+    try { const hit = await (await caches.open('listen-v1')).match(url); return hit ? await hit.json() : null; } catch (_) { return null; }
+  }
+  // At most 20 s: on a stalled connection the list says so and offers another try.
+  async function download(url) {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 20000);
+    try {
+      const r = await fetch(url, { signal: stop.signal });
+      if (!r.ok) throw new Error(r.status);
+      const copy = r.clone();
+      const d = await r.json(); // saved only when it reads as a list
+      try { await (await caches.open('listen-v1')).put(url, copy); } catch (_) { /* no Cache API, or no room */ }
+      return d;
+    } finally { clearTimeout(timer); }
   }
 
   // live.json from the website, or the copy built in here when it can't be reached.
@@ -81,8 +97,7 @@
     ],
     radios: []
   };
-  let liveP = null;
-  const liveCfg = () => liveP || (liveP = kept(`${SITE}live.json`).then((d) => (d && Array.isArray(d.tv) ? d : BUILT_IN)).catch(() => BUILT_IN));
+  const liveCfg = (wait) => within(kept(`${SITE}live.json`, wait).then((d) => (d && Array.isArray(d.tv) ? d : BUILT_IN)), 5000, BUILT_IN);
 
   // Stations: the reciters' own, then mixed and adhkar, lessons and tafsir, and translations.
   const slug = (u) => (String(u).match(/\/radio\/([^/?#]+)/) || [])[1] || '';
@@ -489,7 +504,7 @@
   }
   const go = (s) => { screen = s; render(); root.scrollIntoView({ block: 'start' }); };
   function loading(box, job) {
-    box.replaceChildren(el('p', 'hint', T('جارٍ التحميل…')));
+    box.replaceChildren(skeleton(T('جارٍ التحميل…'), 6));
     job().catch(() => {
       const again = button('btn btn-quiet', T('إعادة المحاولة'), () => loading(box, job));
       box.replaceChildren(el('p', 'hint', T('تعذّر تحميل القائمة. تأكد من الاتصال بالإنترنت.')), again);
@@ -670,7 +685,7 @@
   }
   function renderTv(box) {
     loading(box, async () => {
-      const [cfg, fromApi] = await Promise.all([liveCfg(), api('live-tv', 'ar').catch(() => null)]);
+      const [cfg, fromApi] = await Promise.all([liveCfg(2500), within(api('live-tv', 'ar'), 2500, null)]);
       // Links mp3quran.net publishes are tried after ours, so their fixes count too.
       const chans = cfg.tv.map((c) => Object.assign({}, c, { urls: (c.urls || []).slice() }));
       ((fromApi && fromApi.livetv) || []).forEach((x) => {
@@ -927,6 +942,9 @@
     if (ev.detail.view === 'listen') { if (!rendered) render(); } else stopTv();
   });
   if (window.noonUI.currentView && window.noonUI.currentView() === 'listen') render();
+  // For those who use this tab, the stations are refreshed before they open it (the app does it in
+  // sendCatalog). Others' devices don't contact mp3quran.net until they do.
+  if (!NP && S.updatedAt) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { radios().catch(() => {}); }), 4000);
 
   // The first favourite station, for the «favourite station» card on the home screen.
   const favorite = () => (S.fav.length ? { id: S.fav[0], name: (S.favName || {})[S.fav[0]] || '' } : null);

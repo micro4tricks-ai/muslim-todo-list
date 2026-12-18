@@ -38,21 +38,33 @@
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-calm');
 
   // ---- the list ----
-  let index = null, listBase = LIST;
+  let index = null, own = null; // own: the books whose covers came with the app
+  async function readList(base) {
+    // At most 8 s, so a stalled connection doesn't leave «جارٍ تحميل القائمة…» on screen.
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 8000);
+    try {
+      const r = await fetch(`${base}index.json`, { cache: 'no-cache', signal: stop.signal });
+      if (!r.ok) throw new Error(r.status);
+      return await r.json();
+    } finally { clearTimeout(timer); }
+  }
   async function loadIndex() {
     if (index) return index;
-    // The app asks the website first (books added since the app was built), then its own copy.
-    for (const base of window.Capacitor ? [SITE + LIST, LIST] : [LIST]) {
-      try {
-        // At most 8 s each: on a stalled connection the app falls back to its own copy instead of
-        // leaving «جارٍ تحميل القائمة…» on screen.
-        const stop = new AbortController();
-        const timer = setTimeout(() => stop.abort(), 8000);
-        const r = await fetch(`${base}index.json`, { cache: 'no-cache', signal: stop.signal }).finally(() => clearTimeout(timer));
-        if (r.ok) { index = await r.json(); listBase = base; break; }
-      } catch (_) {}
+    const list = await readList(LIST);
+    if (index) return index;
+    index = list;
+    // The app shows its own copy at once, then the website's when that has changed (books added, or
+    // pages moved, since the app was built).
+    if (window.Capacitor) {
+      own = new Set(index.books.map((b) => b.id));
+      readList(SITE + LIST).then((d) => {
+        if (!d || !Array.isArray(d.books) || JSON.stringify(d) === JSON.stringify(index)) return;
+        index = d;
+        const q = document.querySelector('.fb-filter');
+        if (box.hidden && !(q && q.value)) window.dispatchEvent(new Event('noon-flipbook-closed')); // draws the list again
+      }).catch(() => {});
     }
-    if (!index) throw new Error('no list');
     return index;
   }
   // "noon-flip-base" in localStorage points at another copy of the pages (for testing one).
@@ -63,7 +75,7 @@
     return b && !b.endsWith('/') ? `${b}/` : b;
   }
   const pageUrl = (b, p) => `${pagesBase()}${b.id}/p${String(p).padStart(4, '0')}.webp`;
-  const coverUrl = (b) => `${listBase}${b.id}/cover.webp`;
+  const coverUrl = (b) => `${own && !own.has(b.id) ? SITE : ''}${LIST}${b.id}/cover.webp`;
   const langName = (b) => {
     try { const n = new Intl.DisplayNames([I.locale, 'en'], { type: 'language' }).of(b.lang); if (n && n !== b.lang) return n; } catch (_) {}
     return (I.isAr && b.langAr) || b.langName;
@@ -291,21 +303,49 @@
     load(pf.getCurrentPageIndex());
   }
   // Load the pages near the open one; let go of those far away (memory on a phone).
+  // The page on screen goes first and alone: asked for together, its neighbours share the connection
+  // with it, and on a slow one it came last. Then the neighbours, the next pages before the past ones.
+  const busy = new Set(); // images being downloaded
   function load(i) {
     imgs.forEach((img, k) => {
-      if (!img) return;
-      const d = Math.abs(k - i);
-      if (d <= NEAR && !img.dataset.on) {
-        img.dataset.on = '1';
-        const b = B;
-        source(b, pageAt(k)).then((src) => { if (B === b && img.dataset.on) img.src = src; });
-      } else if (d > FAR && img.dataset.on) {
-        delete img.dataset.on;
+      if (!img || !img.dataset.on) return;
+      if (Math.abs(k - i) > FAR || img.dataset.bad) { // a page that failed is asked for again
+        delete img.dataset.on; delete img.dataset.bad;
         img.removeAttribute('src');
+        busy.delete(img);
         const u = urls.get(img);
         if (u) { URL.revokeObjectURL(u); urls.delete(img); }
       }
     });
+    pump();
+  }
+  function pump() {
+    if (!pf || !B) return;
+    const i = pf.getCurrentPageIndex(), now = visible().map(idxOf);
+    const rank = (k) => (now.includes(k) ? 0 : k > i ? k - i : (i - k) * 3);
+    const todo = [];
+    for (let k = Math.max(0, i - NEAR); k <= Math.min(L - 1, i + NEAR); k++) if (imgs[k] && !imgs[k].dataset.on) todo.push(k);
+    todo.sort((a, b) => rank(a) - rank(b));
+    for (const k of todo) {
+      if (!now.includes(k) && (busy.size >= 2 || now.some((n) => busy.has(imgs[n])))) return;
+      fetchPage(imgs[k], pageAt(k));
+    }
+  }
+  async function fetchPage(img, p) {
+    const b = B;
+    img.dataset.on = '1';
+    busy.add(img);
+    const src = await source(b, p);
+    if (B !== b || !busy.has(img)) { if (src.startsWith('blob:')) URL.revokeObjectURL(src); return; }
+    if (src.startsWith('blob:')) urls.set(img, src);
+    const done = (ok) => {
+      if (!busy.delete(img)) return;
+      if (!ok) img.dataset.bad = '1';
+      pump();
+    };
+    img.onload = () => done(true);
+    img.onerror = () => done(false);
+    img.src = src;
   }
   // A kept book's page comes from the device; any other from the network.
   async function source(b, p) {
@@ -317,7 +357,7 @@
     } catch (_) {}
     return url;
   }
-  function release() { urls.forEach((u) => URL.revokeObjectURL(u)); urls.clear(); }
+  function release() { busy.clear(); urls.forEach((u) => URL.revokeObjectURL(u)); urls.clear(); }
   function step(n) {
     if (!pf) return;
     if (calm()) { const i = pf.getCurrentPageIndex(), k = pf.getOrientation() === 'landscape' ? 2 : 1; pf.turnToPage(Math.max(0, Math.min(L - 1, i + (n > 0 ? k : -k)))); update(); return; }
