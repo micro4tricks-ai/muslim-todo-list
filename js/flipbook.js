@@ -44,7 +44,11 @@
     // The app asks the website first (books added since the app was built), then its own copy.
     for (const base of window.Capacitor ? [SITE + LIST, LIST] : [LIST]) {
       try {
-        const r = await fetch(`${base}index.json`, { cache: 'no-cache' });
+        // At most 8 s each: on a stalled connection the app falls back to its own copy instead of
+        // leaving «جارٍ تحميل القائمة…» on screen.
+        const stop = new AbortController();
+        const timer = setTimeout(() => stop.abort(), 8000);
+        const r = await fetch(`${base}index.json`, { cache: 'no-cache', signal: stop.signal }).finally(() => clearTimeout(timer));
         if (r.ok) { index = await r.json(); listBase = base; break; }
       } catch (_) {}
     }

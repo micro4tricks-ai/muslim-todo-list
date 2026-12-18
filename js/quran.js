@@ -117,8 +117,11 @@
     const left = PAGES - S.khatma.pages.length + S.today.pages.length; // today's pages still count toward today
     return Math.max(1, Math.ceil(left / days));
   }
-  const fresh = () => { if (!S.today || S.today.day !== dayKey()) S.today = { day: dayKey(), pages: [] }; };
-  const save = () => { S.updatedAt = Date.now(); store(KEY, S); };
+  // The index in the tab is built again only when something it shows has changed (dirty), not on
+  // every visit: building it laid out the whole page, about 2 s on a slow phone.
+  let dirty = true;
+  const fresh = () => { if (!S.today || S.today.day !== dayKey()) { S.today = { day: dayKey(), pages: [] }; dirty = true; } };
+  const save = () => { S.updatedAt = Date.now(); store(KEY, S); dirty = true; };
   fresh();
 
   // ---- verse arithmetic (global index 0..6235) ----
@@ -229,6 +232,7 @@
 
   // Translated and scanned Mushafs whose pages turn like paper (js/flipbook.js).
   function flipMushafs() {
+    dirty = true; // the index is replaced: build it again on the next visit
     root.replaceChildren();
     const back = button('btn btn-quiet', `${I.back} ${T('رجوع')}`, () => renderIndex());
     back.dataset.back = ''; // the phone's back key steps back through it (js/views.js)
@@ -238,8 +242,12 @@
 
   // ================= the index (in the tab) =================
   let tab = 'surahs', query = '', found = null;
-  function renderIndex() {
+  // later: when the tab opens, the cards show first and the 114 rows come a frame after (the page
+  // opens at its top then). Elsewhere (a goal changed, another list chosen) all at once, so the
+  // page keeps its place.
+  function renderIndex(later) {
     fresh();
+    dirty = false;
     root.replaceChildren();
     const head = el('div', 'view-head');
     head.append(el('h2', '', T('المصحف الشريف')), el('span', 'view-sub', `${I.num(114)} ${T('سورة')} · ${I.num(PAGES)} ${I.tp('count', 'صفحة')}`));
@@ -360,7 +368,10 @@
     const list = el('div', 'q-list');
     list.id = 'qList';
     root.append(list);
-    renderList();
+    if (later === true) requestAnimationFrame(() => setTimeout(renderList, 0));
+    else renderList();
+    // Built before js/mushaf-book.js or js/flipbook.js had loaded: their cards are missing, so build again.
+    if (!window.noonMushafBook || !window.noonFlipbook) dirty = true;
     root.append(el('p', 'credit', T('نص المصحف برواية حفص من مشروع تنزيل (tanzil.net)، والترجمة الإنجليزية Sahih International، عبر api.alquran.cloud. التلاوات من cdn.islamic.network، والخط Amiri Quran.')));
   }
 
@@ -1161,9 +1172,9 @@
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && R && !R.box.hidden) keepAwake(); });
 
-  onRemote(KEY, () => { S = Object.assign(blank(), load(KEY, {})); fresh(); if (!root.hidden) renderIndex(); });
-  window.addEventListener('noon-hifz', () => { if (!root.hidden) renderIndex(); }); // the memorisation card's count
-  window.addEventListener('noon-view', (ev) => { if (ev.detail.view === 'quran') renderIndex(); });
+  onRemote(KEY, () => { S = Object.assign(blank(), load(KEY, {})); fresh(); dirty = true; if (!root.hidden) renderIndex(); });
+  window.addEventListener('noon-hifz', () => { dirty = true; if (!root.hidden) renderIndex(); }); // the memorisation card's count
+  window.addEventListener('noon-view', (ev) => { if (ev.detail.view === 'quran' && (dirty || !root.firstChild)) renderIndex(true); });
   setInterval(() => { if (S.today.day !== dayKey()) { fresh(); if (!root.hidden) renderIndex(); } }, 60000);
   // For the page-turning Mushaf (js/mushaf-book.js): the texts, the reading progress and its last page.
   const book = {
@@ -1201,5 +1212,9 @@
     return open(S.last.i);
   }
   window.noonQuran = { book, open, resume, openSurah: (s) => open(starts[s - 1]), openJuz: (j) => open(M.juz[Math.max(1, Math.min(30, j)) - 1]), progress: () => ({ today: S.today.pages.length, goal: goal() }), openAyah: (s, a) => open(starts[s - 1] + Math.max(0, a - 1)), last: () => (S.last ? { i: S.last.i, mode: S.lastMode || 'scroll', label: S.lastMode === 'book' ? `${T('صفحة')} ${I.num(S.bookPage || pageOf(S.last.i))} · ${surahName(surahOf(S.last.i))}` : refText(S.last.i) } : null), pagesOn: (day) => ((S.log || {})[day] || 0) };
-  renderIndex();
+  // Built when first shown, not while the page loads behind another tab. When the page opens on this
+  // tab (a wide screen restores the last one), build it now and again once every script has loaded,
+  // for the cards of js/mushaf-book.js and js/flipbook.js.
+  if (!root.hidden) renderIndex();
+  document.addEventListener('DOMContentLoaded', () => { if (dirty && !root.hidden) renderIndex(); });
 })();

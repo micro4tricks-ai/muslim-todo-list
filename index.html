@@ -922,6 +922,9 @@
   .q-list { display: flex; flex-direction: column; gap: 4px; }
   .q-list.is-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .q-surah { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; text-align: start; padding: 9px 10px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: var(--ink); }
+  /* The 114 rows: the ones off screen are laid out only when scrolled to (a row is 65px; "auto" keeps
+     each row's real height once drawn), so opening the Mushaf tab doesn't lay out the whole list. */
+  .q-surah { content-visibility: auto; contain-intrinsic-size: auto 65px; }
   .q-surah:hover { background: var(--paper); border-color: var(--line); }
   .q-num { position: relative; grid-row: span 2; width: 38px; height: 38px; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; color: #6B5320; font-variant-numeric: tabular-nums; }
   .q-num::before, .q-num::after { content: ""; position: absolute; inset: 6px; border: 1.5px solid #C9A45C; border-radius: 5px; }
