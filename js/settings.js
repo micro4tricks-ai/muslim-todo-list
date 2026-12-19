@@ -329,7 +329,7 @@
     go(STEPS[wiz.at + 1]);
   }
   function keepStep() { if (wiz) store2(AT, String(wiz.at + 1)); }
-  function markDone() { store2(DONE, '1'); store2(AT, null); }
+  function markDone() { store2(DONE, '1'); store2(AT, null); window.dispatchEvent(new Event('noon-onboarded')); }
   function finishWizard() {
     markDone();
     const d = depth;

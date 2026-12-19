@@ -58,7 +58,7 @@
   async function permit(ask) {
     try {
       let p = await LN.checkPermissions();
-      if (p.display !== 'granted' && ask) p = await LN.requestPermissions();
+      if (p.display !== 'granted' && ask) { try { localStorage.setItem('noon-native-asked', '1'); } catch (_) {} p = await LN.requestPermissions(); }
       return p.display === 'granted';
     } catch (_) { return false; }
   }
@@ -324,14 +324,16 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) take(); });
   }
 
-  // Ask for notifications once, on the first launch, since prayer alerts are the point.
+  // Ask for notifications once, since prayer alerts are the point: when «Allow» is tapped on the
+  // welcome card, or else when the welcome steps are over, never on top of them by itself.
+  async function askOnce() {
+    let due = false;
+    try { due = localStorage.getItem('noon-native-asked') !== '1' && localStorage.getItem('noon-onboarded') === '1'; } catch (_) {}
+    if (due) await permit(true);
+  }
+  window.addEventListener('noon-onboarded', async () => { await askOnce(); schedulePrayers(true); scheduleSunnah(true); });
   (async () => {
-    let asked = false;
-    try { asked = localStorage.getItem('noon-native-asked') === '1'; } catch (_) {}
-    if (!asked) {
-      try { localStorage.setItem('noon-native-asked', '1'); } catch (_) {}
-      await permit(true);
-    }
+    await askOnce();
     schedulePrayers(true);
     // js/sunnah.js loads after this file.
     setTimeout(() => scheduleSunnah(true), 1500);
