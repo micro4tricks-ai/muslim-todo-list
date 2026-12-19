@@ -6,7 +6,6 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -29,16 +28,17 @@ import org.json.JSONObject;
  * show({ running, end, remaining, title, text, paused, pause, resume, plus, channel, locale, dnd,
  * endTitle, endBody }) draws it, hide() takes it away. A button changes the notification at once and is
  * kept with its time until the page asks for it with take(): the page may be asleep, or gone, when it
- * is pressed (js/tasks.js, heard()). A "press" event tells a page that is awake.
+ * is pressed (js/tasks.js, heard()). A "press" event tells a page that is awake. The notice at the
+ * session's end is booked here too, so it always follows the notification.
+ * sounds({ on, title, text, stop, channel }) keeps the app running while the focus sounds play
+ * (FocusSoundService); "sounds" events ({ act: stop | mute | unmute }) tell the page to act.
  */
 @CapacitorPlugin(name = "Focus")
 public class FocusPlugin extends Plugin {
 
     static final String TAG = "NoonFocus", PREFS = "noon_focus", CHANNEL = "focus-live";
     static final int NOTE_ID = 7310, END_ID = 7311;
-    /** The end-of-session notice as js/native.js books it: FOCUS_ID, channel focus-v2. */
-    private static final int PAGE_END_ID = 2000;
-    private static final String END_CHANNEL = "focus-v2";
+    private static final String END_CHANNEL = "focus-v2"; // made by js/native.js, with its sound
     private static final long FIVE = 5 * 60_000L;
     private static volatile FocusPlugin page;
 
@@ -52,9 +52,11 @@ public class FocusPlugin extends Plugin {
     public void show(PluginCall call) {
         Context ctx = getContext();
         synchronized (FocusPlugin.class) {
-            prefs(ctx).edit().putString("note", call.getData().toString()).commit();
-            cancelEnd(ctx); // the page has booked its own
-            draw(ctx, call.getData());
+            settle(ctx, false);
+            JSObject d = call.getData();
+            prefs(ctx).edit().putString("note", d.toString()).commit();
+            draw(ctx, d);
+            book(ctx, d);
         }
         call.resolve();
     }
@@ -63,6 +65,7 @@ public class FocusPlugin extends Plugin {
     public void hide(PluginCall call) {
         Context ctx = getContext();
         synchronized (FocusPlugin.class) {
+            settle(ctx, false);
             prefs(ctx).edit().remove("note").commit();
             cancelEnd(ctx);
             manager(ctx).cancel(NOTE_ID);
@@ -84,6 +87,31 @@ public class FocusPlugin extends Plugin {
         call.resolve(r);
     }
 
+    @PluginMethod
+    public void sounds(PluginCall call) {
+        Context ctx = getContext();
+        Intent i = new Intent(ctx, FocusSoundService.class);
+        boolean ok = true;
+        if (Boolean.TRUE.equals(call.getBoolean("on", false))) {
+            for (String k : new String[] { "title", "text", "stop", "channel" }) i.putExtra(k, call.getString(k, ""));
+            // startService, not startForegroundService: stopped again at once, that one would close the app.
+            // Refused when the app is in the background: the page asks again when it is opened.
+            try { ctx.startService(i); } catch (Exception e) { ok = false; Log.w(TAG, "sounds: not started", e); }
+        } else ctx.stopService(i);
+        JSObject r = new JSObject();
+        r.put("ok", ok);
+        call.resolve(r);
+    }
+
+    /** Tells the page what to do with its sounds. */
+    static void tell(String act) {
+        FocusPlugin p = page;
+        if (p == null) return;
+        JSObject d = new JSObject();
+        d.put("act", act);
+        p.notifyListeners("sounds", d);
+    }
+
     private static SharedPreferences prefs(Context ctx) { return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
     private static NotificationManager manager(Context ctx) { return (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE); }
 
@@ -94,12 +122,7 @@ public class FocusPlugin extends Plugin {
         boolean running = d.optBoolean("running");
         long now = System.currentTimeMillis(), end = d.optLong("end");
         if (running && end <= now) { nm.cancel(NOTE_ID); return; }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            // Silent: the end of the session has its own notice, with its own sound.
-            NotificationChannel ch = new NotificationChannel(CHANNEL, d.optString("channel", "Focus"), NotificationManager.IMPORTANCE_LOW);
-            ch.setShowBadge(false);
-            nm.createNotificationChannel(ch);
-        }
+        channel(ctx, d.optString("channel", "Focus"));
         NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_notify)
             .setContentTitle(d.optString("title"))
@@ -123,6 +146,14 @@ public class FocusPlugin extends Plugin {
         Log.i(TAG, (running ? "running, " + (end - now) / 1000 : "paused, " + d.optLong("remaining") / 1000) + " s left");
     }
 
+    /** Silent: the end of the session has its own notice, with its own sound. */
+    static void channel(Context ctx, String name) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationChannel ch = new NotificationChannel(CHANNEL, name == null || name.isEmpty() ? "Focus" : name, NotificationManager.IMPORTANCE_LOW);
+        ch.setShowBadge(false);
+        manager(ctx).createNotificationChannel(ch);
+    }
+
     private static String clock(long ms, String locale) {
         long s = (ms + 999) / 1000;
         return String.format(Locale.forLanguageTag(locale), "%02d:%02d", s / 60, s % 60);
@@ -135,11 +166,16 @@ public class FocusPlugin extends Plugin {
 
     // ---- the buttons ----
 
-    /** A button on the notification, or the end of a session the page did not hear was changed. */
+    /** A button on a notification, or the end of the session. */
     public static class Press extends BroadcastReceiver {
         @Override
         public void onReceive(Context ctx, Intent intent) {
             String act = String.valueOf(intent.getAction()).replace("noon.focus.", "");
+            if ("silence".equals(act)) {
+                tell("stop");
+                if (page == null) ctx.stopService(new Intent(ctx, FocusSoundService.class));
+                return;
+            }
             synchronized (FocusPlugin.class) {
                 try { handle(ctx, act); } catch (Exception e) { Log.w(TAG, "press " + act, e); }
             }
@@ -153,7 +189,7 @@ public class FocusPlugin extends Plugin {
         String saved = p.getString("note", null);
         if (saved == null) { manager(ctx).cancel(NOTE_ID); return; }
         JSONObject d = new JSONObject(saved);
-        if ("end".equals(act)) { endNotice(ctx, d); return; }
+        if ("end".equals(act)) { settle(ctx, true); return; }
         long now = System.currentTimeMillis(), end = d.optLong("end"), left = d.optLong("remaining");
         boolean running = d.optBoolean("running");
         if (running && end <= now) { manager(ctx).cancel(NOTE_ID); return; } // over already
@@ -167,16 +203,30 @@ public class FocusPlugin extends Plugin {
         p.edit().putString("note", d.toString()).putString("presses", list.toString()).commit();
         Log.i(TAG, "pressed " + act);
         draw(ctx, d);
-        // The page books the end notice and Do Not Disturb again when it hears of the press; until
-        // then, and if it is gone, they follow the notification.
-        cancelPageEnd(ctx);
-        cancelEnd(ctx);
-        if (running) alarm(ctx, end, press(ctx, "end"));
+        book(ctx, d);
+        // The page sets Do Not Disturb again when it hears of the press; until then, it follows too.
         if (!running) QuietPlugin.restore(ctx);
         else if (d.optBoolean("dnd") && QuietPlugin.allowed(ctx)) QuietPlugin.begin(ctx, end);
     }
 
-    // ---- the end notice, when the page could not book it ----
+    // ---- the notice at the session's end ----
+
+    private static void book(Context ctx, JSONObject d) {
+        cancelEnd(ctx);
+        if (d.optBoolean("running") && d.optLong("end") > System.currentTimeMillis()) alarm(ctx, d.optLong("end"), press(ctx, "end"));
+    }
+
+    /** Gives the notice of a session that has run to its end, once: by its alarm, or by the page if it is first. */
+    private static void settle(Context ctx, boolean alarm) {
+        SharedPreferences p = prefs(ctx);
+        try {
+            JSONObject d = new JSONObject(p.getString("note", "{}"));
+            if (!d.optBoolean("running") || d.optBoolean("told") || d.optLong("end") > System.currentTimeMillis() + 50) return;
+            p.edit().putString("note", d.put("told", true).toString()).commit();
+            // Found long after (the phone was restarted, say): no news to anyone.
+            if (alarm || System.currentTimeMillis() - d.optLong("end") < 10 * 60_000L) endNotice(ctx, d);
+        } catch (Exception e) { Log.w(TAG, "end notice", e); }
+    }
 
     private static void endNotice(Context ctx, JSONObject d) {
         NotificationManager nm = manager(ctx);
@@ -187,8 +237,10 @@ public class FocusPlugin extends Plugin {
             .setContentText(d.optString("endBody"))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
+            .setTimeoutAfter(30 * 60_000L)
             .setContentIntent(AdhanAlarms.openApp(ctx))
             .build();
+        Log.i(TAG, "ended");
         try { nm.notify(END_ID, n); } catch (Exception e) { Log.w(TAG, "could not notify", e); }
     }
 
@@ -202,16 +254,5 @@ public class FocusPlugin extends Plugin {
     private static void cancelEnd(Context ctx) {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am != null) am.cancel(press(ctx, "end"));
-    }
-
-    /** Cancels the notice js/native.js booked, the way the notifications plugin does it itself. */
-    private static void cancelPageEnd(Context ctx) {
-        Intent i = new Intent().setComponent(new ComponentName(ctx, "com.capacitorjs.plugins.localnotifications.TimedNotificationPublisher"));
-        int flags = PendingIntent.FLAG_NO_CREATE | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
-        PendingIntent pi = PendingIntent.getBroadcast(ctx, PAGE_END_ID, i, flags);
-        if (pi == null) return;
-        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-        if (am != null) am.cancel(pi);
-        pi.cancel();
     }
 }

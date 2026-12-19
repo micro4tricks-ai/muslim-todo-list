@@ -908,10 +908,9 @@
     if (!Phone) { then(); return; }
     if (hearing) return; // the next tick asks again
     hearing = true;
-    let late = false; // a phone that doesn't answer must not hold the timer
+    let gone = false; // a phone that is slow to answer must not hold the timer
+    const on = () => { if (gone) return; gone = true; hearing = false; then(); };
     const go = (r) => {
-      if (late) return;
-      late = true; hearing = false;
       const list = (r && r.presses) || [];
       for (const p of list) {
         if (p.act === 'pause' && F.running && p.at < F.endEpoch) focusPause(p.at);
@@ -919,10 +918,10 @@
         else if (p.act === 'plus' && (!F.running || p.at < F.endEpoch)) plusFive(p.at);
       }
       if (list.length) { window.dispatchEvent(new CustomEvent('noon-focus-presses')); save(); render(); }
-      then();
+      on();
     };
-    setTimeout(go, 1500);
-    Phone.take().then(go, () => go());
+    setTimeout(on, 1500);
+    Phone.take().then(go, on);
   }
   function finishDue() {
     if (!F.running || Date.now() < F.endEpoch) return;

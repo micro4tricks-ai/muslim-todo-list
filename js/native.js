@@ -287,7 +287,8 @@
 
   // ---- focus: the running session in the notifications, counting down, with its buttons (FocusPlugin) ----
   const Focus = plugin('Focus');
-  const ENDS = (focus) => ({ title: T(focus ? 'انتهت جلسة التركيز' : 'انتهت الاستراحة'), body: T(focus ? 'خذ استراحة قصيرة، ثم ابدأ الجلسة التالية.' : 'جاهز لجلسة تركيز جديدة؟') });
+  // Up to 2.21 the notice at the session's end was booked here; one left over must not ring.
+  quiet(LN.cancel({ notifications: [{ id: FOCUS_ID }] }));
   let liveSig = '', ran = false; // ran: the session ran while this page was open
   async function showLive() {
     const ctl = window.noonFocusControl;
@@ -302,45 +303,25 @@
     liveSig = sig;
     if (!on) { await quiet(Focus.hide()); return; }
     if (!(await permit(false)) || sig !== liveSig) return;
-    const ends = ENDS(focus);
+    await channels;
     await quiet(Focus.show({
       running: s.running, end, remaining: s.remaining, title: name || s.label, text: name ? s.label : '',
       paused: T('متوقفة مؤقتاً، المتبقي'), pause: T('إيقاف مؤقت'), resume: T('استئناف'), plus: T('+٥ دقائق'),
       channel: T('جلسة التركيز'), locale: I.locale, dnd: focus && !!window.noonQuiet && window.noonQuiet.on(),
-      endTitle: ends.title, endBody: ends.body
+      // The phone gives this notice at the end by itself.
+      endTitle: T(focus ? 'انتهت جلسة التركيز' : 'انتهت الاستراحة'),
+      endBody: T(focus ? 'خذ استراحة قصيرة، ثم ابدأ الجلسة التالية.' : 'جاهز لجلسة تركيز جديدة؟')
     }));
   }
   window.addEventListener('noon-focus', showLive);
   // Pressed on the notification: the timer (js/tasks.js) takes the presses with their times. The phone
   // has meanwhile moved or dropped what was booked for the old end, so all of it is booked again.
-  window.addEventListener('noon-focus-presses', () => { liveSig = focusSig = quietSig = ''; });
+  window.addEventListener('noon-focus-presses', () => { liveSig = quietSig = ''; });
   if (Focus) {
     const take = () => { if (window.noonFocusControl) window.noonFocusControl.takePresses(); };
     quiet(Focus.addListener('press', take));
     document.addEventListener('visibilitychange', () => { if (!document.hidden) take(); });
   }
-
-  // ---- focus: a notice when the running session ends ----
-  let focusSig = '';
-  window.addEventListener('noon-focus', () => {
-    const ctl = window.noonFocusControl;
-    if (!ctl) return;
-    const s = ctl.state();
-    const end = Date.now() + s.remaining;
-    const sig = s.running ? s.mode + '@' + Math.round(end / 5000) : 'off';
-    if (sig === focusSig) return;
-    focusSig = sig;
-    (async () => {
-      await quiet(LN.cancel({ notifications: [{ id: FOCUS_ID }] }));
-      if (!s.running || s.remaining < 2000 || !(await permit(false))) return;
-      await channels;
-      const ends = ENDS(s.mode === 'focus');
-      await quiet(LN.schedule({ notifications: [{
-        id: FOCUS_ID, channelId: 'focus-v2', title: ends.title, body: ends.body,
-        schedule: { at: new Date(end), allowWhileIdle: true }
-      }] }));
-    })();
-  });
 
   // Ask for notifications once, on the first launch, since prayer alerts are the point.
   (async () => {

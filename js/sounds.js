@@ -164,6 +164,7 @@
   Object.keys(S.selected).forEach((id) => { if (!byId[id] && !isMusic(id)) delete S.selected[id]; });
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
   let playing = false;
+  let held = false; // muted for now: the adhan, or a call
   const live = {}; // id -> player
 
   // ---- audio ----
@@ -206,7 +207,7 @@
       try {
         ac = new (window.AudioContext || window.webkitAudioContext)();
         master = ac.createGain();
-        master.gain.value = S.master;
+        master.gain.value = held ? 0 : S.master;
         master.connect(ac.destination);
       } catch (_) { ac = null; }
     }
@@ -253,7 +254,7 @@
     };
     step();
   }
-  const elementLevel = (id) => (S.selected[id] || 0) * S.master;
+  const elementLevel = (id) => (held ? 0 : (S.selected[id] || 0) * S.master);
 
   // Streams through a looping <audio> element, trying each source in turn.
   // It starts within a second, before the whole file has downloaded.
@@ -362,6 +363,33 @@
     if (p.gain) p.gain.gain.setTargetAtTime(S.selected[id], ac.currentTime, 0.08);
     if (p.el) p.el.volume = Math.min(1, elementLevel(id));
   }
+  function setMaster() {
+    if (master) master.gain.setTargetAtTime(held ? 0 : S.master, ac.currentTime, 0.08);
+    Object.keys(live).forEach(setLevel);
+  }
+  function hold(on) { if (held !== on) { held = on; setMaster(); } }
+  // The app: Android freezes it soon after the screen goes off, and the sounds with it, unless a
+  // foreground service runs (FocusSoundService); its notification stops them.
+  const Phone = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Focus) || null;
+  let serviceSig = '';
+  async function keepRunning() {
+    if (!Phone) return;
+    const ids = playing ? Object.keys(S.selected) : [];
+    const text = ids.map(nameOf).join(' · ');
+    if (text === serviceSig) return;
+    serviceSig = text;
+    try {
+      const r = await Phone.sounds({ on: !!ids.length, title: T('أصوات التركيز'), text, stop: T('إيقاف الأصوات'), channel: T('جلسة التركيز') });
+      if (r && r.ok === false) serviceSig = '';
+    } catch (_) { serviceSig = ''; }
+  }
+  if (Phone) {
+    const listen = (P, name, fn) => { try { Promise.resolve(P.addListener(name, fn)).catch(() => {}); } catch (_) {} };
+    listen(Phone, 'sounds', (d) => { if (d.act === 'stop') setPlaying(false); else hold(d.act === 'mute'); });
+    const Adhan = window.Capacitor.Plugins.Adhan;
+    if (Adhan) listen(Adhan, 'adhan', (d) => hold(!!(d && d.playing)));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && playing) keepRunning(); });
+  }
   function setPlaying(on) {
     playing = on;
     document.body.classList.toggle('snd-on', on); // phones show the sound bar only now (js/nav.js)
@@ -417,6 +445,7 @@
       const n = Object.keys(S.selected).filter((id) => catOf(id) === b.dataset.cat).length;
       b.querySelector('.cat-count').textContent = n ? I.num(n) : '';
     });
+    keepRunning();
   }
   function makeTile(id, label, icon) {
     const wrap = document.createElement('div');
@@ -510,8 +539,7 @@
   });
   $('sndMaster').addEventListener('input', (ev) => {
     S.master = Number(ev.target.value) / 100;
-    if (master) master.gain.setTargetAtTime(S.master, ac.currentTime, 0.08);
-    Object.keys(live).forEach(setLevel);
+    setMaster();
     save();
   });
   $('sndPlay').addEventListener('click', () => setPlaying(!playing));
