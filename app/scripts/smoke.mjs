@@ -6,7 +6,16 @@ import { execSync } from 'node:child_process';
 
 const [,, port, out] = process.argv;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const adb = (cmd) => execSync(`adb ${cmd}`, { encoding: 'utf8' });
+// A lost connection must fail the call, not leave the check waiting for hours.
+const adb = (cmd) => execSync(`adb ${cmd}`, { encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL' });
+// Connect again after a lost connection, and print what the host sees: the device, the emulator, the memory.
+// Restarting adb drops the first page's forward; nothing needs it once the app has been closed.
+const reconnect = (why) => {
+  console.log('adb connection lost:', String(why).slice(0, 300));
+  for (const c of ['adb devices', 'ps -eo pid,stat,etime,pcpu,rss,args | grep -i [q]emu | cut -c1-120', 'free -m', 'adb kill-server', 'adb start-server', 'adb wait-for-device', 'adb devices', 'adb shell uptime']) {
+    try { console.log(`$ ${c}\n${execSync(c, { encoding: 'utf8', timeout: 45000, killSignal: 'SIGKILL' }).trim()}`); } catch (e) { console.log(`$ ${c}\nfailed: ${String(e).slice(0, 200)}`); }
+  }
+};
 
 let targets = [];
 for (let i = 0; i < 40 && !targets.length; i++) {
@@ -611,7 +620,7 @@ report.afterRendererCrash = { appRunning: alive(), page: reopened };
 // A new page each time: forward to the running process and talk to its page once.
 async function freshPage(expression) {
   let p = '';
-  for (let i = 0; i < 5 && !p; i++) { try { p = adb(`shell pidof ${pkg}`).trim().split(/\s+/)[0]; } catch { await sleep(2000); adb('wait-for-device'); } } // adb itself drops a call now and then
+  for (let i = 0; i < 3 && !p; i++) { try { p = adb(`shell pidof ${pkg}`).trim().split(/\s+/)[0]; } catch (e) { reconnect(e); await sleep(2000); } } // adb itself drops a call now and then
   const to = Number(port) + 1;
   adb(`forward tcp:${to} localabstract:webview_devtools_remote_${p}`);
   let t = [];
