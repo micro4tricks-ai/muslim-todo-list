@@ -130,7 +130,7 @@ def main():
         w, h = Image.open(f).size
         save(splash(w, h), f)
     for f in glob.glob(os.path.join(ROOT, 'fastlane', 'metadata', 'android', '*', 'images', 'icon.png')):
-        save(tile(512, rounded=False, scale=0.9), f, 'RGB')
+        save(tile(512, rounded=False, scale=0.9), f)
 
 
 if __name__ == '__main__':
