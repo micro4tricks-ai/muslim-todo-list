@@ -23,7 +23,18 @@
   let saved = null;
   try { saved = localStorage.getItem(KEY); } catch (_) {}
   const fromUrl = params.get('lang');
-  const lang = known(fromUrl) ? fromUrl : known(saved) ? saved : 'ar';
+  // The app's very first opening: the phone's own language when it is one of ours, else English.
+  // (Someone who has used the app without choosing a language reads it in Arabic, and keeps it.)
+  const firstInApp = () => {
+    try {
+      if (saved !== null || !(window.Capacitor || window.androidBridge) || Object.keys(localStorage).some((k) => k.startsWith('noon-'))) return '';
+      const asked = [].concat(navigator.languages || navigator.language || []).map((x) => String(x).slice(0, 2).toLowerCase().replace('in', 'id'));
+      const l = asked.find((x) => known(x)) || 'en';
+      localStorage.setItem(KEY, l);
+      return l;
+    } catch (_) { return ''; }
+  };
+  const lang = known(fromUrl) ? fromUrl : known(saved) ? saved : firstInApp() || 'ar';
   if (known(fromUrl) && fromUrl !== saved) { try { localStorage.setItem(KEY, lang); } catch (_) {} }
   const [, dir, locale, hijriLocale] = LANGS[lang];
   const isAr = lang === 'ar';

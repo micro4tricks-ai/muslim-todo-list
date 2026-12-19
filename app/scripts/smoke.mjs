@@ -183,9 +183,9 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
     if (chip && /closed/.test(await pageNow())) { await sleep(1500); tap(await at('#quranReader .qr-tools .qr-chip', 'تقليب الصفحات') || chip); await sleep(2500); t.chipRetry = true; }
     t.fromReader = await pageNow();
     await js('window.noonMushafBook.close(); true'); await sleep(800);
-    // The bottom bar's «الأذكار» brings its section to the top of the screen.
+    // «أذكار المساء» on the day's line opens its section at the top of the screen.
     await js('scrollTo(0, 0); true'); await sleep(800);
-    const tab = await at('.bnav .bnav-item', 'الأذكار');
+    const tab = await at('.day .day-act', 'أذكار');
     if (tab) { tap(tab); await sleep(2000); }
     t.adhkarTop = await js("(() => { const b = document.querySelector('.screen-bar'); return Math.round(document.getElementById('view-adhkar').getBoundingClientRect().top - (b && b.offsetParent ? b.getBoundingClientRect().bottom : 0)); })()");
     // 2.6.0: a section opens as a screen of its own; the phone's back key returns home, and the app stays open.
@@ -225,11 +225,12 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
       localStorage.setItem('noon-sweep-library', JSON.stringify(L)); return true; })()`);
     await send('Page.reload'); await sleep(8000);
     c.shown = await js('window.noonToday ? window.noonToday.cards() : null');
-    c.rendered = await js("[...document.querySelectorAll('.today .td-card')].map((n) => n.dataset.card)");
+    // The day's line holds the prayer, the qibla, the Mushaf and the adhkar; the other cards follow it.
+    c.rendered = await js("[...document.querySelectorAll('.day [data-day], .today .td-card')].map((n) => n.dataset.day || n.dataset.card)");
     await js("scrollTo(0, 0); true"); await sleep(600);
     adb(`exec-out screencap -p > ${out}/4-cards.png`);
     for (const id of ['prayer', 'qibla', 'quran', 'adhkar', 'library', 'hadith', 'book', 'tasbih', 'khatma', 'radio']) {
-      const p = await centre(`.today .td-card[data-card="${id}"]`);
+      const p = await centre(`.day [data-day="${id}"], .today .td-card[data-card="${id}"]`);
       if (!p) { c.taps[id] = 'not shown'; continue; }
       const before = id === 'tasbih' ? await js('window.noonAdhkar.tasbeeh().n') : null;
       await sleep(400); tapAt(p); await sleep(2500);
@@ -258,10 +259,11 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
     // The modern face with its qibla slot (the live needle itself needs a real phone's compass).
     await js(`(() => { const L = JSON.parse(localStorage.getItem('noon-sweep-look') || '{}'); L.face = 'modern'; // its first slot is the qibla by default localStorage.setItem('noon-sweep-look', JSON.stringify(L)); return true; })()`);
     await send('Page.reload'); await sleep(8000);
-    await js("scrollTo(0, 0); true");
-    await sleep(1500);
+    await js("window.noonUI.go('clock'); true"); // the clock's own screen
+    await sleep(1800);
     adb(`exec-out screencap -p > ${out}/6-clock-qibla.png`);
     c.needleLayer = await js("!!document.querySelector('.clock-needles')");
+    await js("window.noonUI.home(); true"); await sleep(500);
   } catch (e) { c.error = String(e.message || e).slice(0, 200); }
   report.cards = c;
   console.log('cards:', JSON.stringify(c));

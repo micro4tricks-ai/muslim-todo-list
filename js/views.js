@@ -97,7 +97,8 @@
   bar.append(backBtn, barTitle);
   const host = document.querySelector('.todo');
   if (host) host.prepend(bar);
-  const tabLabel = (view) => { const b = document.querySelector(`.views [data-view="${view}"] span`); return b ? b.textContent : ''; };
+  // The clock and the focus timer: a screen of their own on phones, always beside the tasks elsewhere.
+  const tabLabel = (view) => { if (view === 'clock') return T('الساعة والتركيز'); const b = document.querySelector(`.views [data-view="${view}"] span`); return b ? b.textContent : ''; };
   // Every screen opened is a step in the page's history (d counts the steps since home), so back
   // returns one screen at a time, forward goes in again, and «home» jumps all the way back.
   function stepBack() {
@@ -139,8 +140,9 @@
   PHONE.addEventListener('change', () => setScreen(current));
 
   function show(view, focus) {
+    if (view === 'clock' && !PHONE.matches) return;
     current = view;
-    try { localStorage.setItem(KEY, view); } catch (_) {}
+    if (view !== 'clock') try { localStorage.setItem(KEY, view); } catch (_) {}
     tabs.forEach((b) => {
       const on = b.dataset.view === view;
       b.setAttribute('aria-selected', String(on));

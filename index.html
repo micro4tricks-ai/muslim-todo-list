@@ -1701,7 +1701,7 @@
   /* ---- Phones: each section is a screen of its own (js/views.js) ---- */
   .screen-bar { display: none; }
   @media (max-width: 860px) {
-    body:not([data-screen="home"]) .left-pane, body:not([data-screen="home"]) .todo-head, body:not([data-screen="home"]) .sync-panel:not(.st-hosted), body:not([data-screen="home"]) .sunnah-strip { display: none !important; }
+    body:not([data-screen="clock"]) .left-pane, body:not([data-screen="home"]) .todo-head, body:not([data-screen="home"]) .sync-panel:not(.st-hosted), body:not([data-screen="home"]) .sunnah-strip { display: none !important; }
     body:not([data-screen="home"]) .todo-pane { padding-top: 0; border-top: none; }
     body:not([data-screen="home"]) .screen-bar { display: flex; align-items: center; gap: 6px; position: sticky; top: 0; z-index: 25; margin: 0 -16px -10px; /* with .todo's 22px gap: 12px under the bar */ padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; background: var(--paper); border-bottom: 1px solid var(--line); /* solid: a blur repaints on every scroll frame on phones */ }
     .screen-back { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; border: none; background: transparent; color: var(--ink); }
@@ -1711,6 +1711,87 @@
     /* Whatever a section scrolls to stops under the title bar, not behind it. */
     html.in-screen { scroll-padding-top: calc(62px + env(safe-area-inset-top, 0px)); }
     .screen-title { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+  /* ---- «يومي», the phone's home (js/day.js). These sizes are the app's scale: notes, text, titles, 48px controls. ---- */
+  :root { --fs-note: 14.5px; --fs-text: 16.5px; --fs-title: 18.5px; --fs-big: 34px; --tap: 48px; --niche: #14594B; --niche-ink: #FBF4E2; --niche-gold: #F0BE5C; --warm: #8F620F; }
+  html[data-mode="dark"] { --warm: #E3B45A; --niche: #1B6A59; }
+  .day { display: none; }
+  @media (max-width: 860px) {
+    body[data-screen="home"] .day { display: block; color: var(--ink); }
+    body[data-screen="home"] .todo-pane { border-top: none; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+    .todo-pane { background: #F7F4EB; -webkit-backdrop-filter: none; backdrop-filter: none; min-height: calc(100vh - var(--bnav-h) - env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+    body[data-screen="clock"] .todo-pane { order: -1; min-height: 0; padding-bottom: 10px; }
+    body[data-screen="home"] .todo-head { margin-top: 10px; }
+    body[data-screen="home"] .todo-head #syncBtn, body[data-screen="home"] .todo-head #remindersBtn, body[data-screen="home"] .todo-head #settingsBtn { display: none; }
+    .day button { font: inherit; color: inherit; background: none; border: none; text-align: start; padding: 0; cursor: pointer; }
+    .day-i { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .day-top { display: flex; align-items: center; gap: 4px; }
+    .day-where { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+    .day .day-date { font-size: 20px; font-weight: 700; color: var(--accent-deep); line-height: 1.5; min-height: 32px; }
+    .day .day-place { font-size: var(--fs-note); color: var(--ink-soft); min-height: 30px; }
+    .day .day-round { flex: none; width: var(--tap); height: var(--tap); display: grid; place-items: center; border-radius: 50%; color: var(--accent-deep); }
+    .day-round svg { width: 25px; height: 25px; }
+    .day-next { display: flex; align-items: flex-end; gap: 18px; padding: 10px 0 18px; border-bottom: 1px solid var(--line); }
+    .day .day-niche { position: relative; flex: none; width: 116px; height: 152px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 24px; color: var(--niche-ink); }
+    .day-niche svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--niche); }
+    .day-n-name, .day-n-time { position: relative; text-align: center; }
+    .day-n-name { font-size: 17px; }
+    .day-n-time { font-size: 23px; line-height: 1.35; color: var(--niche-gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .day-side { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+    .day-left-cap { font-size: var(--fs-text); color: var(--ink-soft); }
+    .day-left { font-size: var(--fs-big); line-height: 1.3; color: var(--accent-deep); }
+    .day-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .day .day-pill { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 15px; border-radius: 22px; background: var(--accent-wash); color: var(--accent-deep); font-weight: 600; font-size: 16px; }
+    .day-pill svg { width: 20px; height: 20px; }
+    .day-line { padding-top: 10px; }
+    .day-row { position: relative; }
+    .day .day-row-b { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--tap); }
+    .day-row time { flex: none; width: var(--tw, 76px); font-size: var(--fs-text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .day-row-text { flex: 1; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 10px; line-height: 1.45; }
+    .day-row-text b { font-size: var(--fs-title); }
+    .day-row-text small { font-size: var(--fs-note); color: var(--ink-soft); }
+    /* The line itself runs through the dots. */
+    .day-row::before { content: ''; position: absolute; inset-inline-start: calc(var(--tw, 76px) + 22px); top: 0; bottom: 0; width: 2px; background: var(--line); }
+    .day-row:first-child::before { top: 24px; }
+    .day-row:last-child::before { bottom: auto; height: 24px; }
+    .day-dot { position: relative; z-index: 1; flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--ink-faint); background: var(--paper); display: grid; place-items: center; }
+    .day-dot svg { width: 14px; height: 14px; stroke-width: 3.4; color: #fff; }
+    .is-jamaah .day-dot, .is-ontime .day-dot, .is-late .day-dot { background: var(--accent); border-color: var(--accent); }
+    .is-missed .day-dot { border-color: var(--danger); background: var(--danger); box-shadow: inset 0 0 0 4px var(--paper); }
+    .is-next .day-dot { background: var(--gold); border-color: var(--gold); }
+    .day-states { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; position: relative; z-index: 1; padding: 4px 0 12px; }
+    .day .day-state { min-height: var(--tap); border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); font-size: 15px; font-weight: 600; text-align: center; padding: 4px; }
+    .day .day-state[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .day-now { position: relative; z-index: 1; margin: 6px 0 10px; padding: 10px 14px 2px; border-radius: 18px; background: var(--paper); border: 1px solid var(--line); }
+    .day-now-cap { margin: 0; font-size: var(--fs-note); font-weight: 600; color: var(--warm); }
+    .day .day-act { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; border-top: 1px solid var(--line); }
+    .day .day-now-cap + .day-act { border-top: none; }
+    .day-act .day-act-i { flex: none; width: 27px; height: 27px; color: var(--accent); }
+    .day-act-t { flex: 1; min-width: 0; line-height: 1.45; }
+    .day-act-t b { display: block; font-size: 17.5px; overflow-wrap: anywhere; }
+    .day-act-t small { display: block; font-size: var(--fs-note); color: var(--ink-soft); }
+    .day-go { flex: none; width: 20px; height: 20px; color: var(--ink-faint); }
+    .day[dir="ltr"] .day-go { transform: scaleX(-1); }
+    .day-ring { flex: none; width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(var(--paper) 55%, transparent 57%), conic-gradient(var(--accent) calc(var(--p) * 360deg), var(--line) 0); }
+    .day-ring.is-full { display: grid; place-items: center; background: var(--accent); }
+    .day-ring svg { width: 18px; height: 18px; stroke-width: 3; color: var(--accent-ink); }
+    .day-extra .today { padding: 12px 0 0; }
+    .day-extra .td-kicker, .day-extra .td-sub { font-size: var(--fs-note); }
+    .day-extra .td-title { font-size: 17px; }
+    .more:not([hidden]) { max-height: 86vh; overflow-y: auto; box-sizing: border-box; }
+    .more-name { margin: 14px 4px 8px; font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+    .more-item { font-size: 13.5px; min-height: 84px; justify-content: center; line-height: 1.35; }
+    .more-item svg { width: 27px; height: 27px; }
+    .bnav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .bnav-item { font-size: 13.5px; }
+  }
+  @media (max-width: 860px) { html[data-mode="dark"] .todo-pane { background: #16181C; } }
+  @media (max-width: 350px) {
+    .day .day-niche { width: 98px; height: 132px; }
+    .day-left { font-size: 28px; }
+    .day-row time { font-size: 15.5px; }
+    .day-states { grid-template-columns: 1fr 1fr; }
+    .more-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   /* A television (js/tv.js): the button the remote is on, ringed so it shows from across the room. */
   .is-tv :focus { outline: 3px solid #E8B23A !important; outline-offset: 3px; box-shadow: 0 0 0 7px rgba(232, 178, 58, 0.35) !important; }
@@ -2544,6 +2625,7 @@
 <script src="js/settings.js?v=2.22.1" defer></script>
 <script src="js/today-core.js?v=2.22.1" defer></script>
 <script src="js/today.js?v=2.22.1" defer></script>
+<script src="js/day.js?v=2.22.1" defer></script>
 <script src="js/nav.js?v=2.22.1" defer></script>
 </body>
 </html>
