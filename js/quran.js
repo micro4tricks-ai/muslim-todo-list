@@ -223,6 +223,7 @@
     S.lastMode = how;
     save();
   }
+  const colour = () => window.noonMushafUI.theme.now(S.theme); // the page's colour now (js/mushaf-ui.js)
   const isMarked = (i) => S.marks.some((b) => b.i === i);
   function toggleMark(i) {
     if (isMarked(i)) S.marks = S.marks.filter((b) => b.i !== i);
@@ -368,6 +369,14 @@
     const list = el('div', 'q-list');
     list.id = 'qList';
     root.append(list);
+    if (matchMedia('(max-width: 860px)').matches) {
+      const book = modes.querySelector('.is-main'), daily = root.querySelector('.daily-card');
+      if (book) cont.after(book);
+      const ways = el('details', 'q-ways');
+      ways.append(el('summary', '', T('الحفظ والختمة الجماعية والمصاحف المترجمة')), modes);
+      wird.after(ways);
+      if (daily) root.append(daily);
+    }
     if (later === true) requestAnimationFrame(() => setTimeout(renderList, 0));
     else renderList();
     // Built before js/mushaf-book.js or js/flipbook.js had loaded: their cards are missing, so build again.
@@ -583,10 +592,12 @@
     const themes = el('div', 'qr-row qr-themes');
     themes.append(el('span', '', T('لون الصفحة')));
     [['paper', 'فاتح'], ['sepia', 'ورقي'], ['night', 'ليلي']].forEach(([k, label]) => {
-      const b = button(`qr-theme qr-theme-${k}`, T(label), () => { S.theme = k; box.dataset.theme = k; save(); themes.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
-      b.setAttribute('aria-pressed', String(S.theme === k));
+      const b = button(`qr-theme qr-theme-${k}`, T(label), () => { window.noonMushafUI.theme.choose(); S.theme = k; box.dataset.theme = k; save(); paintThemes(); });
+      b.dataset.theme = k;
       themes.append(b);
     });
+    const paintThemes = () => themes.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.theme === colour())));
+    paintThemes();
     const tj = el('input'); tj.type = 'checkbox'; tj.checked = S.tajweed;
     const legend = el('div', 'qr-legend');
     legend.hidden = !S.tajweed;
@@ -638,18 +649,26 @@
     box.append(top, tools, settings, body, sheet);
     document.body.append(box);
     box.style.setProperty('--qf', S.font + 'px');
-    box.dataset.theme = S.theme;
+    box.dataset.theme = colour();
 
     body.addEventListener('click', (ev) => {
       if (ev.target.closest('.ay-tj')) return rulesClick(ev); // the rules under a verse: highlight, explain
       const a = ev.target.closest('[data-i]');
       // In memorisation mode the first tap only reveals the verse.
       if (a && S.hide && !a.classList.contains('is-shown')) { a.classList.add('is-shown'); return; }
-      if (a) select(Number(a.dataset.i));
       const nav = ev.target.closest('[data-go]');
+      // On a phone the first touch shows the buttons; with them in sight a verse opens, and the space around puts them away.
+      if (R.ui.phone() && !nav) {
+        if (!R.ui.isOn()) { R.ui.show(true); return; }
+        if (!a) { if (sheet.hidden) R.ui.show(false); else unselect(); return; }
+      }
+      if (a) select(Number(a.dataset.i));
       if (nav) renderSurah(Number(nav.dataset.go), null);
     });
     body.addEventListener('scroll', onScroll, { passive: true });
+    let fromY = 0;
+    body.addEventListener('touchstart', (ev) => { fromY = ev.touches[0].clientY; }, { passive: true });
+    body.addEventListener('touchmove', (ev) => { if (R.ui.isOn() && Math.abs(ev.touches[0].clientY - fromY) > 24) R.ui.show(false); }, { passive: true });
     box.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') { if (!sheet.hidden) unselect(); else if (!settings.hidden) settings.hidden = true; else close.click(); }
     });
@@ -659,9 +678,19 @@
       tj.checked = S.tajweed; legend.hidden = !S.tajweed; tjr.checked = !!S.tajRules; qRules.setAttribute('aria-pressed', String(!!S.tajRules)); hide.checked = S.hide; tfSel.value = S.tafsir; tfShow.checked = !!S.inlineTafsir;
       qTafsir.setAttribute('aria-pressed', String(!!S.inlineTafsir)); qTrans.setAttribute('aria-pressed', String(!!S.trans)); qTajweed.setAttribute('aria-pressed', String(!!S.tajweed));
       learn.querySelectorAll('select').forEach((x, k) => { x.value = String(S[['repeat', 'gap', 'rate'][k]]); });
-      box.style.setProperty('--qf', S.font + 'px'); box.dataset.theme = S.theme;
+      box.style.setProperty('--qf', S.font + 'px'); box.dataset.theme = colour(); paintThemes();
     };
-    R = { box, tName, tMeta, settings, body, page, sheet, sheetTitle, acts, tafsir, playBtn, trans, sync };
+    const ui = window.noonMushafUI.dress(box, {
+      tools: settings, onTools: (on) => { settings.hidden = !on; },
+      back: () => close.click(),
+      page: () => pageOf(firstVisible()), title: () => [tName.textContent, tMeta.textContent],
+      go: (i) => (surahOf(i) === cur ? showVerse(i) : renderSurah(surahOf(i), i)),
+      listen: () => playBtn.click(), playing: () => playing >= 0 && !audio.paused,
+      theme: () => box.dataset.theme, setTheme: (k) => { S.theme = k; box.dataset.theme = k; save(); paintThemes(); },
+      closeVerse: () => { if (sheet.hidden) return false; unselect(); return true; },
+      other: ['تقليب الصفحات', toBook]
+    });
+    R = { box, tName, tMeta, settings, body, page, sheet, sheetTitle, acts, tafsir, playBtn, trans, sync, ui };
   }
 
   // at: the verse to show; keep: put it at the top without a flash (after a layout change).
@@ -840,6 +869,7 @@
     f.append(el('span', '', I.num(p)));
     return f;
   }
+  function showVerse(i) { const n = R.page.querySelector(`[data-i="${i}"]`); if (n) { n.scrollIntoView({ block: 'start' }); flash(n); updateMeta(i); } }
   function flash(node) { node.classList.add('is-flash'); setTimeout(() => node.classList.remove('is-flash'), 1600); }
   function updateMeta(i) {
     R.tMeta.textContent = `${T('الجزء')} ${I.num(juzOf(i))} · ${T('صفحة')} ${I.num(pageOf(i))}`;
@@ -939,6 +969,7 @@
       }))
     );
     R.sheet.hidden = false;
+    R.ui.show(false);
   }
   function unselect(keepSheet) {
     const old = R.page.querySelector('.is-sel');
@@ -1144,11 +1175,14 @@
     }
     renderSurah(surahOf(i), i);
     setLast(i);
+    R.ui.show(true, 4000);
+    R.ui.hint();
     R.body.focus({ preventScroll: true }); // keyboard scrolling works straight away
     keepAwake();
   }
   function hide() {
     if (!R || R.box.hidden) return;
+    R.ui.show(false);
     R.box.hidden = true;
     document.body.classList.remove('qr-open');
     if (lock) { lock.release().catch(() => {}); lock = null; }
@@ -1180,10 +1214,10 @@
   const book = {
     load: () => Promise.all([data('uthmani'), S.tajweed ? data('tajweed').catch(() => null) : null, fontReady()]),
     verse, starts, surahOf, ayahOf, pageOf, juzOf, ar, sajda, markPage, setLast: (i) => setLast(i, 'book'),
-    theme: () => S.theme, page: () => S.bookPage || (S.last ? pageOf(S.last.i) : 1),
+    theme: () => colour(), isMarked, toggleMark, marks: () => S.marks, page: () => S.bookPage || (S.last ? pageOf(S.last.i) : 1),
     setPage: (p) => { if (S.bookPage !== p) { S.bookPage = p; save(); } },
     openAt: (i) => open(i),
-    setTheme: (k) => { S.theme = k; save(); },
+    setTheme: (k) => { window.noonMushafUI.theme.choose(); S.theme = k; save(); },
     // The toolbar's switches: the tajweed colours (their text is fetched the first time) and the teaching recitation.
     tajweed: () => !!S.tajweed, legend: TAJWEED,
     setTajweed: async (on) => { if (on) await data('tajweed'); S.tajweed = on; save(); },

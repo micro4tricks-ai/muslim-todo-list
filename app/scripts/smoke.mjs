@@ -171,8 +171,12 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
     adb(`shell input swipe ${Math.round(w * 0.15)} ${Math.round(h * 0.5)} ${Math.round(w * 0.85)} ${Math.round(h * 0.5)} 350`); await sleep(1500);
     t.steps.push(['drag right', await pageNow()]);
     if (String(await pageNow()) === String(p0)) t.dragAgain = await (async () => { adb(`shell input swipe ${Math.round(w * 0.2)} ${Math.round(h * 0.45)} ${Math.round(w * 0.8)} ${Math.round(h * 0.45)} 500`); await sleep(1500); return pageNow(); })();
-    const next = await at('#mushafBook .mb-bar button', 'التالية');
-    if (next) { tap(next); await sleep(1500); }
+    // A touch in the middle shows the bars; the index goes to the page after this one.
+    const bars = () => js("document.getElementById('mushafBook').classList.contains('mu-on')");
+    await sleep(3000); t.barsLeft = !(await bars());
+    adb(`shell input tap ${Math.round(w * 0.5)} ${Math.round(h * 0.5)}`); await sleep(900); t.barsShown = await bars();
+    const next = await at('#mushafBook [data-mu="index"]');
+    if (next) { tap(next); await sleep(900); await js(`(() => { const f = document.querySelector('#mushafBook .mu-go'); f.querySelector('input').value = String(window.noonMushafBook.page() + 1); f.requestSubmit(); return true; })()`); await sleep(1200); }
     t.steps.push(['tap next', await pageNow(), next]);
     adb(`shell input tap ${Math.round(w * 0.06)} ${Math.round(h * 0.5)}`); await sleep(1500);
     t.steps.push(['tap left edge', await pageNow()]);
@@ -181,10 +185,12 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
     // From inside the scroll reader, its «تقليب الصفحات» chip (2.4.0 shipped with it broken).
     await js('window.noonQuran.openSurah(2); true'); await sleep(3000);
     await sleep(4000); await js("document.querySelectorAll('.toast').forEach((n) => n.remove()); true"); // a passing toast can sit over the chip
-    const chip = await at('#quranReader .qr-tools .qr-chip', 'تقليب الصفحات');
-    // What is under the chip when it is tapped (a card over it would take the tap); one more try if it did not open.
-    if (chip) { t.chipHit = await js(`(() => { const n = document.elementFromPoint(${chip[0]} / devicePixelRatio, ${chip[1]} / devicePixelRatio); return n ? (n.className || n.tagName) + ' ' + (n.textContent || '').trim().slice(0, 20) : null; })()`); tap(chip); await sleep(2500); }
-    if (chip && /closed/.test(await pageNow())) { await sleep(1500); tap(await at('#quranReader .qr-tools .qr-chip', 'تقليب الصفحات') || chip); await sleep(2500); t.chipRetry = true; }
+    // The scrolling reader: its bars, its index, and from there to turning pages.
+    const inReader = await at('#quranReader [data-mu="index"]');
+    if (inReader) { tap(inReader); await sleep(900); }
+    const chip = await at('#quranReader .mu-other', 'تقليب الصفحات');
+    if (chip) { tap(chip); await sleep(2500); }
+    t.readerIndex = !!inReader; t.readerSwitch = !!chip;
     t.fromReader = await pageNow();
     await js('window.noonMushafBook.close(); true'); await sleep(800);
     // «أذكار المساء» on the day's line opens its section at the top of the screen.
@@ -693,6 +699,7 @@ if (mb.whole !== true || mb.after !== 4 || !(mb.books >= 100) || mb.rules !== 1)
 const mt = report.mushafTouch || {}, st = (k) => ((mt.steps || []).find((x) => x[0] === k) || [])[1];
 if (mt.screenBack !== 'adhkar > home' || mt.screenBackAppOpen !== true) problems.push(`the back key on a section's screen: ${mt.screenBack}, app open: ${mt.screenBackAppOpen}`);
 if (!/^\d+$/.test(String(mt.opened)) || Number(st('drag right')) !== Number(mt.opened) + 1 || Number(st('tap next')) !== Number(mt.opened) + 2) problems.push(`page-turning Mushaf by touch: ${JSON.stringify(mt)}`);
+if (!mt.barsLeft || !mt.barsShown) problems.push(`the Mushaf's bars: left by themselves ${mt.barsLeft}, shown by a touch ${mt.barsShown}`);
 if (!/^\d+$/.test(String(mt.fromReader))) problems.push(`the reader's «تقليب الصفحات» button did not open the page-turning Mushaf: ${mt.fromReader}`);
 const cd = report.cards || {}, tp = cd.taps || {}, near = (x, v) => x && x.view === v && Math.abs(x.top) <= 12, isOpen = (x, id) => x && (x.open || []).includes(id);
 const cardFails = [];

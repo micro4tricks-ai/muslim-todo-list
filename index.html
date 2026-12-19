@@ -1793,6 +1793,104 @@
     .day-states { grid-template-columns: 1fr 1fr; }
     .more-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
+  /* ---- The Mushaf on a phone (js/mushaf-ui.js): the page fills the screen; the bars and sheets lie over it ---- */
+  .mu-top, .mu-bar, .mu-head, .mu-index { display: none; }
+  @media (max-width: 860px) {
+    .qr > .qr-top, .qr > .qr-tools, .mb > .mb-top, .mb > .mb-bar, .mb > .mb-go { display: none; }
+    .qr-body { scroll-padding-top: 66px; }
+    .qr-page { padding-top: 70px; }
+    .qr-pg-foot, .qr-head-meta { font-size: 14.5px; }
+    .mb-stage { padding: 2px; }
+    .mb-head, .mb-foot { font-size: 14.5px; }
+    .mu-top, .mu-bar { position: absolute; inset-inline: 0; z-index: 4; display: flex; align-items: center; background: #14594B; color: #FBF4E2; transition: transform 0.2s ease-out, visibility 0.2s; visibility: hidden; }
+    .mu-top { top: 0; gap: 6px; padding: calc(4px + env(safe-area-inset-top, 0px)) 8px 4px; transform: translateY(-102%); }
+    .mu-bar { bottom: 0; justify-content: space-around; padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px)); transform: translateY(102%); }
+    .mu-on > .mu-top, .mu-on > .mu-bar { transform: none; visibility: visible; }
+    [data-theme="night"] > .mu-top, [data-theme="night"] > .mu-bar { background: #1B2A27; }
+    .mu-round { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: none; border-radius: 50%; background: none; color: inherit; padding: 0; }
+    .mu-round svg { width: 26px; height: 26px; }
+    .mu-top[dir="rtl"] .mu-back svg { transform: scaleX(-1); }
+    .mu-title { flex: 1; min-width: 0; min-height: 48px; border: none; background: none; color: inherit; font: inherit; text-align: center; line-height: 1.4; }
+    .mu-title b { display: block; font-size: 19px; }
+    .mu-title small { font-size: 14.5px; opacity: 0.88; }
+    .mu-mark[aria-pressed="true"] svg path { fill: #F0BE5C; stroke: #F0BE5C; }
+    .mu-big { flex: 1; max-width: 96px; min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; border-radius: 14px; background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 600; padding: 4px 2px; }
+    .mu-big svg { width: 27px; height: 27px; }
+    .mu-big[aria-pressed="true"] { background: rgba(251, 244, 226, 0.16); }
+    .mu-round:focus-visible, .mu-big:focus-visible, .mu-title:focus-visible { outline: 3px solid #F0BE5C; outline-offset: -3px; }
+    .mu-on > .mb-cap:not([hidden]) { margin-bottom: 78px; }
+    /* The sheets: the index, and the reader's own tools. */
+    .mu-sheet { position: absolute; inset-inline: 0; bottom: 0; z-index: 7; box-sizing: border-box; max-height: 82vh; overflow-y: auto; overscroll-behavior: contain; padding: 6px 16px calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--qbg); color: var(--qink); border: none; border-radius: 22px 22px 0 0; box-shadow: 0 -12px 34px rgba(0, 0, 0, 0.32); }
+    .mu-index:not([hidden]) { display: flex; flex-direction: column; gap: 12px; }
+    .mu-head { display: flex; align-items: center; justify-content: space-between; flex: none; flex-basis: 100%; position: sticky; top: -6px; z-index: 1; background: var(--qbg); font-size: 20px; }
+    .mu-pick { display: flex; align-items: center; gap: 12px; font-size: 17px; }
+    .mu-pick span { flex: none; min-width: 60px; }
+    .mu-sheet select, .mu-go input { flex: 1; min-width: 0; min-height: 48px; box-sizing: border-box; font: inherit; font-size: 17px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--qline); background: transparent; color: var(--qink); }
+    .mu-sheet select option { color: #222; background: #fff; }
+    .mu-go { display: flex; gap: 10px; }
+    .mu-sheet .btn { min-height: 48px; font-size: 16.5px; border-radius: 12px; }
+    .mu-sheet .btn-quiet { color: var(--qink); border-color: var(--qline); background: transparent; }
+    .mu-sub { font-size: 17px; margin-top: 4px; }
+    .mu-index .hint { margin: 0; font-size: 15px; color: var(--qsoft); }
+    .mu-marks { display: flex; flex-direction: column; }
+    .mu-mark-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; border: none; border-bottom: 1px solid var(--qline); background: none; color: inherit; font: inherit; text-align: start; padding: 0 2px; }
+    .mu-mark-row b { font-size: 17.5px; }
+    .mu-mark-row small { font-size: 14.5px; color: var(--qsoft); }
+    .qr > .qr-settings { display: none; gap: 14px 22px; font-size: 16.5px; }
+    .qr.mu-tools > .qr-settings { display: flex; }
+    .qr > .qr-settings .qr-row { width: 100%; min-height: 48px; }
+    .qr > .qr-settings .qr-check { width: 100%; }
+    .qr > .qr-settings input[type="checkbox"] { width: 24px; height: 24px; }
+    .qr > .qr-settings .qr-theme { flex: 1; min-height: 46px; font-size: 16px; }
+    .qr > .qr-settings .qr-chip { min-width: 48px; min-height: 48px; font-size: 17px; }
+    .qr > .qr-settings .qr-legend, .mb > .mb-tools .qr-legend { font-size: 14.5px; }
+    .qr > .qr-settings > .btn { display: none; }
+    .qr > .qr-settings .qr-learn > b { font-size: 16px; }
+    .mb > .mb-tools { display: none; }
+    .mb.mu-tools > .mb-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .mb > .mb-tools .mu-head, .mb > .mb-tools .mb-tsel, .mb > .mb-tools .mb-legend { grid-column: 1 / -1; }
+    .mb > .mb-tools .mb-tool { width: auto; height: auto; min-height: 50px; font-size: 16.5px; justify-content: center; border-radius: 14px; }
+    .mb > .mb-tools .mb-tool svg { width: 22px; height: 22px; }
+    .mb > .mb-tools .mb-tsel select { max-width: none; font-size: 16.5px; border: none; }
+    .mb > .mb-tools .mb-theme span { display: inline; }
+    .mb > .mb-tools .mb-listen, .mb > .mb-tools .mb-goto, .mb > .mb-tools .mb-tools-gap, .mb > .mb-tools .mb-wide { display: none; }
+    .mb > .mb-tools .mb-legend { white-space: normal; flex-wrap: wrap; border: none; padding: 0; }
+    .qr-act, .mb-sheet .btn, .mb-sheet-pick { min-height: 50px; font-size: 16.5px; }
+    .qr-sheet-head b, .mb-sheet-head b { font-size: 18.5px; }
+    .mb-sheet-x { width: 48px; height: 48px; }
+    [data-theme="night"] > .mu-sheet, [data-theme="night"] > .mb-sheet, [data-theme="night"] > .qr-sheet { background: #1A2120; }
+    [data-theme="night"] > .mu-sheet .mu-head { background: #1A2120; }
+    [data-theme="night"] > .mu-sheet, [data-theme="night"] > .mb-sheet, [data-theme="night"] > .qr-sheet { --qline: #3A4442; }
+    .qr > .qr-settings .qr-check .qr-row { width: auto; flex: none; }
+    .mb-sheet .btn-quiet { color: var(--qink); border-color: var(--qline); background: transparent; }
+    .mb-sheet-tabs { display: flex; background: transparent; border-color: var(--qline); }
+    .mb-sheet-tabs button { flex: 1; min-height: 46px; font-size: 16px; color: var(--qink); }
+    .mb-sheet-tabs button[aria-pressed="true"] { background: var(--qsel); color: var(--qink); }
+    .mb-sheet-acts { background: inherit; }
+    /* Messages go over the foot of the page, clear of the bars. */
+    body.qr-open #toasts { top: auto; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+    /* The section's first screen. */
+    #view-quran .view-head { display: none; }
+    #view-quran .q-top { display: flex; flex-direction: column; }
+    #view-quran .q-kicker, #view-quran .q-meta, #view-quran .q-mode span, #view-quran .q-surah-meta, #view-quran .q-surah-side, #view-quran .q-juz span, #view-quran .q-mark-open span, #view-quran .q-plan { font-size: 14.5px; }
+    #view-quran .q-kicker, #view-quran .q-mode span, #view-quran .q-surah-meta, #view-quran .q-surah-side, #view-quran .q-surah-name small { color: var(--ink-soft); }
+    #view-quran .q-continue .q-kicker { color: rgba(243, 239, 227, 0.88); }
+    #view-quran .q-surah-name small { font-size: 14px; }
+    #view-quran .q-surah-name b { font-size: 18px; }
+    #view-quran .q-big { font-size: 23px; }
+    #view-quran .q-continue .btn { align-self: stretch; min-height: 50px; font-size: 18px; }
+    #view-quran .q-mode b { font-size: 17px; }
+    #view-quran .q-search input { min-height: 50px; font-size: 16.5px; }
+    #view-quran .q-tabs { align-self: stretch; display: flex; }
+    #view-quran .q-tabs button { flex: 1; min-height: 46px; font-size: 15.5px; padding-inline: 4px; }
+    #view-quran .q-goal, #view-quran .q-plan input { min-height: 44px; font-size: 15.5px; }
+    .q-ways { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); padding: 0 14px; }
+    .q-ways summary { min-height: 50px; display: flex; align-items: center; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .q-ways summary::after { content: '﹀'; margin-inline-start: auto; color: var(--ink-soft); font-size: 13px; }
+    .q-ways[open] summary::after { content: '︿'; }
+    .q-ways .q-modes { grid-template-columns: minmax(0, 1fr); padding-bottom: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mu-top, .mu-bar { transition: none; } }
   /* A television (js/tv.js): the button the remote is on, ringed so it shows from across the room. */
   .is-tv :focus { outline: 3px solid #E8B23A !important; outline-offset: 3px; box-shadow: 0 0 0 7px rgba(232, 178, 58, 0.35) !important; }
   .is-tv :focus:not(:focus-visible) { outline: 3px solid #E8B23A !important; }
@@ -2596,6 +2694,7 @@
 <script src="js/challenge.js?v=2.22.1" defer></script>
 <script src="js/tajweed-core.js?v=2.22.1" defer></script>
 <script src="js/tajweed-rules.js?v=2.22.1" defer></script>
+<script src="js/mushaf-ui.js?v=2.22.1" defer></script>
 <script src="js/quran.js?v=2.22.1" defer></script>
 <script src="js/mushaf-core.js?v=2.22.1" defer></script>
 <script src="js/mushaf-book.js?v=2.22.1" defer></script>
