@@ -125,7 +125,7 @@ It runs in any browser, installs as an app on phones, tablets and computers, wor
 | 👥 | **Group khatma** | Share a khatma and split the 30 juz' between family and friends. |
 | ⏰ | **Reminders** | "Remind me" on tasks, review cards and stray thoughts, or on their own; once, daily or weekly; "My reminders" lists what is coming. |
 | ✅ | **Tasks and focus** | Tasks with subtasks and time tracking, the day split by prayer; a Pomodoro timer, full-screen focus mode, useful breaks, sticky notes, review cards with spaced repetition, habits with streaks, and a report with charts. |
-| 🎧 | **Focus sounds** | 32 recordings (rain, nature, places, noise…) to mix, plus your own music folder; fetched once and kept on the phone. |
+| 🎧 | **Focus sounds** | 32 recordings (rain, nature, places, noise…) to mix, plus your own audio folder; fetched once and kept on the phone. |
 | ⚙️ | **Settings, fonts, dark mode** | One Settings screen; 9 Arabic and 5 English interface fonts; light, dark or following the device; four text sizes. |
 | 🌐 | **Arabic ⇄ English** | Full RTL/LTR switch. Direct English link: `/en/` or `?lang=en`. |
 | 🔄 | **Sync** | Email and password sign-in; tasks and settings sync across devices through Supabase. |

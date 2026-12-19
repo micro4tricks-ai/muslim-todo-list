@@ -154,7 +154,7 @@
   const audio = new Audio();
   audio.preload = 'none';
   let Q = [], at = -1, state = 'off'; // off | loading | playing | paused
-  let paused4adhan = false;
+  let paused4adhan = false, startLimit = 0;
 
   const bar = el('div', 'lp');
   bar.hidden = true;
@@ -174,7 +174,9 @@
   bSleep.append(sleepLbl);
   const bClose = iconBtn('close', 'إيقاف وإغلاق', () => stop(true));
   const prog = el('div', 'lp-prog'); const progIn = el('span'); prog.append(progIn);
-  bar.append(prog, eq, tt, bPrev, bPlay, bNext, bSleep, bClose);
+  const bRetry = button('btn btn-primary lp-retry', T('إعادة المحاولة'), () => start(Q, at, Q[at].live ? 0 : S.last && S.last.pos));
+  bRetry.hidden = true;
+  bar.append(prog, eq, tt, bRetry, bPrev, bPlay, bNext, bSleep, bClose);
   document.body.append(bar);
 
   function paint() {
@@ -184,10 +186,14 @@
     root.querySelectorAll('.ls-continue').forEach((n) => { n.hidden = state !== 'off'; });
     root.classList.toggle('ls-playing', state === 'playing');
     if (!it) return;
-    bar.dataset.state = state;
+    const bad = !!it.failed && state === 'paused';
+    bar.dataset.state = bad ? 'failed' : state;
+    bRetry.hidden = !bad;
+    clearTimeout(startLimit); // a source that neither plays nor fails is given 30 s
+    if (state === 'loading') startLimit = setTimeout(() => { if (state === 'loading' && Q[at] === it) { if (NP) { NP.pause(); failed(); } else broken(); } }, 30000);
     bar.classList.toggle('is-live', !!it.live);
     tTitle.textContent = it.title;
-    tSub.textContent = state === 'loading' ? T('جارٍ التحميل…') : it.sub;
+    tSub.textContent = bad ? trouble(it) : state === 'loading' ? T('جارٍ التحميل…') : it.sub;
     bPlay.replaceChildren(icon(state === 'playing' || state === 'loading' ? 'pause' : 'play'));
     bPlay.setAttribute('aria-label', T(state === 'playing' ? 'إيقاف مؤقت' : 'تشغيل'));
     bPrev.hidden = bNext.hidden = Q.length < 2;
@@ -197,6 +203,7 @@
   function start(queue, i, pos) {
     Q = queue; at = i;
     const it = Q[at];
+    it.failed = false;
     if (NP) {
       state = 'loading'; paint();
       NP.play({ items: Q.map((x) => ({ key: x.key, title: x.title, sub: x.sub, urls: x.urls, live: !!x.live })), index: i, position: pos || 0 })
@@ -244,9 +251,13 @@
   const tryPlay = () => audio.play().catch((e) => { if (e && e.name === 'NotAllowedError') { state = 'paused'; paint(); } });
   function failed() {
     const it = Q[at];
+    if (it) it.failed = true;
+    if (!NP) clearSrc();
     state = 'paused'; paint();
-    toast(T(it && it.live ? 'تعذّر تشغيل الإذاعة الآن. قد تكون متوقفة مؤقتاً أو الاتصال ضعيف.' : 'تعذّر التشغيل. الاستماع يحتاج اتصالاً بالإنترنت.'));
   }
+  // Shown in the player bar, beside the button that tries again.
+  const trouble = (it) => T(navigator.onLine === false ? 'لا يوجد اتصال بالإنترنت. اتصل بالشبكة ثم أعد المحاولة.'
+    : it.live ? 'تعذّر تشغيل الإذاعة الآن. قد تكون متوقفة مؤقتاً أو الاتصال ضعيف.' : 'تعذّر التشغيل. الاستماع يحتاج اتصالاً بالإنترنت.');
   function pause() {
     if (!Q[at]) return;
     if (NP) { NP.pause(); state = 'paused'; paint(); return; }
@@ -597,8 +608,28 @@
   let hls = null, tvVideo = null, tvFrame = null, tvFail = null;
   // tv.html says when YouTube can't play (removed, ended, blocked on this network).
   window.addEventListener('message', (ev) => {
-    if (tvFrame && ev.source === tvFrame.contentWindow && ev.data && ev.data.noonTv === 'error' && tvFail) tvFail();
+    if (!tvFrame || ev.source !== tvFrame.contentWindow || !ev.data) return;
+    if (ev.data.noonTv === 'ready') tvState('');
+    if (ev.data.noonTv === 'error' && tvFail) tvFail();
   });
+  // Over the picture: loading, a slow connection, or what went wrong with a button to try again,
+  // so the frame is never just black. `tvWait` gives a source that long to show something.
+  let tvBox = null, tvSlow = 0, tvLimit = 0;
+  function tvState(kind, text) {
+    clearTimeout(tvSlow); clearTimeout(tvLimit);
+    if (!tvBox) return;
+    tvBox.hidden = !kind;
+    tvBox.dataset.kind = kind;
+    tvBox.classList.toggle('is-over', kind === 'loading' && !!(tvVideo && tvVideo.currentTime > 0)); // a pause in the middle keeps the last picture
+    tvBox.firstChild.textContent = text || (kind === 'loading' ? T('جارٍ التحميل…') : '');
+    tvBox.querySelectorAll('button').forEach((b) => { b.hidden = kind !== 'failed' || b.dataset.off === '1'; });
+  }
+  function tvWait(ms) {
+    clearTimeout(tvSlow); clearTimeout(tvLimit);
+    tvSlow = setTimeout(() => { if (tvBox && tvBox.dataset.kind === 'loading') tvBox.firstChild.textContent = T('الاتصال بطيء، ما زال البث يُحمَّل…'); }, 9000);
+    tvLimit = setTimeout(() => { if (tvFail) tvFail(); }, ms);
+  }
+  const tvTrouble = () => T(navigator.onLine === false ? 'لا يوجد اتصال بالإنترنت. اتصل بالشبكة ثم أعد المحاولة.' : 'تعذّر تشغيل البث الآن. قد يكون متوقفاً مؤقتاً أو الاتصال ضعيف؛ جرّب بعد قليل.');
   function loadHls() {
     if (window.Hls) return Promise.resolve(window.Hls);
     return new Promise((ok, no) => {
@@ -609,6 +640,7 @@
     });
   }
   function stopTv() {
+    clearTimeout(tvSlow); clearTimeout(tvLimit);
     if (hls) { hls.destroy(); hls = null; }
     if (tvVideo) { tvVideo.pause(); tvVideo.removeAttribute('src'); tvVideo.load(); }
     if (tvFrame) { tvFrame.remove(); tvFrame = null; }
@@ -620,7 +652,9 @@
   async function attach(video, url) {
     const Hls = await loadHls().catch(() => null);
     if (Hls && Hls.isSupported()) {
-      const h = new Hls({ maxBufferLength: 20 });
+      // Start with the lightest picture and never load more than the screen shows: Qatar TV sends
+      // 20-second pieces (5 MB each at its middle quality), which a phone's connection took 40 s to begin.
+      const h = new Hls({ maxBufferLength: 20, startLevel: 0, capLevelToPlayerSize: true });
       hls = h;
       await new Promise((ok, no) => {
         h.on(Hls.Events.MANIFEST_PARSED, ok);
@@ -630,7 +664,8 @@
       // After it starts: ride out short network and decoding hiccups.
       let retries = 0;
       h.on(Hls.Events.ERROR, (e, d) => {
-        if (!d.fatal || hls !== h || ++retries > 6) return;
+        if (!d.fatal || hls !== h) return;
+        if (++retries > 6) { if (tvFail) tvFail(); return; }
         if (d.type === Hls.ErrorTypes.MEDIA_ERROR) h.recoverMediaError(); else setTimeout(() => { if (hls === h) h.startLoad(); }, 2000);
       });
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) video.src = url; // Safari, iPhone
@@ -647,26 +682,31 @@
     f.allowFullscreen = true;
     f.referrerPolicy = 'strict-origin-when-cross-origin';
     tvFrame = f;
-    frame.append(f);
+    frame.prepend(f);
     note.textContent = '';
+    tvState('loading');
+    tvWait(20000); // tv.html reports when the player is ready
     tvStarted();
   }
   async function playHls(ch, video, note) {
     stopTv();
     video.hidden = false;
     tvVideo = video;
-    note.textContent = T('جارٍ التحميل…');
+    note.textContent = '';
+    tvState('loading'); tvWait(45000);
     tvStarted();
-    for (const url of ch.urls) {
-      if (tvVideo !== video || !(await answers(url))) continue;
+    // Twice over the links: a broadcaster's server sometimes refuses the first call and answers the next.
+    for (const url of ch.urls.concat(null, ch.urls)) {
+      if (tvVideo !== video) return true; // another channel was chosen meanwhile
+      if (!url) { await new Promise((r) => setTimeout(r, 1500)); continue; }
+      if (!(await answers(url))) continue;
       try {
         await attach(video, url);
-        note.textContent = '';
-        video.play().catch(() => { note.textContent = T('اضغط على زر التشغيل في الفيديو.'); });
+        tvState('loading'); tvWait(45000); // the list came; the picture clears this (the 'playing' event)
+        video.play().catch((e) => { if (e && e.name === 'NotAllowedError') { tvState(''); note.textContent = T('اضغط على زر التشغيل في الفيديو.'); } });
         return true;
       } catch (_) { stopTv(); tvVideo = video; }
     }
-    note.textContent = T('تعذّر تشغيل البث الآن. قد يكون متوقفاً مؤقتاً أو الاتصال ضعيف؛ جرّب بعد قليل.');
     return false;
   }
   // In the app: the broadcaster's own stream on Aloula (up to 1080p, no ads). Aloula's player service
@@ -695,7 +735,17 @@
       box.replaceChildren();
       const video = el('video', 'tv-video');
       video.controls = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.preload = 'none';
-      const frame = el('div', 'tv-frame'); frame.append(video);
+      const frame = el('div', 'tv-frame');
+      const state = el('div', 'tv-state'); state.setAttribute('role', 'status');
+      const again = button('btn btn-primary', T('إعادة المحاولة'), () => playAt(0));
+      const other = button('link-btn', T('جرّب مصدراً آخر'), () => playAt((pos + 1) % order.length));
+      state.append(el('p'), again, other);
+      frame.append(video, state);
+      tvBox = state;
+      tvState('idle', T('اختر قناة لبدء المشاهدة'));
+      video.addEventListener('playing', () => { if (tvVideo === video) tvState(''); });
+      video.addEventListener('waiting', () => { if (tvVideo === video && !video.paused) { tvState('loading'); tvWait(45000); } });
+      video.addEventListener('error', () => { if (tvVideo === video && !hls && video.getAttribute('src') && tvFail) tvFail(); });
       const note = el('p', 'hint'); note.setAttribute('aria-live', 'polite');
       const chips = el('div', 'tv-chans');
       // The sources, best first: in the app the broadcaster's own stream; then YouTube (HD, with
@@ -727,18 +777,24 @@
         pos = k;
         const kind = order[k];
         tvFail = null;
-        if (!kind) { stopTv(); note.textContent = T('تعذّر تشغيل البث الآن. قد يكون متوقفاً مؤقتاً أو الاتصال ضعيف؛ جرّب بعد قليل.'); return; }
         swap.hidden = order.length < 2;
         swap.textContent = HTTP ? T('الصورة لا تعمل؟ جرّب مصدراً آخر')
           : T(kind === 'yt' ? 'بدون إعلانات (جودة أقل)' : 'جودة عالية (يوتيوب، قد تظهر إعلانات)');
         const safeOfficial = /^https:\/\//.test(cur.official || '') ? cur.official : ''; // links only to https pages
         official.hidden = !!HTTP || !safeOfficial;
         if (safeOfficial) official.href = I.foreign ? safeOfficial.replace('/ar/', '/en/') : safeOfficial;
-        const next = () => { if (mine === run && k + 1 < order.length) { playAt(k + 1); if (order[k] !== 'official') toast(T('البث عالي الجودة غير متاح الآن، فشُغّل الرابط البديل.')); } };
-        if (kind === 'yt') { tvFail = next; playYoutube(cur, frame, video, note); return; }
+        other.dataset.off = order.length < 2 ? '1' : '';
+        const next = () => {
+          if (mine !== run) return;
+          if (k + 1 < order.length && navigator.onLine !== false) { playAt(k + 1); if (order[k] !== 'official') toast(T('البث عالي الجودة غير متاح الآن، فشُغّل الرابط البديل.')); return; }
+          tvFail = null; stopTv(); video.hidden = false; note.textContent = '';
+          tvState('failed', tvTrouble());
+        };
+        tvFail = next;
+        if (kind === 'yt') { playYoutube(cur, frame, video, note); return; }
         let ch = cur;
         if (kind === 'official') {
-          note.textContent = T('جارٍ التحميل…');
+          stopTv(); tvState('loading');
           try { ch = { urls: [await aloulaUrl(cur.aloula)] }; } catch (_) { next(); return; }
           if (mine !== run) return;
         }
