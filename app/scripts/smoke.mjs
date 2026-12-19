@@ -518,6 +518,29 @@ await phase('sounds with the screen off', async () => {
 }, 4000);
 await phase('focus mode with sound', async () => { await gesture(`window.noonFocusMode.open()`); }, 15000);
 await phase('close focus mode, stop sound', async () => { await gesture(`window.noonFocusMode.close(); document.getElementById('sndPlay').click()`); }, 8000);
+// The running focus session in the notifications (FocusPlugin): its countdown, and its buttons with the app in the background.
+const press = (act) => adb(`shell 'run-as ${pkg} am broadcast --user 0 -n ${pkg}/.FocusPlugin\\$Press -a noon.focus.${act}'`);
+const focusNote = () => { const d = adb('shell dumpsys notification --noredact'); const at = d.indexOf('channel=focus-live'); if (at < 0) return null;
+  const rec = d.slice(d.lastIndexOf('NotificationRecord(', at), at + 4000); return { countdown: /android\.chronometerCountDown=Boolean \(true\)/.test(rec), actions: (rec.match(/actions=(\d+)/) || rec.match(/actions=\{/) || [])[0] || '' }; };
+const focusState = `(() => { const s = noonFocusControl.state(); return { mode: s.mode, running: s.running, paused: s.paused, left: Math.round(s.remaining / 1000) }; })()`;
+await phase('focus session in the notifications', async () => {
+  const f = report.focusNote = {};
+  await gesture('noonFocusControl.setMode("focus"); noonFocusControl.setMinutes(25); noonFocusControl.toggle(); true'); await sleep(3000);
+  f.running = focusNote();
+  adb('shell input keyevent HOME'); await sleep(1500);
+  adb('shell cmd statusbar expand-notifications'); await sleep(2000);
+  execSync(`adb exec-out screencap -p > ${out}/focus-notification.png`);
+  adb('shell cmd statusbar collapse');
+  f.said = press('pause').trim().split('\n').pop(); await sleep(3000);
+  f.paused = await js(focusState); f.pausedNote = focusNote();
+  press('plus'); await sleep(1500); press('resume'); await sleep(3000);
+  f.resumed = await js(focusState);
+  adb(`shell am start -n ${pkg}/.MainActivity`); await sleep(2000);
+  await gesture('noonFocusControl.reset(); true'); await sleep(2000);
+  f.gone = focusNote() === null;
+  f.log = adb('logcat -d -s NoonFocus:*').split('\n').filter((l) => /NoonFocus/.test(l)).slice(-10);
+  console.log('focus notification:', JSON.stringify(f));
+}, 2000);
 await phase('app in background 20s, then back', async () => {
   adb('shell input keyevent HOME'); await sleep(20000);
   adb(`shell am start -n ${pkg}/.MainActivity`); await sleep(3000);
@@ -541,6 +564,40 @@ if (pagesAfter.length) {
   w2.close();
 }
 report.afterRendererCrash = { appRunning: alive(), page: reopened };
+
+// ---- A focus session paused from its notification after the app was closed for good ----
+// A new page each time: forward to the running process and talk to its page once.
+async function freshPage(expression) {
+  const p = adb(`shell pidof ${pkg}`).trim().split(/\s+/)[0], to = Number(port) + 1;
+  adb(`forward tcp:${to} localabstract:webview_devtools_remote_${p}`);
+  let t = [];
+  for (let i = 0; i < 30 && !t.length; i++) { try { t = (await (await fetch(`http://127.0.0.1:${to}/json`)).json()).filter((x) => x.type === 'page'); } catch { /* not up yet */ } if (!t.length) await sleep(500); }
+  if (!t.length) return 'no page';
+  const w = new WebSocket(t[0].webSocketDebuggerUrl);
+  await new Promise((r) => w.addEventListener('open', r));
+  const v = await new Promise((r) => {
+    w.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.id === 1) r(m.result && m.result.result && m.result.result.value); });
+    w.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, returnByValue: true, awaitPromise: true, userGesture: true } }));
+    setTimeout(() => r('no answer'), 10000);
+  });
+  w.close();
+  return v;
+}
+try {
+  const f = report.focusDead = {};
+  await sleep(4000);
+  f.start = await freshPage(`(() => { noonFocusControl.setMode('focus'); noonFocusControl.setMinutes(25); noonFocusControl.toggle(); return ${focusState}; })()`);
+  await sleep(6000);
+  adb('shell input keyevent HOME'); await sleep(3000);
+  adb(`shell am kill ${pkg}`); await sleep(2000);
+  f.killed = !alive();
+  f.noteStays = focusNote();
+  press('pause'); await sleep(20000);
+  f.kept = /&quot;act&quot;:&quot;pause&quot;/.test(adb(`shell run-as ${pkg} cat shared_prefs/noon_focus.xml`));
+  adb(`shell am start -n ${pkg}/.MainActivity`); await sleep(12000);
+  f.after = await freshPage(focusState);
+} catch (e) { report.focusDead = Object.assign(report.focusDead || {}, { error: String(e) }); }
+console.log('focus, app closed:', JSON.stringify(report.focusDead));
 // What a person would call broken; the workflow fails when this list isn't empty.
 report.cspBlocked = await js('window.__csp || []');
 const problems = [];
@@ -594,6 +651,11 @@ if (!report.reminder || report.reminder.booked !== true || !(report.reminder.inM
 if (!report.afterRendererCrash.appRunning) problems.push('the app closed after the renderer crash');
 const br = report.bookReader || {};
 if (!(br.parts >= 2 && br.ord === 100 && br.results > 0 && br.marked > 0 && br.kept && br.hadith && br.hadith.pages > 2 && !br.hadith.empty && br.hadith.num)) problems.push(`the book reader: ${JSON.stringify(report.bookReader)}`);
+const fn = report.focusNote || {}, fd = report.focusDead || {};
+if (!fn.running || !fn.running.countdown) problems.push(`no countdown notification for the focus session: ${JSON.stringify(fn)}`);
+else if (!fn.paused || !fn.paused.paused || !(fn.paused.left > 1400) || !fn.resumed || !fn.resumed.running || !(fn.resumed.left > fn.paused.left + 280) || !fn.gone) problems.push(`the focus notification's buttons: ${JSON.stringify(fn)}`);
+// Paused about 10 s in; opened again over 30 s later.
+if (fd.error || !fd.killed || !fd.kept || !fd.after || !fd.after.paused || !(fd.after.left >= 1480 && fd.after.left < 1500)) problems.push(`a focus session paused with the app closed: ${JSON.stringify(fd)}`);
 report.problems = problems;
 writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));

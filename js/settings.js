@@ -267,7 +267,7 @@
   function buildFocus(box) {
     const X = window.noonFocusControl;
     const draw = () => {
-      const o = X.opts(), list = el('div', 'st-list');
+      const o = X.opts(), list = el('div', 'st-list is-wrap');
       [['auto', T('ابدأ جلسة التركيز التالية تلقائياً'), T('عند انتهاء الاستراحة تبدأ الجلسة دون ضغطة. إذا انتهت الاستراحة والتطبيق مغلق، ينتظر ضغطتك.')],
         ['awake', T('إبقاء الشاشة مضاءة'), T('أثناء الجلسة، ما دام وضع التركيز مفتوحاً بملء الشاشة.')]].forEach(([k, label, sub]) => {
         list.append(choice(label, sub, o[k], () => { X.setOpt(k, !o[k]); draw(); }));

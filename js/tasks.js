@@ -918,7 +918,7 @@
         else if (p.act === 'resume' && !F.running && F.remainingMs > 0) focusStart(p.at);
         else if (p.act === 'plus' && (!F.running || p.at < F.endEpoch)) plusFive(p.at);
       }
-      if (list.length) { save(); render(); }
+      if (list.length) { window.dispatchEvent(new CustomEvent('noon-focus-presses')); save(); render(); }
       then();
     };
     setTimeout(go, 1500);
