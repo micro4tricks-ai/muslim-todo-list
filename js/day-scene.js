@@ -30,7 +30,7 @@
     const t = s.today, h = s.nowH, day = h >= t.sunrise && h < t.maghrib;
     const from = day ? t.sunrise : t.maghrib, to = day ? t.maghrib : t.sunrise + 24, at = day || h >= t.maghrib ? h : h + 24;
     const p = Math.min(1, Math.max(0, (at - from) / (to - from)));
-    return { day, p, x: 195 + 156 * Math.cos(Math.PI * p), y: 330 - Math.sin(Math.PI * p) * 268 }; // close to the arch, clear of the words
+    return { day, p, x: 195 + 167 * Math.cos(Math.PI * p), y: 330 - Math.sin(Math.PI * p) * 268 }; // close to the arch, clear of the words
   }
   // The lit part of the moon: frac 0 new, 0.5 full.
   function moon(x, y, r, frac) {
