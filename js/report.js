@@ -83,7 +83,9 @@
 
     // Totals.
     const focus = days.reduce((a, x) => a + x.mins, 0);
-    const count = sessions().filter((s) => { const k = dayKey(s.start); return k >= from && k <= to; }).length;
+    // Time counts whole; sessions cut short (done: false) are told apart from the finished ones.
+    const inRange = sessions().filter((s) => { const k = dayKey(s.start); return k >= from && k <= to; });
+    const cut = inRange.filter((s) => s.done === false).length, count = inRange.length - cut;
     const tasks = days.reduce((a, x) => a + x.tasks, 0);
     const pages = days.reduce((a, x) => a + x.pages, 0);
     const habits = window.noonHabits ? window.noonHabits.list() : [];
@@ -100,7 +102,7 @@
     while (minutesOn(d) > 0) { streak++; d = addDays(d, -1); }
     const tiles = el('div', 'stats');
     tiles.append(
-      tile(T('وقت التركيز'), dur(focus), `${I.num(count)} ${T('جلسات')}${n > 1 ? ` · ${T('المتوسط')} ${dur(Math.round(focus / n))} ${T('يومياً')}` : ''}`),
+      tile(T('وقت التركيز'), dur(focus), `${I.num(count)} ${T('جلسات')}${cut ? ` · ${I.num(cut)} ${T('لم تكتمل')}` : ''}${n > 1 ? ` · ${T('المتوسط')} ${dur(Math.round(focus / n))} ${T('يومياً')}` : ''}`),
       tile(T('مهام أنجزتها'), I.num(tasks), n > 1 ? `${T('المتوسط')} ${I.num(Math.round((tasks / n) * 10) / 10)} ${T('يومياً')}` : T('اليوم')),
       tile(T('العادات'), `${I.pct(hRate)}`, T('نسبة الإنجاز')),
       tile(T('صفحات القرآن'), I.num(pages), n > 1 ? `${T('المتوسط')} ${I.num(Math.round((pages / n) * 10) / 10)} ${T('يومياً')}` : T('اليوم')),
@@ -155,10 +157,10 @@
     }
 
     // Best time of day, within the range.
-    const all = sessions().filter((s) => { const k = dayKey(s.start); return k >= from && k <= to; });
+    const all = inRange;
     const best = el('section', 'chart-box');
     best.append(el('h3', '', T('أفضل وقت لتركيزك')));
-    if (all.length < 5) {
+    if (count < 5) {
       best.append(el('p', 'hint', T('بعد ٥ جلسات تركيز مكتملة سنعرض لك الوقت الذي تركّز فيه أكثر.')));
     } else {
       const byHour = new Array(24).fill(0);

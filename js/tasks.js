@@ -111,25 +111,29 @@
 
   // ---- time tracking ----
   const isTracking = () => S.track.taskId !== null && S.track.since !== null;
-  function commitTracking() {
+  // at: when it happened, for a press on the phone's notification that reached the page later. Time
+  // credited after that moment is taken back; the time before this page opened was never credited.
+  const opened = Date.now();
+  function commitTracking(at) {
     if (!isTracking()) return;
     const t = taskById(S.track.taskId);
     // While a focus session runs, its task is credited up to the session's end at most: time away
     // after it ended (the screen off, the app in the background) is not work on the task.
     const F0 = S.focus;
-    const now = F0 && F0.running && F0.mode === 'focus' && F0.endEpoch ? Math.min(Date.now(), F0.endEpoch) : Date.now();
+    let now = at ? Math.max(at, opened) : Date.now();
+    if (F0 && F0.running && F0.mode === 'focus' && F0.endEpoch) now = Math.min(now, F0.endEpoch);
     if (t) {
-      const k = dayKey();
-      t.timeSpent[k] = (t.timeSpent[k] || 0) + Math.max(0, now - S.track.since);
+      const k = dayKey(), add = now - S.track.since;
+      t.timeSpent[k] = Math.max(0, (t.timeSpent[k] || 0) + (at ? add : Math.max(0, add)));
     }
     S.track.since = now;
   }
-  function startTracking(id) {
-    commitTracking();
-    S.track = { taskId: id, since: Date.now() };
+  function startTracking(id, at) {
+    commitTracking(at);
+    S.track = { taskId: id, since: at ? Math.max(at, opened) : Date.now() };
   }
-  function stopTracking() {
-    commitTracking();
+  function stopTracking(at) {
+    commitTracking(at);
     S.track.since = null;
   }
   function clearCurrent() {
@@ -167,19 +171,39 @@
     } catch (_) { /* sound unavailable */ }
   }
 
-  function focusStart() {
-    const now = Date.now();
+  // Choices of this device only (Settings › Focus session).
+  const OPTS_KEY = 'noon-focus-opts';
+  const opts = { auto: false, awake: true }; // auto: the next focus session starts by itself after a break
+  try { Object.assign(opts, JSON.parse(localStorage.getItem(OPTS_KEY) || '{}')); } catch (_) {}
+
+  // Every focus session of a minute or more goes to the log (js/focus-plus.js), also one that was
+  // skipped, reset or left for another kind of session: the report shows the time really spent.
+  function logSession(minutes, done) {
+    const cur = taskById(S.track.taskId);
+    const detail = { start: F.startEpoch, minutes, done, taskId: cur ? cur.id : null, taskTitle: cur ? cur.title : '' };
+    const send = () => window.dispatchEvent(new CustomEvent('noon-focus-done', { detail }));
+    // js/focus-plus.js, which keeps the log, loads after this file.
+    if (window.noonFocusPlus) send(); else addEventListener('load', send, { once: true });
+  }
+  function logUnfinished() {
+    if (F.mode !== 'focus') return;
+    const ms = F.totalMs - (F.running ? Math.max(0, F.endEpoch - Date.now()) : F.remainingMs);
+    if (ms >= 60000) logSession(Math.round(ms / 60000), false);
+  }
+
+  function focusStart(at) {
+    const now = at || Date.now();
     // Anchor the start so the dial ring shows elapsed time across pauses.
     F.startEpoch = now - Math.max(0, F.totalMs - F.remainingMs);
     F.endEpoch = now + F.remainingMs;
     F.running = true;
-    if (F.mode === 'focus' && S.track.taskId !== null && !isTracking()) startTracking(S.track.taskId);
+    if (F.mode === 'focus' && S.track.taskId !== null && !isTracking()) startTracking(S.track.taskId, at);
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
   }
-  function focusPause() {
-    F.remainingMs = Math.max(0, F.endEpoch - Date.now());
+  function focusPause(at) {
+    if (F.mode === 'focus') stopTracking(at);
+    F.remainingMs = Math.max(0, F.endEpoch - (at || Date.now()));
     F.running = false;
-    if (F.mode === 'focus') stopTracking();
   }
   function setMode(mode, autoStart) {
     F.mode = mode;
@@ -193,16 +217,26 @@
     if (F.mode === 'focus') {
       if (counted) {
         F.count += 1;
-        const cur = taskById(S.track.taskId);
-        window.dispatchEvent(new CustomEvent('noon-focus-done', { detail: {
-          start: F.startEpoch, minutes: Math.round((F.endEpoch - F.startEpoch) / 60000),
-          taskId: cur ? cur.id : null, taskTitle: cur ? cur.title : '' } }));
-      }
+        logSession(Math.round((F.endEpoch - F.startEpoch) / 60000), true);
+      } else logUnfinished();
       stopTracking(); // credited up to the session's end (commitTracking)
       setMode(F.count > 0 && F.count % LONG_EVERY === 0 && counted ? 'long' : 'short', !late);
     } else {
-      setMode('focus', false);
+      setMode('focus', opts.auto && !late);
     }
+  }
+  // One press on a task's ▶: its time is counted and the focus timer runs. Pressed again, both pause.
+  function workOn(id) {
+    if (isTracking() && S.track.taskId === id) {
+      if (F.running && F.mode === 'focus') focusPause(); else stopTracking();
+      return;
+    }
+    if (F.mode !== 'focus') setMode('focus', false);
+    startTracking(id);
+    if (F.running) return; // the session goes on, with this task from now
+    focusStart();
+    window.noonUI.toast(`${T('بدأت جلسة تركيز:')} ${I.num(Math.max(1, Math.round(F.remainingMs / 60000)))} ${T('دقيقة')}`,
+      window.noonFocusMode ? { label: T('وضع التركيز'), run: () => window.noonFocusMode.open() } : null);
   }
 
   // ---- rendering ----
@@ -298,7 +332,7 @@
       play.type = 'button';
       play.dataset.act = 'track';
       play.innerHTML = tracking ? PAUSE_SVG : PLAY_SVG;
-      play.setAttribute('aria-label', T(tracking ? 'إيقاف تتبّع الوقت' : 'ابدأ تتبّع الوقت لهذه المهمة'));
+      play.setAttribute('aria-label', tracking ? T('إيقاف التركيز على هذه المهمة مؤقتاً') : T('ابدأ التركيز على هذه المهمة'));
       play.title = play.getAttribute('aria-label');
       actions.append(play);
       if (RM) actions.append(RM.button('task', String(t.id), T(t.title)));
@@ -506,7 +540,7 @@
     const cur = taskById(S.track.taskId);
     $('focusTask').textContent = F.mode !== 'focus'
       ? T('خذ استراحة بعيداً عن الشاشة.')
-      : cur ? `${T('تعمل على:')} ${cur.title}` : T('اختر مهمة بزر التشغيل ▶ لتتبّع وقتها أثناء التركيز.');
+      : cur ? `${T('تعمل على:')} ${cur.title}` : T('اضغط ▶ بجانب أي مهمة لتبدأ التركيز عليها.');
   }
 
   function renderLive() {
@@ -591,8 +625,7 @@
     if (act === 'toggle') {
       setCompleted(t, !t.completed);
     } else if (act === 'track') {
-      if (isTracking() && S.track.taskId === id) stopTracking();
-      else startTracking(id);
+      workOn(id);
     } else if (act === 'edit') {
       openForm(t);
       form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -656,6 +689,7 @@
   const MAX_FOCUS_MIN = 180;
   function setDuration(m) {
     m = Math.min(MAX_FOCUS_MIN, Math.max(1, Math.round(m)));
+    if (isPaused()) logUnfinished(); // a new length starts the session over
     F.durations[F.mode] = m;
     F.remainingMs = F.totalMs = m * 60000;
     save(); renderFocus();
@@ -677,14 +711,22 @@
   $('focusToggle').addEventListener('click', toggleFocus);
   function skipFocus() { focusFinish(false); save(); render(); }
   function resetFocus() {
+    logUnfinished();
     if (F.running && F.mode === 'focus') stopTracking();
     F.running = false;
     F.remainingMs = F.totalMs = modeMs(F.mode);
     save(); render();
   }
-  function plusFive() {
+  function switchMode(mode) {
+    if (mode === F.mode) return;
+    logUnfinished();
+    if (F.running) focusPause();
+    setMode(mode, false);
+    save(); render();
+  }
+  function plusFive(at) {
     if (F.running) {
-      const end = Math.min(F.endEpoch + 5 * 60000, Date.now() + MAX_FOCUS_MIN * 60000);
+      const end = Math.min(F.endEpoch + 5 * 60000, (at || Date.now()) + MAX_FOCUS_MIN * 60000);
       F.totalMs += end - F.endEpoch;
       F.endEpoch = end;
       // render() also sends 'noon-focus', which moves the phone's end-of-session notice (js/native.js).
@@ -728,7 +770,7 @@
   }
   $('focusSkip').addEventListener('click', skipFocus);
   $('focusReset').addEventListener('click', resetFocus);
-  $('focusPlus').addEventListener('click', plusFive);
+  $('focusPlus').addEventListener('click', () => plusFive());
 
   // Used by the full-screen focus mode and the prayer alerts.
   window.noonFocusControl = {
@@ -736,8 +778,11 @@
     pause() { if (F.running) { focusPause(); save(); render(); } },
     skip: skipFocus,
     reset: resetFocus,
-    plus5: plusFive,
-    setMode(mode) { if (mode === F.mode) return; if (F.running) focusPause(); setMode(mode, false); save(); render(); },
+    plus5: () => plusFive(),
+    setMode: switchMode,
+    opts: () => Object.assign({}, opts),
+    setOpt(k, on) { opts[k] = !!on; try { localStorage.setItem(OPTS_KEY, JSON.stringify(opts)); } catch (_) {} window.dispatchEvent(new CustomEvent('noon-focus-opts')); },
+    takePresses: () => heard(() => {}),
     toggleSubtask(taskId, subId) {
       const t = taskById(taskId);
       const s = t && t.subtasks.find((x) => x.id === subId);
@@ -761,10 +806,7 @@
   };
   document.querySelector('.modes').addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-mode]');
-    if (!b || b.dataset.mode === F.mode) return;
-    if (F.running) focusPause();
-    setMode(b.dataset.mode, false);
-    save(); render();
+    if (b) switchMode(b.dataset.mode);
   });
 
   // Drag the knob (or anywhere on the ring) to set the minutes, like a kitchen timer.
@@ -857,18 +899,44 @@
     }
   });
 
+  // ---- buttons on the phone's running notification (FocusPlugin, in the app) ----
+  // Pressed while the page slept, they wait on the phone with their time. They are applied before a
+  // session counts as finished: one paused from the notification an hour ago did not run to its end.
+  const Phone = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Focus) || null;
+  let hearing = false;
+  function heard(then) {
+    if (!Phone) { then(); return; }
+    if (hearing) return; // the next tick asks again
+    hearing = true;
+    let late = false; // a phone that doesn't answer must not hold the timer
+    const go = (r) => {
+      if (late) return;
+      late = true; hearing = false;
+      const list = (r && r.presses) || [];
+      for (const p of list) {
+        if (p.act === 'pause' && F.running && p.at < F.endEpoch) focusPause(p.at);
+        else if (p.act === 'resume' && !F.running && F.remainingMs > 0) focusStart(p.at);
+        else if (p.act === 'plus' && (!F.running || p.at < F.endEpoch)) plusFive(p.at);
+      }
+      if (list.length) { save(); render(); }
+      then();
+    };
+    setTimeout(go, 1500);
+    Phone.take().then(go, () => go());
+  }
+  function finishDue() {
+    if (!F.running || Date.now() < F.endEpoch) return;
+    const late = Date.now() > F.endEpoch + 60000;
+    focusFinish(true, late);
+    if (!late) chime(); // no chime for a session that ended long ago
+    save(); render();
+  }
+
   // ---- tick ----
   let lastSlot = null, lastLive = 0;
   function tick() {
     if (F.day !== dayKey()) { F.day = dayKey(); F.count = 0; }
-    if (F.running && Date.now() >= F.endEpoch) {
-      const wasFocus = F.mode === 'focus';
-      const late = Date.now() > F.endEpoch + 60000;
-      focusFinish(true, late);
-      if (!late) chime(); // no chime for a session that ended long ago
-      save(); render();
-      if (wasFocus) return;
-    }
+    if (F.running && Date.now() >= F.endEpoch) { heard(finishDue); return; }
     commitTracking();
     // Move the "now" label when the next prayer comes in.
     const slotNow = (slotTimes() || {}).current;
@@ -888,17 +956,16 @@
   if (isTracking()) S.track.since = Date.now();
   // A focus session that ran to its end while the page was closed still counts (in the report too);
   // the break after it waits for a press instead of having run out unseen.
-  if (F.running && Date.now() > F.endEpoch + 60000) {
+  heard(() => {
+    if (!F.running || Date.now() <= F.endEpoch + 60000) return;
     if (F.mode === 'focus') {
       if (dayKey(F.endEpoch) === dayKey()) F.count += 1;
-      const cur = taskById(S.track.taskId);
-      const detail = { start: F.startEpoch, minutes: Math.round((F.endEpoch - F.startEpoch) / 60000), taskId: cur ? cur.id : null, taskTitle: cur ? cur.title : '' };
-      const send = () => window.dispatchEvent(new CustomEvent('noon-focus-done', { detail }));
-      if (document.readyState === 'complete') setTimeout(send); else addEventListener('load', send, { once: true });
+      logSession(Math.round((F.endEpoch - F.startEpoch) / 60000), true);
       stopTracking();
       setMode(F.count > 0 && F.count % LONG_EVERY === 0 ? 'long' : 'short', false);
     } else setMode('focus', false);
-  }
+    if (Phone) { save(); render(); } // in the app the answer comes after the first drawing
+  });
 
   // Used by sync.js to read the task list and to swap in a merged one.
   window.noonTasks = {

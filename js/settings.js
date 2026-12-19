@@ -7,6 +7,7 @@
   const { T, I, $, el, button } = window.noonUI;
 
   const ICONS = {
+    timer: '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.8h5M12 2.8V6"/></g>',
     eye: '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g>',
     globe: '<g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></g>',
     pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/>',
@@ -77,12 +78,13 @@
     look: { title: 'المظهر والساعة', icon: 'palette', sub: lookName, node: () => $('lookPanel'), open: () => window.noonLook.open() },
     fonts: { title: 'الخطوط', icon: 'font', sub: fontNames, build: buildFonts },
     a11y: { title: 'سهولة الاستخدام', icon: 'eye', sub: a11yName, build: buildA11y },
+    focus: { title: 'جلسة التركيز', icon: 'timer', sub: () => T(window.noonFocusControl.opts().auto ? 'الجلسات تتتابع تلقائياً' : 'كل جلسة تبدأ بضغطة'), build: buildFocus },
     today: { title: 'كروت يومي', icon: 'cards', sub: () => (window.noonToday ? `${I.num(window.noonToday.cards().length)} ${T('كروت ظاهرة')}` : ''), build: (box) => window.noonToday && window.noonToday.buildSettings(box) },
     account: { title: 'الحساب والمزامنة', icon: 'cloud', sub: () => $('syncLabel').textContent, node: () => $('syncPanel') },
     about: { title: 'حول التطبيق', icon: 'info', sub: () => $('appVersion').textContent, build: buildAbout },
     welcome: { title: 'أهلاً بك', icon: 'info', sub: () => '', build: buildWelcome }
   };
-  const GROUPS = [['عام', ['lang', 'place', 'adhan']], ['المظهر', ['look', 'today', 'fonts', 'a11y']], ['الحساب', ['account']], ['', ['about']]];
+  const GROUPS = [['عام', ['lang', 'place', 'adhan', 'focus']], ['المظهر', ['look', 'today', 'fonts', 'a11y']], ['الحساب', ['account']], ['', ['about']]];
 
   let page = null; // null = closed, 'home', or a page id
   let depth = 0;   // our steps in the history, so back closes the screen at the right one
@@ -259,6 +261,20 @@
       });
       optG.append(optL);
       box.append(sizeG, optG, el('p', 'st-note', T('هذه الإعدادات خاصة بهذا الجهاز، ولا تنتقل مع المزامنة.')));
+    };
+    draw();
+  }
+  function buildFocus(box) {
+    const X = window.noonFocusControl;
+    const draw = () => {
+      const o = X.opts(), list = el('div', 'st-list');
+      [['auto', T('ابدأ جلسة التركيز التالية تلقائياً'), T('عند انتهاء الاستراحة تبدأ الجلسة دون ضغطة. إذا انتهت الاستراحة والتطبيق مغلق، ينتظر ضغطتك.')],
+        ['awake', T('إبقاء الشاشة مضاءة'), T('أثناء الجلسة، ما دام وضع التركيز مفتوحاً بملء الشاشة.')]].forEach(([k, label, sub]) => {
+        list.append(choice(label, sub, o[k], () => { X.setOpt(k, !o[k]); draw(); }));
+      });
+      const g = el('section', 'st-group');
+      g.append(list);
+      box.replaceChildren(g, el('p', 'st-note', T('هذه الإعدادات خاصة بهذا الجهاز، ولا تنتقل مع المزامنة.')));
     };
     draw();
   }

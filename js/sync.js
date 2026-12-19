@@ -19,9 +19,9 @@
   const cfg = window.NOON_SUPABASE || {};
 
   const TASKS_KEY = 'noon-sweep-v2';
-  // Per-device things (focus timer, photo background, music folder) stay local.
+  // Per-device things (focus timer, the sound mix, photo background, music folder) stay local.
   // Settings read once at page load (applied by reloading) ...
-  const RELOAD_KEYS = ['noon-sweep-place', 'noon-sweep-look', 'noon-sweep-sounds-v2', 'noon-sweep-lang'];
+  const RELOAD_KEYS = ['noon-sweep-place', 'noon-sweep-look', 'noon-sweep-lang'];
   // ... and views that refresh themselves live when another device changes them.
   const LIVE_KEYS = ['noon-sweep-notes', 'noon-sweep-cards', 'noon-sweep-habits', 'noon-sweep-adhkar',
     'noon-sweep-distractions', 'noon-sweep-focuslog', 'noon-sweep-prayer-alerts', 'noon-sweep-quran', 'noon-sweep-sunnah',
@@ -127,6 +127,8 @@
     // Settings: take newer values from other devices.
     let settingsChanged = false;
     for (const [k, s] of Object.entries(doc.settings)) {
+      // Devices on older versions still send the sound mix (until 2.21): it stays theirs.
+      if (!SETTINGS_KEYS.includes(k)) continue;
       if (s.ts > (meta.ts[k] || 0) && s.value !== get(k)) {
         setQuiet(k, s.value);
         if (LIVE_KEYS.includes(k)) window.dispatchEvent(new CustomEvent('noon-storage', { detail: { key: k } }));
