@@ -154,7 +154,7 @@
   const audio = new Audio();
   audio.preload = 'none';
   let Q = [], at = -1, state = 'off'; // off | loading | playing | paused
-  let paused4adhan = false, startLimit = 0;
+  let paused4adhan = false, startLimit = 0, limitFor = '';
 
   const bar = el('div', 'lp');
   bar.hidden = true;
@@ -189,8 +189,13 @@
     const bad = !!it.failed && state === 'paused';
     bar.dataset.state = bad ? 'failed' : state;
     bRetry.hidden = !bad;
-    clearTimeout(startLimit); // a source that neither plays nor fails is given 30 s
-    if (state === 'loading') startLimit = setTimeout(() => { if (state === 'loading' && Q[at] === it) { if (NP) { NP.pause(); failed(); } else broken(); } }, 30000);
+    // A source that neither plays nor fails is given 30 s, counted once from when it began to load.
+    const waits = state === 'loading' ? `${it.key}|${it.tried || 0}` : '';
+    if (waits !== limitFor) {
+      limitFor = waits;
+      clearTimeout(startLimit);
+      if (waits) startLimit = setTimeout(() => { if (state !== 'loading' || Q[at] !== it) return; if (NP) { NP.pause(); failed(); } else { broken(); paint(); } }, 30000);
+    }
     bar.classList.toggle('is-live', !!it.live);
     tTitle.textContent = it.title;
     tSub.textContent = bad ? trouble(it) : state === 'loading' ? T('جارٍ التحميل…') : it.sub;
