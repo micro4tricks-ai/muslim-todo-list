@@ -555,20 +555,19 @@ await phase('resume from the notification, screen off', async () => {
   await gesture('noonFocusControl.toggle(); true'); await sleep(4000);
   adb('shell input keyevent HOME'); await sleep(1500);
   press('pause'); await sleep(3000);
-  adb('logcat -c');
   adb('shell cmd statusbar expand-notifications'); await sleep(2000);
   const nodes = () => { try { adb('shell uiautomator dump /sdcard/ui.xml'); return [...adb('shell cat /sdcard/ui.xml').matchAll(/<node [^>]*>/g)].map((m) => m[0]); } catch { return []; } };
   const tap = (n) => { const b = n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number); adb(`shell input tap ${(b[0] + b[2]) >> 1} ${(b[1] + b[3]) >> 1}`); };
   const button = (l) => l.find((n) => /text="(استئناف|Resume)"/i.test(n));
   let list = nodes();
-  for (let k = 0; k < 5 && !button(list); k++) { // open the notifications one by one until the button shows
-    const e = list.filter((n) => /expand_button/.test(n))[k];
-    if (!e) break;
-    tap(e); await sleep(1500); list = nodes();
+  for (let k = 0; k < 12 && !button(list); k++) { // the silent ones are last: scroll down and open the lowest one
+    const e = list.filter((n) => /expand_button/.test(n) && /content-desc="Expand"/i.test(n)).pop();
+    if (k % 2 && e) tap(e); else adb('shell input swipe 160 560 160 320 400');
+    await sleep(1500); list = nodes();
   }
   f.found = !!button(list);
   execSync(`adb exec-out screencap -p > ${out}/focus-paused.png`);
-  if (f.found) tap(button(list));
+  if (f.found) tap(button(list)); else writeFileSync(`${out}/shade.txt`, list.join('\n'));
   await sleep(4000);
   adb('shell cmd statusbar collapse');
   await js(`(() => { window.__beat = []; window.__beatTimer = setInterval(() => __beat.push([Date.now(), __ac.reduce((m, a) => Math.max(m, a.currentTime), 0)]), 500); return true; })()`);
