@@ -1,4 +1,4 @@
-// Muslim Activity for Windows and macOS: the website in its own window (always the latest version,
+// Mihrab for Windows and macOS: the website in its own window (always the latest version,
 // readable offline through its service worker), a tray icon, start with the computer, and system
 // notifications. Closing the window keeps the app in the tray, so the adhan and reminders still come.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -78,7 +78,7 @@ fn main() {
         .setup(|app| {
             let hidden = std::env::args().any(|a| a == HIDDEN);
             let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(SITE.parse().unwrap()))
-                .title("مهام المسلم")
+                .title("محراب")
                 .inner_size(1200.0, 820.0)
                 .min_inner_size(380.0, 560.0)
                 .visible(!hidden)
@@ -136,7 +136,7 @@ fn main() {
                 });
             }
 
-            let open = MenuItem::with_id(app, "open", "فتح مهام المسلم", true, None::<&str>)?;
+            let open = MenuItem::with_id(app, "open", "فتح محراب", true, None::<&str>)?;
             let auto = CheckMenuItem::with_id(app, "auto", "التشغيل مع بدء الجهاز", true, app.autolaunch().is_enabled().unwrap_or(false), None::<&str>)?;
             #[cfg(windows)]
             let ads = CheckMenuItem::with_id(app, "ads", "منع الإعلانات أثناء المشاهدة", true, adblock_on(app.handle()), None::<&str>)?;
@@ -153,7 +153,7 @@ fn main() {
             update::watch(app.handle().clone(), upd.clone());
             TrayIconBuilder::with_id("tray")
                 .icon(app.default_window_icon().unwrap().clone())
-                .tooltip("مهام المسلم")
+                .tooltip("محراب")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(move |app, ev| match ev.id().as_ref() {
@@ -197,14 +197,14 @@ fn main() {
                         .app_handle()
                         .notification()
                         .builder()
-                        .title("مهام المسلم")
+                        .title("محراب")
                         .body("ما زال التطبيق يعمل بجانب الساعة ليصلك الأذان والتذكيرات. للخروج: «خروج» من قائمة أيقونته.")
                         .show();
                 }
             }
         })
         .build(tauri::generate_context!())
-        .expect("could not start Muslim Activity")
+        .expect("could not start Mihrab")
         .run(|_app, _event| {
             // macOS: a click on the Dock icon brings the window back.
             #[cfg(target_os = "macos")]

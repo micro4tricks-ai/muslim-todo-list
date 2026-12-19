@@ -21,7 +21,7 @@ pub fn watch<R: Runtime>(app: AppHandle<R>, item: MenuItem<R>) {
                     let _ = app
                         .notification()
                         .builder()
-                        .title("مهام المسلم")
+                        .title("محراب")
                         .body(format!("نسخة جديدة من البرنامج ({u}) جاهزة. ثبّتها من قائمة أيقونة البرنامج بجانب الساعة: «تثبيت التحديث»."))
                         .show();
                 }
@@ -40,7 +40,7 @@ async fn check<R: Runtime>(app: &AppHandle<R>) -> Result<Option<String>, String>
 pub fn install<R: Runtime>(app: AppHandle<R>) {
     tauri::async_runtime::spawn(async move {
         let say = |body: &str| {
-            let _ = app.notification().builder().title("مهام المسلم").body(body).show();
+            let _ = app.notification().builder().title("محراب").body(body).show();
         };
         let found = match app.updater() {
             Ok(up) => up.check().await,

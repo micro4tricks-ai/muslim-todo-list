@@ -1,6 +1,6 @@
 {
   "appId": "io.github.micro4tricks.muslimtodo",
-  "appName": "Muslim Activity",
+  "appName": "Mihrab",
   "webDir": "www",
   "android": {
     "backgroundColor": "#EFEFEC"

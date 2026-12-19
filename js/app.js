@@ -31,7 +31,7 @@
 
   // ---- version, and a check against the latest release ----
   // Only this button speaks for the app's updates: any other "security update" message
-  // on the phone does not come from Muslim Activity.
+  // on the phone does not come from Mihrab.
   const VERSION = '2.21.0';
   const T = window.noonUI.T;
   const verEl = $('appVersion'), upBtn = $('checkUpdate'), upMsg = $('updateMsg');
