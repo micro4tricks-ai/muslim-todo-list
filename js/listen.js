@@ -154,7 +154,7 @@
   const audio = new Audio();
   audio.preload = 'none';
   let Q = [], at = -1, state = 'off'; // off | loading | playing | paused
-  let paused4adhan = false, startLimit = 0, limitFor = '';
+  let paused4adhan = false, startLimit = 0, limitFor = '', startedAt = 0;
 
   const bar = el('div', 'lp');
   bar.hidden = true;
@@ -209,6 +209,7 @@
     Q = queue; at = i;
     const it = Q[at];
     it.failed = false;
+    startedAt = Date.now();
     if (NP) {
       state = 'loading'; paint();
       NP.play({ items: Q.map((x) => ({ key: x.key, title: x.title, sub: x.sub, urls: x.urls, live: !!x.live })), index: i, position: pos || 0 })
@@ -332,7 +333,8 @@
         else if (d.state === 'loading') state = 'loading';
         else if (d.state === 'error') { failed(); return; }
         else if (d.state === 'ended') { state = 'paused'; S.last = null; save(); }
-        else if (state !== 'off') state = 'paused';
+        // The player says «paused» for a moment before its first sound; that is still loading.
+        else if (state !== 'off' && !(state === 'loading' && Date.now() - startedAt < 5000)) state = 'paused';
         progIn.style.width = it && !it.live && d.duration ? `${(d.position / d.duration) * 100}%` : '0';
         if (S.last && it && !it.live && Date.now() - lastSave > 5000) { lastSave = Date.now(); S.last.pos = Math.floor(d.position); save(); }
         paint();
