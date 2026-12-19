@@ -3,7 +3,7 @@
 // fallback when there is no connection. Its scripts and styles carry a fingerprint of their contents
 // on the published site (tools/stamp_site.mjs): the saved copy at once, the network only for a new one.
 // Sound recordings: saved the first time they play, then served from the device.
-const VERSION = 'v68';
+const VERSION = 'v69';
 // Both filled in on the published site by tools/stamp_site.mjs; empty in the repository, where every
 // file is asked for from the network first. STAMPS: file -> [its ?v=, the start of its contents' SHA-256].
 // BUILD: one per published page.
