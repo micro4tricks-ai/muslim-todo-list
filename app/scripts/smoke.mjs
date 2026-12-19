@@ -197,8 +197,8 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
     t.fromReader = await pageNow();
     await js('window.noonMushafBook.close(); true'); await sleep(800);
     // «أذكار المساء» on the day's line opens its section at the top of the screen.
-    await js('scrollTo(0, 0); true'); await sleep(800);
-    const tab = await at('.day .day-act', 'أذكار');
+    await js('window.noonUI.home(); true'); await sleep(900); await js('scrollTo(0, 0); true'); await sleep(500);
+    const tab = await at('.day .day-adhkar');
     if (tab) { tap(tab); await sleep(2000); }
     t.adhkarTop = await js("(() => { const b = document.querySelector('.screen-bar'); return Math.round(document.getElementById('view-adhkar').getBoundingClientRect().top - (b && b.offsetParent ? b.getBoundingClientRect().bottom : 0)); })()");
     // 2.6.0: a section opens as a screen of its own; the phone's back key returns home, and the app stays open.

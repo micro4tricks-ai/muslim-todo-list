@@ -133,6 +133,11 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
+          # The emulator's motion sensors off: with them on it died at random in the middle of the check,
+          # here and on a desktop computer; with them off the desktop one stayed up.
+          pre-emulator-launch-script: |
+            printf 'hw.accelerometer=no\nhw.gyroscope=no\nhw.sensors.orientation=no\nhw.sensors.magnetic_field=no\nhw.sensors.rotation=no\n' >> "${ANDROID_AVD_HOME:-$HOME/.android/avd}/test.avd/config.ini"
+            tail -6 "${ANDROID_AVD_HOME:-$HOME/.android/avd}/test.avd/config.ini"
           script: |
             mkdir -p shots
             adb install -r muslim-todo-list-debug.apk
