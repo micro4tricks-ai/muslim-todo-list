@@ -6,7 +6,8 @@ import { execSync } from 'node:child_process';
 
 const [,, port, out] = process.argv;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const adb = (cmd) => execSync(`adb ${cmd}`, { encoding: 'utf8' });
+// A lost connection must fail the call, not leave the check waiting for hours.
+const adb = (cmd) => execSync(`adb ${cmd}`, { encoding: 'utf8', timeout: 120000 });
 
 let targets = [];
 for (let i = 0; i < 40 && !targets.length; i++) {
