@@ -146,7 +146,10 @@
     }
     return files[name];
   }
-  const fontReady = () => (document.fonts && document.fonts.load ? document.fonts.load('30px "Amiri Quran"', 'بِسْمِ').catch(() => {}) : Promise.resolve());
+  // Both fonts of a page: «Amiri Quran» draws the verses, and the spaces between the words come from
+  // «Amiri». A page measured before both are here grows afterwards, and its last line was cut.
+  const fontReady = () => (document.fonts && document.fonts.load
+    ? Promise.all([document.fonts.load('30px "Amiri Quran"', 'بِسْمِ ۝١'), document.fonts.load('30px "Amiri"', 'ا a 1')]).catch(() => {}) : Promise.resolve());
 
   // ---- search ----
   const MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;

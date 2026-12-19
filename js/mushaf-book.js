@@ -617,6 +617,13 @@
       else if (ev.key === 'Escape' && !sheet.hidden) closeVerse();
       else if (ev.key === 'Escape') { if (!go.hidden) { go.hidden = true; goBtn.setAttribute('aria-pressed', 'false'); } else close.click(); }
     });
+    // A font that arrives later (a slow first visit) changes the width of the words: measure again.
+    if (document.fonts && document.fonts.addEventListener) {
+      document.fonts.addEventListener('loadingdone', (ev) => {
+        if (B.box.hidden || busy || drag || !(ev.fontfaces || []).some((f) => /Amiri/.test(f.family))) return;
+        made.clear(); show(page);
+      });
+    }
     let rz = 0;
     addEventListener('resize', () => { if (B.box.hidden) return; clearTimeout(rz); rz = setTimeout(() => { made.clear(); show(page); }, 150); });
     B = { box, stage, book, measure, title, meta, go, prev, next, listen, muallim, tajweed, themeBtn, legend, goBtn, tSel, cap, sheet, sideL, sideR, rSel, sTaf, sTr, ui };

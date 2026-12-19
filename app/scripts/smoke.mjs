@@ -159,6 +159,8 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
     t.modeAt = mode;
     if (mode) { await sleep(600); tap(await at('.q-mode.is-main')); await sleep(3000); }
     t.opened = await pageNow();
+    // The whole page shows: its last verse's number is inside the page (the first opening, with the fonts just loaded).
+    t.whole = await js(`(() => { const b = document.querySelector('#mushafBook .mb-slot .mb-text'); const n = [...b.querySelectorAll('.ay-n')].pop(); return Math.round(n.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom); })()`);
     t.layout = await js(`(() => { const s = document.querySelector('#mushafBook .mb-stage'); const p = document.querySelector('#mushafBook .mb-slot .mb-page:last-child'); const b = document.querySelector('#mushafBook .mb-bar');
       const r = (n) => n ? [Math.round(n.getBoundingClientRect().left), Math.round(n.getBoundingClientRect().top), Math.round(n.getBoundingClientRect().width), Math.round(n.getBoundingClientRect().height)] : null;
       const hit = p ? document.elementFromPoint(innerWidth / 2, innerHeight / 2) : null;
@@ -699,6 +701,7 @@ if (mb.whole !== true || mb.after !== 4 || !(mb.books >= 100) || mb.rules !== 1)
 const mt = report.mushafTouch || {}, st = (k) => ((mt.steps || []).find((x) => x[0] === k) || [])[1];
 if (mt.screenBack !== 'adhkar > home' || mt.screenBackAppOpen !== true) problems.push(`the back key on a section's screen: ${mt.screenBack}, app open: ${mt.screenBackAppOpen}`);
 if (!/^\d+$/.test(String(mt.opened)) || Number(st('drag right')) !== Number(mt.opened) + 1 || Number(st('tap next')) !== Number(mt.opened) + 2) problems.push(`page-turning Mushaf by touch: ${JSON.stringify(mt)}`);
+if (!(mt.whole <= 1)) problems.push(`the Mushaf page is cut at its foot by ${mt.whole}px`);
 if (!mt.barsLeft || !mt.barsShown) problems.push(`the Mushaf's bars: left by themselves ${mt.barsLeft}, shown by a touch ${mt.barsShown}`);
 if (!/^\d+$/.test(String(mt.fromReader))) problems.push(`the reader's «تقليب الصفحات» button did not open the page-turning Mushaf: ${mt.fromReader}`);
 const cd = report.cards || {}, tp = cd.taps || {}, near = (x, v) => x && x.view === v && Math.abs(x.top) <= 12, isOpen = (x, id) => x && (x.open || []).includes(id);
