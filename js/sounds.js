@@ -385,7 +385,7 @@
     serviceSig = text;
     try {
       const r = await Phone.sounds({ on: !!ids.length, title: T('أصوات التركيز'), text, stop: T('إيقاف الأصوات'), channel: T('جلسة التركيز') });
-      refused = !!r && r.ok === false;
+      if (r && r.ok === false) refused = true;
     } catch (_) { refused = true; }
   }
   // Whether the sounds play with the focus session (js/native.js tells the phone).
