@@ -43,9 +43,13 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__csp = []
   window.__long = [];
   window.__ac = []; { const A = window.AudioContext; if (A) window.AudioContext = class extends A { constructor(...x) { super(...x); __ac.push(this); } }; }
   try { new PerformanceObserver((l) => l.getEntries().forEach((e) => __long.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ type: 'longtask', buffered: true }); } catch (e) {}` });
+// The first opening is in the phone's own language (the emulator's is English); the checks below
+// look for the Arabic words, so the app is turned to Arabic for them.
+const firstLanguage = await js('document.documentElement.lang');
+await js("localStorage.setItem('noon-sweep-lang', 'ar'); true");
 await send('Page.reload'); await sleep(8000);
 
-const report = {};
+const report = { firstLanguage };
 report.timing = await js(`(() => { const n = performance.getEntriesByType('navigation')[0]; const f = performance.getEntriesByName('first-contentful-paint')[0];
   return { firstPaintMs: f && Math.round(f.startTime), readyMs: Math.round(n.domContentLoadedEventEnd), loadMs: Math.round(n.loadEventEnd) }; })()`);
 await send('Performance.enable');
@@ -682,6 +686,7 @@ if (!(report.soundsKept > 0)) problems.push(`focus sounds were not downloaded an
 if (!report.verseWidget) problems.push('the verse widget got no verse');
 if (!report.qiblaWidget) problems.push('the qibla widget got no direction');
 if (!report.autoCatalog) problems.push('Android Auto got no station list');
+if (report.firstLanguage !== 'en') problems.push(`the first opening on an English phone was in: ${report.firstLanguage}`);
 if (report.clockCore !== 3) problems.push(`clock rules missing in the app: ${report.clockCore}`);
 const mb = report.mushafBook || {};
 if (mb.whole !== true || mb.after !== 4 || !(mb.books >= 100) || mb.rules !== 1) problems.push(`page-turning Mushaf, books or tajweed rules: ${JSON.stringify(report.mushafBook)}`);
