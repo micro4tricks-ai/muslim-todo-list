@@ -163,11 +163,30 @@ async function oneRun(browser, i) {
     }
   }
 
+  // A page far into a translated Mushaf, as when returning to where one stopped: until its image shows.
+  if (out.flipList) {
+    const pageShows = (n) => page.waitForFunction((want) => {
+      const img = [...document.querySelectorAll('.fb-page')].filter((d) => d.offsetParent && d.querySelector('img'))
+        .find((d) => Number(d.querySelector('.fb-pg-n').textContent.replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c))) === want)?.querySelector('img');
+      return !!img && img.complete && img.naturalWidth > 0;
+    }, n, { timeout: WAIT, polling: 50 });
+    try {
+      await page.evaluate(() => window.noonFlipbook.open('madinah-hafs-1441'));
+      await pageShows(1);
+      const t0 = Date.now();
+      await page.evaluate(() => { const r = document.querySelector('.fb-range'); r.value = '100'; r.dispatchEvent(new Event('change')); });
+      await pageShows(100);
+      out.flipPage = Date.now() - t0;
+    } catch (_) { out.flipPage = null; }
+    if (await page.isVisible('.fb-x')) await page.click('.fb-x');
+    await page.waitForTimeout(500);
+  }
+
   // Listen: the list of stations in place of «جارٍ التحميل…».
   out.listenTab = await timeTab(page, 'listen', () => {
     const v = document.getElementById('view-listen');
     if (!v || v.hidden) return false;
-    const busy = [...v.querySelectorAll('p.hint')].some((p) => /جارٍ التحميل/.test(p.textContent));
+    const busy = !!v.querySelector('.skel') || [...v.querySelectorAll('p.hint')].some((p) => /جارٍ التحميل/.test(p.textContent));
     return !busy && v.querySelectorAll('button').length > 15;
   });
 
@@ -200,7 +219,7 @@ for (let i = 0; i < RUNS; i++) {
   try {
     const r = await oneRun(browser, i);
     runs.push(r);
-    console.log(`run ${i + 1}: cold DCL ${r.cold.dcl} ms, warm DCL ${r.warm.dcl} ms, scripts at once ${r.cold.maxScriptsAtOnce}, Mushaf ${r.mushafTab ?? 'STUCK'} ms, list ${r.flipList ?? 'STUCK'} ms, Listen ${r.listenTab ?? 'STUCK'} ms`);
+    console.log(`run ${i + 1}: cold DCL ${r.cold.dcl} ms, warm DCL ${r.warm.dcl} ms, scripts at once ${r.cold.maxScriptsAtOnce}, Mushaf ${r.mushafTab ?? 'STUCK'} ms, list ${r.flipList ?? 'STUCK'} ms, page 100 ${r.flipPage ?? 'STUCK'} ms, Listen ${r.listenTab ?? 'STUCK'} ms`);
   } catch (e) {
     console.log(`run ${i + 1} failed: ${e.message.split('\n')[0]}`);
   }
@@ -217,11 +236,13 @@ const summary = {
     warmEn: { fcp: pick('warmEn', 'fcp'), dcl: pick('warmEn', 'dcl'), load: pick('warmEn', 'load') },
     mushafTab: median(runs.map((r) => r.mushafTab)),
     flipList: median(runs.map((r) => r.flipList)),
+    flipPage: median(runs.map((r) => r.flipPage)),
     listenTab: median(runs.map((r) => r.listenTab)),
   },
   stuck: {
     mushafTab: runs.filter((r) => r.mushafTab === null).length,
     flipList: runs.filter((r) => 'flipList' in r && r.flipList === null).length,
+    flipPage: runs.filter((r) => r.flipPage === null).length,
     listenTab: runs.filter((r) => r.listenTab === null).length,
   },
   runsDetail: runs,
