@@ -1247,6 +1247,7 @@ window.noonI18n.use({
   'بأرقام عربية': 'Arap rakamlı',
   'رجوع': 'Geri',
   'مِحراب': 'Mihrab',
+  'محراب': 'Mihrab',
   'كل إعدادات التطبيق في مكان واحد': 'Uygulamanın tüm ayarları tek yerde',
   'عام': 'Genel',
   'الحساب': 'Hesap',

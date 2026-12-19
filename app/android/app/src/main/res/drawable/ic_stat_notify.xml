@@ -1,20 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Status-bar icon for notifications: a clock face with check-mark hands (white on transparent). -->
+<!-- Status-bar icon for notifications, and the launcher's one-colour icon: the logo's niche (tools/build_icons.py)
+     with the clock's hands cut out of it (white on transparent). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2"
-        android:pathData="M12,2.5a9.5,9.5 0,1 0,0.01 0z" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2.4"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M7.6,11.2L11,14.2L16.6,7.6" />
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M4.7,22V12.8A11.65,11.65 0 0 1 12,2A11.65,11.65 0 0 1 19.3,12.8V22Z M10.9,13.6V7.9A1.1,1.1 0 0 1 13.1,7.9V12.965L15.668,14.447A1.1,1.1 0 0 1 14.568,16.353L11.45,14.553A1.1,1.1 0 0 1 10.9,13.6Z" />
 </vector>

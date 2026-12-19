@@ -39,3 +39,8 @@ test('what keeps the app the same app has not changed', () => {
   assert.equal(tauri.identifier, 'io.github.micro4tricks.muslimtodo');
   assert.equal(cap.appId, 'io.github.micro4tricks.muslimtodo');
 });
+
+test('the page title has a translation in every language', () => {
+  const title = readFileSync(path.join(root, 'index.html'), 'utf8').match(/<title>(.+?)<\/title>/)[1];
+  for (const l of ['en', 'es', 'id', 'tr', 'ur']) assert.ok(readFileSync(path.join(root, `js/lang/${l}.js`), 'utf8').includes(`'${title}':`), l);
+});

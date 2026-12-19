@@ -1247,6 +1247,7 @@ window.noonI18n.use({
   'بأرقام عربية': 'Cifras árabes',
   'رجوع': 'Atrás',
   'مِحراب': 'Mihrab',
+  'محراب': 'Mihrab',
   'كل إعدادات التطبيق في مكان واحد': 'Todos los ajustes de la app en un solo lugar',
   'عام': 'General',
   'الحساب': 'Cuenta',

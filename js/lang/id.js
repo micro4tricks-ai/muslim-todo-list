@@ -1247,6 +1247,7 @@ window.noonI18n.use({
   'بأرقام عربية': 'Angka Arab',
   'رجوع': 'Kembali',
   'مِحراب': 'Mihrab',
+  'محراب': 'Mihrab',
   'كل إعدادات التطبيق في مكان واحد': 'Semua pengaturan aplikasi di satu tempat',
   'عام': 'Umum',
   'الحساب': 'Akun',
