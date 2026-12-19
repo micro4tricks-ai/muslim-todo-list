@@ -376,6 +376,7 @@
   // foreground service runs (FocusSoundService); its notification stops them.
   const Phone = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Focus) || null;
   let serviceSig = null; // unknown at first: one left running by the page before this is stopped
+  let refused = false;   // in the background Android may refuse the service: asked again when the app is opened
   async function keepRunning() {
     if (!Phone) return;
     const ids = playing ? Object.keys(S.selected) : [];
@@ -384,15 +385,19 @@
     serviceSig = text;
     try {
       const r = await Phone.sounds({ on: !!ids.length, title: T('أصوات التركيز'), text, stop: T('إيقاف الأصوات'), channel: T('جلسة التركيز') });
-      if (r && r.ok === false) serviceSig = null;
-    } catch (_) { serviceSig = null; }
+      refused = !!r && r.ok === false;
+    } catch (_) { refused = true; }
   }
+  // Whether the sounds play with the focus session (js/native.js tells the phone).
+  window.noonSoundsFollow = () => !!S.sync && Object.keys(S.selected).length > 0;
   if (Phone) {
+    // A press on the notification may have started the service: settle it with what plays now.
+    window.addEventListener('noon-focus-presses', () => { serviceSig = null; setTimeout(keepRunning); });
     const listen = (P, name, fn) => { try { Promise.resolve(P.addListener(name, fn)).catch(() => {}); } catch (_) {} };
-    listen(Phone, 'sounds', (d) => { if (d.act === 'stop') setPlaying(false); else if (d.act === 'refused') serviceSig = null; else hold('call', d.act === 'mute'); });
+    listen(Phone, 'sounds', (d) => { if (d.act === 'stop') setPlaying(false); else if (d.act === 'refused') refused = true; else hold('call', d.act === 'mute'); });
     const Adhan = window.Capacitor.Plugins.Adhan;
     if (Adhan) listen(Adhan, 'adhan', (d) => hold('adhan', !!(d && d.playing)));
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && playing) keepRunning(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && refused) { refused = false; serviceSig = null; keepRunning(); } });
   }
   function setPlaying(on) {
     playing = on;

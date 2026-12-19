@@ -25,7 +25,7 @@ import org.json.JSONObject;
 /**
  * The running focus session in the notifications: a countdown the phone draws by itself, with
  * "pause" and "+5 minutes" (js/native.js). The page owns the timer; this is a view of it.
- * show({ running, end, remaining, title, text, paused, pause, resume, plus, channel, locale, dnd,
+ * show({ running, end, remaining, title, text, paused, pause, resume, plus, channel, locale, dnd, sounds,
  * endTitle, endBody }) draws it, hide() takes it away. A button changes the notification at once and is
  * kept with its time until the page asks for it with take(): the page may be asleep, or gone, when it
  * is pressed (js/tasks.js, heard()). A "press" event tells a page that is awake. The notice at the
@@ -90,17 +90,27 @@ public class FocusPlugin extends Plugin {
     @PluginMethod
     public void sounds(PluginCall call) {
         Context ctx = getContext();
-        Intent i = new Intent(ctx, FocusSoundService.class);
         boolean ok = true;
         if (Boolean.TRUE.equals(call.getBoolean("on", false))) {
-            for (String k : new String[] { "title", "text", "stop", "channel" }) i.putExtra(k, call.getString(k, ""));
-            // startService, not startForegroundService: stopped again at once, that one would close the app.
-            // Refused when the app is in the background: the page asks again when it is opened.
-            try { ctx.startService(i); } catch (Exception e) { ok = false; Log.w(TAG, "sounds: not started", e); }
-        } else ctx.stopService(i);
+            prefs(ctx).edit().putString("sounds", call.getData().toString()).commit();
+            ok = startSounds(ctx);
+        } else ctx.stopService(new Intent(ctx, FocusSoundService.class));
         JSObject r = new JSObject();
         r.put("ok", ok);
         call.resolve(r);
+    }
+
+    /** With the labels the page gave last. */
+    private static boolean startSounds(Context ctx) {
+        try {
+            JSONObject d = new JSONObject(prefs(ctx).getString("sounds", "{}"));
+            Intent i = new Intent(ctx, FocusSoundService.class);
+            for (String k : new String[] { "title", "text", "stop", "channel" }) i.putExtra(k, d.optString(k));
+            // startService, not startForegroundService: stopped again at once, that one would close the app.
+            // Refused when the app is in the background: the page asks again when it is opened.
+            ctx.startService(i);
+            return true;
+        } catch (Exception e) { Log.w(TAG, "sounds: not started: " + e.getMessage()); return false; }
     }
 
     /** Tells the page what to do with its sounds. */
@@ -202,6 +212,9 @@ public class FocusPlugin extends Plugin {
         list.put(new JSONObject().put("act", act).put("at", now));
         p.edit().putString("note", d.toString()).putString("presses", list.toString()).commit();
         Log.i(TAG, "pressed " + act);
+        // Sounds that come back with the session: Android lets the service start from a press on the
+        // notification, but not from the page a moment later, which may also be frozen until it runs.
+        if ("resume".equals(act) && d.optBoolean("sounds") && page != null) startSounds(ctx);
         draw(ctx, d);
         book(ctx, d);
         // The page sets Do Not Disturb again when it hears of the press; until then, it follows too.

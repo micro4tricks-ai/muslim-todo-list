@@ -298,7 +298,8 @@
     if (s.running) ran = true;
     // One paused before the app was opened (yesterday's, say) is not brought back as a notification.
     const on = (s.running && s.remaining > 2000) || (s.paused && ran);
-    const sig = on ? [s.mode, s.running ? Math.round(end / 2000) : `paused ${s.remaining}`, name].join('|') : 'off';
+    const sounds = focus && !!window.noonSoundsFollow && window.noonSoundsFollow();
+    const sig = on ? [s.mode, sounds, s.running ? Math.round(end / 2000) : `paused ${s.remaining}`, name].join('|') : 'off';
     if (sig === liveSig) return;
     liveSig = sig;
     if (!on) { await quiet(Focus.hide()); return; }
@@ -307,7 +308,7 @@
     await quiet(Focus.show({
       running: s.running, end, remaining: s.remaining, title: name || s.label, text: name ? s.label : '',
       paused: T('متوقفة مؤقتاً، المتبقي'), pause: T('إيقاف مؤقت'), resume: T('استئناف'), plus: T('+٥ دقائق'),
-      channel: T('جلسة التركيز'), locale: I.locale, dnd: focus && !!window.noonQuiet && window.noonQuiet.on(),
+      channel: T('جلسة التركيز'), locale: I.locale, dnd: focus && !!window.noonQuiet && window.noonQuiet.on(), sounds,
       // The phone gives this notice at the end by itself.
       endTitle: T(focus ? 'انتهت جلسة التركيز' : 'انتهت الاستراحة'),
       endBody: T(focus ? 'خذ استراحة قصيرة، ثم ابدأ الجلسة التالية.' : 'جاهز لجلسة تركيز جديدة؟')
