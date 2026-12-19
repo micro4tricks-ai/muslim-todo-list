@@ -46,7 +46,7 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__csp = []
 // The first opening is in the phone's own language (the emulator's is English); the checks below
 // look for the Arabic words, so the app is turned to Arabic for them.
 const firstLanguage = await js('document.documentElement.lang');
-await js("localStorage.setItem('noon-sweep-lang', 'ar'); true");
+await js("localStorage.setItem('noon-sweep-lang', 'ar'); localStorage.setItem('noon-onboarding', '0'); true"); // as the language step does: the steps go on
 await send('Page.reload'); await sleep(8000);
 
 const report = { firstLanguage };
@@ -188,6 +188,7 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
     await js('window.noonQuran.openSurah(2); true'); await sleep(3000);
     await sleep(4000); await js("document.querySelectorAll('.toast').forEach((n) => n.remove()); true"); // a passing toast can sit over the chip
     // The scrolling reader: its bars, its index, and from there to turning pages.
+    if (!(await js("document.getElementById('quranReader').classList.contains('mu-on')"))) { adb(`shell input tap ${Math.round(w * 0.5)} ${Math.round(h * 0.5)}`); await sleep(900); } // they left by themselves
     const inReader = await at('#quranReader [data-mu="index"]');
     if (inReader) { tap(inReader); await sleep(900); }
     const chip = await at('#quranReader .mu-other', 'تقليب الصفحات');
