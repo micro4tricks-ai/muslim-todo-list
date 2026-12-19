@@ -389,7 +389,7 @@
   }
   if (Phone) {
     const listen = (P, name, fn) => { try { Promise.resolve(P.addListener(name, fn)).catch(() => {}); } catch (_) {} };
-    listen(Phone, 'sounds', (d) => { if (d.act === 'stop') setPlaying(false); else hold('call', d.act === 'mute'); });
+    listen(Phone, 'sounds', (d) => { if (d.act === 'stop') setPlaying(false); else if (d.act === 'refused') serviceSig = null; else hold('call', d.act === 'mute'); });
     const Adhan = window.Capacitor.Plugins.Adhan;
     if (Adhan) listen(Adhan, 'adhan', (d) => hold('adhan', !!(d && d.playing)));
     document.addEventListener('visibilitychange', () => { if (!document.hidden && playing) keepRunning(); });

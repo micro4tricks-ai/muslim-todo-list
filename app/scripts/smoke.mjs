@@ -594,7 +594,8 @@ async function freshPage(expression) {
 try {
   const f = report.focusDead = {};
   await sleep(4000);
-  f.start = await freshPage(`(() => { noonFocusControl.setMode('focus'); noonFocusControl.setMinutes(25); noonFocusControl.toggle(); return ${focusState}; })()`);
+  // Without sounds: while they play, the app is kept running and can't be closed this way.
+  f.start = await freshPage(`(() => { const y = document.getElementById('sndSync'); if (y.checked) y.click(); noonFocusControl.setMode('focus'); noonFocusControl.setMinutes(25); noonFocusControl.toggle(); return ${focusState}; })()`);
   await sleep(6000);
   adb('shell input keyevent HOME'); await sleep(3000);
   adb(`shell am kill ${pkg}`); await sleep(2000);

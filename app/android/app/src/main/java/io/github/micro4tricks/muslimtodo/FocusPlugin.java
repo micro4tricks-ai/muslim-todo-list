@@ -31,7 +31,7 @@ import org.json.JSONObject;
  * is pressed (js/tasks.js, heard()). A "press" event tells a page that is awake. The notice at the
  * session's end is booked here too, so it always follows the notification.
  * sounds({ on, title, text, stop, channel }) keeps the app running while the focus sounds play
- * (FocusSoundService); "sounds" events ({ act: stop | mute | unmute }) tell the page to act.
+ * (FocusSoundService); "sounds" events ({ act: stop | mute | unmute | refused }) tell the page to act.
  */
 @CapacitorPlugin(name = "Focus")
 public class FocusPlugin extends Plugin {

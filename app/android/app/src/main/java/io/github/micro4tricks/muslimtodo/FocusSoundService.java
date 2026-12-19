@@ -65,7 +65,8 @@ public class FocusSoundService extends Service {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startForeground(NOTE_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
             else startForeground(NOTE_ID, n);
         } catch (Exception e) {
-            Log.w(FocusPlugin.TAG, "sounds: not allowed to keep running", e);
+            Log.w(FocusPlugin.TAG, "sounds: not allowed to keep running: " + e.getMessage());
+            FocusPlugin.tell("refused"); // the page asks again when it is opened
             stopSelf();
         }
         return START_NOT_STICKY;
