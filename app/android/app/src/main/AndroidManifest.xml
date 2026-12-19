@@ -28,6 +28,10 @@
         <!-- The adhan: booked with the alarm clock, played by a short foreground service. -->
         <!-- The end of a quiet focus session: Do Not Disturb goes back as it was (QuietPlugin). -->
         <receiver android:name=".QuietPlugin$End" android:exported="false" />
+        <!-- The buttons on the running focus session's notification (FocusPlugin). -->
+        <receiver android:name=".FocusPlugin$Press" android:exported="false" />
+        <!-- Keeps the app running while the focus sounds play with the screen off. -->
+        <service android:name=".FocusSoundService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <receiver android:name=".AdhanReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

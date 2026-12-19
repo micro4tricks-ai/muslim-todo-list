@@ -53,6 +53,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ShamelaPlugin.class);
         // ... and quiets the phone (Do Not Disturb) during a focus session, when asked, through this one.
         registerPlugin(QuietPlugin.class);
+        // ... and shows the running focus session in the notifications through this one.
+        registerPlugin(FocusPlugin.class);
         keep(getIntent());
         super.onCreate(savedInstanceState);
         // When Android stops the page's renderer (usually to free memory), reopen the

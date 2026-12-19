@@ -194,7 +194,7 @@
           task.append(ul);
         }
       } else {
-        task.append(el('p', 'fm-kicker', T('بدون مهمة محددة')), el('p', 'fm-hint', T('من قائمة المهام اضغط ▶ بجانب أي مهمة لتتبّع وقتها هنا.')));
+        task.append(el('p', 'fm-kicker', T('بدون مهمة محددة')), el('p', 'fm-hint', T('اضغط ▶ بجانب أي مهمة لتبدأ التركيز عليها.')));
       }
     }
 
@@ -202,19 +202,15 @@
     tip.replaceChildren();
     tip.hidden = st.mode === 'focus';
     if (st.mode !== 'focus' && window.noonFocusPlus) {
-      const { tip: t } = window.noonFocusPlus.tip();
+      const { tip: t, count } = window.noonFocusPlus.tip();
       tip.append(el('p', 'fm-kicker', T('استراحة مفيدة')));
       const p = el('p', 'fm-tip-text', T(t.text));
       if (t.kind === 'dhikr' && I.isAr) p.lang = 'ar';
       tip.append(p, el('p', 'fm-hint', T(t.note)));
       if (t.count) {
-        let n = 0;
-        const tap = button('fm-tap', `${I.num(0)} / ${I.num(t.count)}`, () => {
-          n = Math.min(t.count, n + 1);
-          tap.textContent = `${I.num(n)} / ${I.num(t.count)}`;
-          window.noonBuzz(10);
-          tap.classList.toggle('is-done', n === t.count);
-        }, T('عدّ'));
+        const show = (n) => { tap.textContent = `${I.num(n)} / ${I.num(t.count)}`; tap.classList.toggle('is-done', n === t.count); };
+        const tap = button('fm-tap', '', () => { window.noonFocusPlus.tapTip(); show(window.noonFocusPlus.tip().count); }, T('عدّ'));
+        show(count);
         tip.append(tap);
       }
     }
@@ -260,9 +256,10 @@
 
   // ---- screen wake lock ----
   let lock = null;
-  async function lockScreen() { try { if ('wakeLock' in navigator && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } } catch (_) {} }
+  async function lockScreen() { if (!ctl().opts().awake) return; try { if ('wakeLock' in navigator && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } } catch (_) {} }
   function unlockScreen() { try { if (lock) lock.release(); } catch (_) {} lock = null; }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !root.hidden && wasRunning) lockScreen(); });
+  window.addEventListener('noon-focus-opts', () => { unlockScreen(); if (!root.hidden && wasRunning) lockScreen(); });
 
   // ---- open / close ----
   let infoTimer = 0, lastFocus = null;

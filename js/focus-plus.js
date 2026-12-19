@@ -32,12 +32,15 @@
   });
   form.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { form.hidden = true; ev.stopPropagation(); } });
 
-  // ---- focus log: one entry per completed focus session ----
+  // ---- focus log: one entry per focus session of a minute or more; done: false when it was cut short ----
   let L = load(LKEY, { sessions: [] });
   if (!Array.isArray(L.sessions)) L = { sessions: [] };
   window.addEventListener('noon-focus-done', (ev) => {
     const d = ev.detail;
-    L.sessions.push({ start: d.start, minutes: d.minutes, task: d.taskTitle || '' });
+    const s = { start: d.start, minutes: d.minutes, task: d.taskTitle || '' };
+    if (d.taskId != null) s.taskId = d.taskId;
+    if (d.done === false) s.done = false;
+    L.sessions.push(s);
     // Keep a year of history.
     const cutoff = Date.now() - 366 * 864e5;
     L.sessions = L.sessions.filter((s) => s.start >= cutoff);
@@ -60,6 +63,14 @@
   ];
   const tipBox = $('breakTip');
   let tipIndex = Math.floor(Math.random() * TIPS.length), tipCount = 0, lastMode = null;
+  // One count, shown both here and in the full-screen focus mode.
+  function tapTip() {
+    const tip = TIPS[tipIndex];
+    if (!tip.count) return;
+    tipCount = Math.min(tip.count, tipCount + 1);
+    window.noonBuzz(10);
+    renderTip(lastMode);
+  }
   function renderTip(mode) {
     const onBreak = mode && mode !== 'focus';
     tipBox.hidden = !onBreak;
@@ -72,11 +83,10 @@
     tipBox.append(text, el('p', 'tip-note', T(tip.note)));
     const row = el('div', 'tip-row');
     if (tip.count) {
-      const tap = button('tip-count', `${I.num(tipCount)} / ${I.num(tip.count)}`, () => {
-        tipCount = Math.min(tip.count, tipCount + 1);
-        tap.textContent = `${I.num(tipCount)} / ${I.num(tip.count)}`;
-        window.noonBuzz(10);
-        if (tipCount === tip.count) tap.classList.add('is-done');
+      const tap = button(`tip-count${tipCount === tip.count ? ' is-done' : ''}`, `${I.num(tipCount)} / ${I.num(tip.count)}`, () => {
+        tapTip();
+        const again = tipBox.querySelector('.tip-count');
+        if (again) again.focus({ preventScroll: true });
       }, T('عدّ'));
       row.append(tap);
     }
@@ -110,6 +120,7 @@
       if (window.noonReminders) window.noonReminders.dropFor('thought', id);
     },
     sessions: () => L.sessions,
-    tip: () => ({ tip: TIPS[tipIndex], count: tipCount })
+    tip: () => ({ tip: TIPS[tipIndex], count: tipCount }),
+    tapTip
   };
 })();

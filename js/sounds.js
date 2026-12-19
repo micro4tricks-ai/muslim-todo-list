@@ -164,6 +164,8 @@
   Object.keys(S.selected).forEach((id) => { if (!byId[id] && !isMusic(id)) delete S.selected[id]; });
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
   let playing = false;
+  let held = false; // muted for now, for one of these reasons: the adhan, a call
+  const holds = new Set();
   const live = {}; // id -> player
 
   // ---- audio ----
@@ -206,7 +208,7 @@
       try {
         ac = new (window.AudioContext || window.webkitAudioContext)();
         master = ac.createGain();
-        master.gain.value = S.master;
+        master.gain.value = held ? 0 : S.master;
         master.connect(ac.destination);
       } catch (_) { ac = null; }
     }
@@ -253,7 +255,7 @@
     };
     step();
   }
-  const elementLevel = (id) => (S.selected[id] || 0) * S.master;
+  const elementLevel = (id) => (held ? 0 : (S.selected[id] || 0) * S.master);
 
   // Streams through a looping <audio> element, trying each source in turn.
   // It starts within a second, before the whole file has downloaded.
@@ -362,11 +364,46 @@
     if (p.gain) p.gain.gain.setTargetAtTime(S.selected[id], ac.currentTime, 0.08);
     if (p.el) p.el.volume = Math.min(1, elementLevel(id));
   }
+  function setMaster() {
+    if (master) master.gain.setTargetAtTime(held ? 0 : S.master, ac.currentTime, 0.08);
+    Object.keys(live).forEach(setLevel);
+  }
+  function hold(why, on) {
+    if (on) holds.add(why); else holds.delete(why);
+    if (held !== holds.size > 0) { held = holds.size > 0; setMaster(); }
+  }
+  // The app: Android freezes it soon after the screen goes off, and the sounds with it, unless a
+  // foreground service runs (FocusSoundService); its notification stops them.
+  const Phone = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Focus) || null;
+  let serviceSig = null; // unknown at first: one left running by the page before this is stopped
+  let refused = false;   // in the background Android may refuse the service: asked again when the app is opened
+  async function keepRunning() {
+    if (!Phone) return;
+    const ids = playing ? Object.keys(S.selected) : [];
+    const text = ids.map(nameOf).join(' · ');
+    if (text === serviceSig) return;
+    serviceSig = text;
+    try {
+      const r = await Phone.sounds({ on: !!ids.length, title: T('أصوات التركيز'), text, stop: T('إيقاف الأصوات'), channel: T('جلسة التركيز') });
+      if (r && r.ok === false) refused = true;
+    } catch (_) { refused = true; }
+  }
+  // Whether the sounds play with the focus session (js/native.js tells the phone).
+  window.noonSoundsFollow = () => !!S.sync && Object.keys(S.selected).length > 0;
+  if (Phone) {
+    // A press on the notification may have started the service: settle it with what plays now.
+    window.addEventListener('noon-focus-presses', () => { serviceSig = null; setTimeout(keepRunning); });
+    const listen = (P, name, fn) => { try { Promise.resolve(P.addListener(name, fn)).catch(() => {}); } catch (_) {} };
+    listen(Phone, 'sounds', (d) => { if (d.act === 'stop') setPlaying(false); else if (d.act === 'refused') refused = true; else hold('call', d.act === 'mute'); });
+    const Adhan = window.Capacitor.Plugins.Adhan;
+    if (Adhan) listen(Adhan, 'adhan', (d) => hold('adhan', !!(d && d.playing)));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && refused) { refused = false; serviceSig = null; keepRunning(); } });
+  }
   function setPlaying(on) {
     playing = on;
     document.body.classList.toggle('snd-on', on); // phones show the sound bar only now (js/nav.js)
     if (on) Object.keys(S.selected).forEach(startSound);
-    else Object.keys(live).forEach(stopSound);
+    else { Object.keys(live).forEach(stopSound); hold('call', false); } // the service that hears of calls stops too
     render();
   }
 
@@ -417,6 +454,7 @@
       const n = Object.keys(S.selected).filter((id) => catOf(id) === b.dataset.cat).length;
       b.querySelector('.cat-count').textContent = n ? I.num(n) : '';
     });
+    keepRunning();
   }
   function makeTile(id, label, icon) {
     const wrap = document.createElement('div');
@@ -510,8 +548,7 @@
   });
   $('sndMaster').addEventListener('input', (ev) => {
     S.master = Number(ev.target.value) / 100;
-    if (master) master.gain.setTargetAtTime(S.master, ac.currentTime, 0.08);
-    Object.keys(live).forEach(setLevel);
+    setMaster();
     save();
   });
   $('sndPlay').addEventListener('click', () => setPlaying(!playing));

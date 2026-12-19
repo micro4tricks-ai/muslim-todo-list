@@ -7,7 +7,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.os.Build;
 import android.provider.Settings;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -53,19 +52,19 @@ public class QuietPlugin extends Plugin {
         long until = (long) call.getDouble("until", 0.0).doubleValue();
         if (!allowed(ctx)) { call.reject("not-allowed"); return; }
         if (until <= System.currentTimeMillis()) { call.reject("past"); return; }
+        begin(ctx, until);
+        call.resolve();
+    }
+
+    /** Also for a session resumed from its notification (FocusPlugin). */
+    static void begin(Context ctx, long until) {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         // A session already made quiet keeps the filter it found first.
         if (!p.contains("before")) p.edit().putInt("before", nm.getCurrentInterruptionFilter()).apply();
         nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY);
         // Back a little before the end, so the "session ended" notice is not silenced.
-        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-        long at = Math.max(System.currentTimeMillis() + 1000, until - 2000);
-        if (am != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx));
-            else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx));
-        }
-        call.resolve();
+        FocusPlugin.alarm(ctx, Math.max(System.currentTimeMillis() + 1000, until - 2000), pending(ctx));
     }
 
     @PluginMethod
