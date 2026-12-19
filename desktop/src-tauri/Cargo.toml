@@ -1,7 +1,7 @@
 [package]
 name = "muslim-todo"
 version = "1.0.0"
-description = "Muslim Activity for Windows and macOS"
+description = "Mihrab for Windows and macOS"
 edition = "2021"
 
 [build-dependencies]

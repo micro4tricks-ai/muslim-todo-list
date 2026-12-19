@@ -827,7 +827,7 @@ window.noonI18n.use({
   // v2.0: downloads, memorisation, widgets, khatma
   'بانتظار تأكيدك': 'Waiting for you to confirm',
   'حدّثه من Google Play': 'Update it from Google Play',
-  // v2.3: Muslim Activity — permissions, clock faces and slots
+  // v2.3: Mihrab — permissions, clock faces and slots
   'نحتاج إذنين': 'Two permissions',
   'موقعك': 'Your location',
   'لمواقيت الصلاة واتجاه القبلة بدقة. يبقى على جهازك.': 'For exact prayer times and the qibla direction. It stays on your device.',
@@ -1018,7 +1018,7 @@ window.noonI18n.use({
   'لنبدأ': 'Let’s start',
   'ابدأ الاستخدام': 'Start using it',
   'أهلاً بك': 'Welcome',
-  'أهلاً بك في مهام المسلم': 'Welcome to Muslim Activity',
+  'أهلاً بك في مِحراب': 'Welcome to Mihrab',
   'رفيقك اليومي حول الصلاة: مجاني بالكامل، دون إعلانات، صدقة جارية.': 'Your daily companion around the prayers: completely free, no ads, an ongoing charity.',
   'المصحف بتسعة تفاسير': 'The Mushaf with nine tafsirs',
   'الأذان في وقته': 'The adhan on time',
@@ -1077,7 +1077,8 @@ window.noonI18n.use({
   'هلال': 'Crescent',
   'بأرقام عربية': 'Arabic numerals',
   'رجوع': 'Back',
-  'مهام المسلم': 'Muslim Activity',
+  'مِحراب': 'Mihrab',
+  'محراب': 'Mihrab',
   'كل إعدادات التطبيق في مكان واحد': 'Every setting of the app in one place',
   'عام': 'General',
   'الحساب': 'Account',

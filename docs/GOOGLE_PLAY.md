@@ -9,7 +9,7 @@ to the GitHub release, next to the website APK.
 
 | Field | Answer |
 |---|---|
-| App name | مهام المسلم - Muslim Activity |
+| App name | محراب - Mihrab |
 | Default language | Arabic – ar |
 | App or game | App |
 | Free or paid | Free |

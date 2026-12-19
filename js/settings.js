@@ -113,7 +113,7 @@
   }
   function renderHome() {
     const head = el('div', 'st-hero');
-    head.append(icon('gear', 'st-hero-icon'), el('b', '', T('مهام المسلم')), el('span', '', T('كل إعدادات التطبيق في مكان واحد')));
+    head.append(icon('gear', 'st-hero-icon'), el('b', '', T('مِحراب')), el('span', '', T('كل إعدادات التطبيق في مكان واحد')));
     body.append(head);
     GROUPS.forEach(([name, ids]) => {
       const g = el('section', 'st-group');
@@ -281,7 +281,7 @@
   function buildAbout(box) {
     const card = el('div', 'st-about');
     const logo = el('img', 'st-logo'); logo.src = 'icons/icon-192.png'; logo.alt = '';
-    card.append(logo, el('b', '', T('مهام المسلم')), el('span', '', T('صدقة جارية: مجاني بالكامل، دون إعلانات ودون جمع بيانات.')));
+    card.append(logo, el('b', '', T('مِحراب')), el('span', '', T('صدقة جارية: مجاني بالكامل، دون إعلانات ودون جمع بيانات.')));
     box.append(card);
     const host = el('div', 'st-list st-pad');
     if (versionLine) { versionLine.hidden = false; host.append(versionLine); }
@@ -383,7 +383,7 @@
   function buildWelcome(box) {
     const hero = el('div', 'st-welcome');
     const logo = el('img', 'st-logo'); logo.src = 'icons/icon-192.png'; logo.alt = '';
-    hero.append(logo, el('b', 'st-welcome-salam', 'السلام عليكم ورحمة الله'), el('h3', '', T('أهلاً بك في مهام المسلم')),
+    hero.append(logo, el('b', 'st-welcome-salam', 'السلام عليكم ورحمة الله'), el('h3', '', T('أهلاً بك في مِحراب')),
       el('p', '', T('رفيقك اليومي حول الصلاة: مجاني بالكامل، دون إعلانات، صدقة جارية.')));
     const feats = el('div', 'st-feats');
     [['📖', 'المصحف بتسعة تفاسير'], ['🕌', 'الأذان في وقته'], ['📻', 'إذاعات القرآن والبث المباشر'], ['📿', 'الأذكار والأدعية'], ['📚', 'مكتبة الحديث'], ['✅', 'المهام والتركيز']]

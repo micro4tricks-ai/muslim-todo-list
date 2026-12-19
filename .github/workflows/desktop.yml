@@ -53,7 +53,7 @@ jobs:
         run: |
           gh release download "$UBOL" --repo uBlockOrigin/uBOL-home --pattern '*.edge.zip' --dir "$RUNNER_TEMP"
           mkdir -p src-tauri/extensions/ubol
-          unzip -q "$RUNNER_TEMP"/uBOLite_*.edge.zip -d src-tauri/extensions/ubol
+          7z x -y "$RUNNER_TEMP"/uBOLite_*.edge.zip -osrc-tauri/extensions/ubol > /dev/null # the runner has no unzip any more
           test -f src-tauri/extensions/ubol/manifest.json
 
       # The exact crates of Cargo.lock (fails when it is out of date), so the build below downloads nothing else.
@@ -199,11 +199,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           rm -f desktop-windows.png
-          notes="مهام المسلم للكمبيوتر — Windows: Muslim-Activity-Windows-setup.exe · macOS: Muslim-Activity-macOS.dmg"
+          notes="محراب للكمبيوتر — Windows: Muslim-Activity-Windows-setup.exe · macOS: Muslim-Activity-macOS.dmg"
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" Muslim-Activity-* --clobber
           else
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" Muslim-Activity-* --title "Muslim Activity for desktop $GITHUB_REF_NAME" --notes "$notes" --latest=false
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" Muslim-Activity-* --title "Mihrab for desktop $GITHUB_REF_NAME" --notes "$notes" --latest=false
           fi
 
       # What the installed apps read to find this version: latest.json in the desktop-updates release.
@@ -213,7 +213,7 @@ jobs:
         run: |
           ver="${GITHUB_REF_NAME#desktop-v}"
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
-          jq -n --arg v "$ver" --arg d "$(date -u +%Y-%m-%dT%H:%M:%SZ)"             --rawfile ws Muslim-Activity-Windows-setup.exe.sig --rawfile ms Muslim-Activity-macOS.app.tar.gz.sig             --arg wu "$base/Muslim-Activity-Windows-setup.exe" --arg mu "$base/Muslim-Activity-macOS.app.tar.gz"             '{version: $v, notes: "مهام المسلم للكمبيوتر \($v)", pub_date: $d, platforms: {
+          jq -n --arg v "$ver" --arg d "$(date -u +%Y-%m-%dT%H:%M:%SZ)"             --rawfile ws Muslim-Activity-Windows-setup.exe.sig --rawfile ms Muslim-Activity-macOS.app.tar.gz.sig             --arg wu "$base/Muslim-Activity-Windows-setup.exe" --arg mu "$base/Muslim-Activity-macOS.app.tar.gz"             '{version: $v, notes: "محراب للكمبيوتر \($v)", pub_date: $d, platforms: {
               "windows-x86_64": {signature: $ws, url: $wu},
               "darwin-aarch64": {signature: $ms, url: $mu},
               "darwin-x86_64": {signature: $ms, url: $mu}}}' > latest.json
