@@ -903,24 +903,27 @@
   // Pressed while the page slept, they wait on the phone with their time. They are applied before a
   // session counts as finished: one paused from the notification an hour ago did not run to its end.
   const Phone = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Focus) || null;
-  let hearing = false;
+  let hearing = false, again = false;
   function heard(then) {
     if (!Phone) { then(); return; }
-    if (hearing) return; // the next tick asks again
+    if (hearing) { again = true; return; } // asked once more after this answer
     hearing = true;
+    const session = () => `${F.mode} ${F.startEpoch} ${F.running}`, asked = session();
     let gone = false; // a phone that is slow to answer must not hold the timer
-    const on = () => { if (gone) return; gone = true; hearing = false; then(); };
+    const on = () => { if (gone) return; gone = true; hearing = false; then(); if (again) { again = false; heard(() => {}); } };
     const go = (r) => {
+      if (gone && session() !== asked) return; // too late: they were for a session that is over
       const list = (r && r.presses) || [];
+      const now = (p) => p.at >= F.startEpoch && p.at < F.endEpoch; // pressed during the session that runs
       for (const p of list) {
-        if (p.act === 'pause' && F.running && p.at < F.endEpoch) focusPause(p.at);
+        if (p.act === 'pause' && F.running && now(p)) focusPause(p.at);
         else if (p.act === 'resume' && !F.running && F.remainingMs > 0) focusStart(p.at);
-        else if (p.act === 'plus' && (!F.running || p.at < F.endEpoch)) plusFive(p.at);
+        else if (p.act === 'plus' && (!F.running || now(p))) plusFive(p.at);
       }
       if (list.length) { window.dispatchEvent(new CustomEvent('noon-focus-presses')); save(); render(); }
       on();
     };
-    setTimeout(on, 1500);
+    setTimeout(on, 3000);
     Phone.take().then(go, on);
   }
   function finishDue() {

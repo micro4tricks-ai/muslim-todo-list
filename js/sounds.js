@@ -164,7 +164,8 @@
   Object.keys(S.selected).forEach((id) => { if (!byId[id] && !isMusic(id)) delete S.selected[id]; });
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
   let playing = false;
-  let held = false; // muted for now: the adhan, or a call
+  let held = false; // muted for now, for one of these reasons: the adhan, a call
+  const holds = new Set();
   const live = {}; // id -> player
 
   // ---- audio ----
@@ -367,11 +368,14 @@
     if (master) master.gain.setTargetAtTime(held ? 0 : S.master, ac.currentTime, 0.08);
     Object.keys(live).forEach(setLevel);
   }
-  function hold(on) { if (held !== on) { held = on; setMaster(); } }
+  function hold(why, on) {
+    if (on) holds.add(why); else holds.delete(why);
+    if (held !== holds.size > 0) { held = holds.size > 0; setMaster(); }
+  }
   // The app: Android freezes it soon after the screen goes off, and the sounds with it, unless a
   // foreground service runs (FocusSoundService); its notification stops them.
   const Phone = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Focus) || null;
-  let serviceSig = '';
+  let serviceSig = null; // unknown at first: one left running by the page before this is stopped
   async function keepRunning() {
     if (!Phone) return;
     const ids = playing ? Object.keys(S.selected) : [];
@@ -380,21 +384,21 @@
     serviceSig = text;
     try {
       const r = await Phone.sounds({ on: !!ids.length, title: T('أصوات التركيز'), text, stop: T('إيقاف الأصوات'), channel: T('جلسة التركيز') });
-      if (r && r.ok === false) serviceSig = '';
-    } catch (_) { serviceSig = ''; }
+      if (r && r.ok === false) serviceSig = null;
+    } catch (_) { serviceSig = null; }
   }
   if (Phone) {
     const listen = (P, name, fn) => { try { Promise.resolve(P.addListener(name, fn)).catch(() => {}); } catch (_) {} };
-    listen(Phone, 'sounds', (d) => { if (d.act === 'stop') setPlaying(false); else hold(d.act === 'mute'); });
+    listen(Phone, 'sounds', (d) => { if (d.act === 'stop') setPlaying(false); else hold('call', d.act === 'mute'); });
     const Adhan = window.Capacitor.Plugins.Adhan;
-    if (Adhan) listen(Adhan, 'adhan', (d) => hold(!!(d && d.playing)));
+    if (Adhan) listen(Adhan, 'adhan', (d) => hold('adhan', !!(d && d.playing)));
     document.addEventListener('visibilitychange', () => { if (!document.hidden && playing) keepRunning(); });
   }
   function setPlaying(on) {
     playing = on;
     document.body.classList.toggle('snd-on', on); // phones show the sound bar only now (js/nav.js)
     if (on) Object.keys(S.selected).forEach(startSound);
-    else Object.keys(live).forEach(stopSound);
+    else { Object.keys(live).forEach(stopSound); hold('call', false); } // the service that hears of calls stops too
     render();
   }
 

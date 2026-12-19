@@ -39,6 +39,7 @@ public class FocusSoundService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && audio != null) {
             calls = (mode) -> FocusPlugin.tell(mode == AudioManager.MODE_NORMAL ? "unmute" : "mute");
             audio.addOnModeChangedListener(getMainExecutor(), calls);
+            calls.onModeChanged(audio.getMode()); // already in a call
         }
     }
 
