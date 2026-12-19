@@ -32,6 +32,7 @@ await send('Page.enable');
 // Record every task that blocks the page for more than 50 ms.
 await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => __csp.push(e.violatedDirective + ' ' + e.blockedURI));
   window.__long = [];
+  window.__ac = []; { const A = window.AudioContext; if (A) window.AudioContext = class extends A { constructor(...x) { super(...x); __ac.push(this); } }; }
   try { new PerformanceObserver((l) => l.getEntries().forEach((e) => __long.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ type: 'longtask', buffered: true }); } catch (e) {}` });
 await send('Page.reload'); await sleep(8000);
 
@@ -496,6 +497,25 @@ await phase('play mix: rain + fire', async () => { await js('scrollTo(0, 0); tru
 report.soundsKept = await js("(async () => { try { const b = await caches.open('sounds-v1'); return (await b.keys()).length; } catch (e) { return 'ERR ' + e.message; } })()");
 console.log('focus sounds kept on the phone:', report.soundsKept);
 await phase('play mix: 3 sounds', async () => { await gesture(`document.querySelectorAll('.preset')[2].click()`); }, 30000);
+// The focus sounds with the app in the background and the screen off: the page notes the sound's own
+// clock twice a second, and the gaps tell whether it went on (the emulator can't be listened to).
+await phase('sounds with the screen off', async () => {
+  await js(`(() => { window.__beat = []; window.__beatTimer = setInterval(() => __beat.push([Date.now(), __ac.reduce((m, a) => Math.max(m, a.currentTime), 0)]), 500); return true; })()`);
+  await sleep(8000); // in the foreground first, to know the clock runs here at all
+  const off = Date.now();
+  adb('shell input keyevent HOME'); await sleep(1500); adb('shell input keyevent KEYCODE_SLEEP');
+  await sleep(150000);
+  const procs = adb(`shell dumpsys activity processes ${pkg}`).split('\n').filter((l) => /frozen|curProcState|setAdj|oom adj|curAdj/i.test(l)).map((l) => l.trim()).slice(0, 8);
+  const players = adb('shell dumpsys audio').split('\n').filter((l) => /AudioPlaybackConfiguration/.test(l)).map((l) => l.trim()).slice(-4);
+  const on = Date.now();
+  adb('shell input keyevent KEYCODE_WAKEUP'); adb('shell wm dismiss-keyguard'); adb(`shell am start -n ${pkg}/.MainActivity`); await sleep(4000);
+  const beat = await js('clearInterval(__beatTimer); __beat') || [];
+  const part = (from, to) => { const b = beat.filter((x) => x[0] >= from && x[0] <= to); let gap = 0; b.forEach((x, i) => { if (i) gap = Math.max(gap, x[0] - b[i - 1][0]); });
+    return { beats: b.length, seconds: Math.round((to - from) / 1000), soundSeconds: b.length ? Math.round(b[b.length - 1][1] - b[0][1]) : 0, longestGapMs: gap }; };
+  report.screenOff = { before: part(off - 8000, off), off: part(off + 3000, on), procs, players, wakeLock: await js("'wakeLock' in navigator"),
+    wakeLockWorks: await js("navigator.wakeLock ? navigator.wakeLock.request('screen').then((l) => { l.release(); return true; }, (e) => e.message) : false") };
+  console.log('sounds, screen off:', JSON.stringify(report.screenOff));
+}, 4000);
 await phase('focus mode with sound', async () => { await gesture(`window.noonFocusMode.open()`); }, 15000);
 await phase('close focus mode, stop sound', async () => { await gesture(`window.noonFocusMode.close(); document.getElementById('sndPlay').click()`); }, 8000);
 await phase('app in background 20s, then back', async () => {
