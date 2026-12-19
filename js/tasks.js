@@ -556,7 +556,7 @@
   // ---- form ----
   let editingId = null;
   function openForm(task) {
-    if (window.noonUI) window.noonUI.show('tasks');
+    if (window.noonUI) window.noonUI.show('todo');
     editingId = task ? task.id : null;
     $('formTitle').textContent = T(task ? 'تعديل المهمة' : 'إضافة مهمة');
     $('submitBtn').textContent = T(task ? 'حفظ التعديلات' : 'إضافة المهمة');

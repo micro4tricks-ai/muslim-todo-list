@@ -44,7 +44,7 @@
       const first = n.text.trim().split('\n')[0];
       if (!first || !window.noonTasks) return;
       window.noonTasks.add(first, { description: n.text.trim().split('\n').slice(1).join('\n').trim() });
-      toast(T('أُضيفت إلى المهام.'), { label: T('عرض المهام'), run: () => window.noonUI.show('tasks') });
+      toast(T('أُضيفت إلى المهام.'), { label: T('عرض المهام'), run: () => window.noonUI.go('todo') });
     });
     let armed = null;
     const del = button('note-tool danger', T('حذف'), () => {

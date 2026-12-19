@@ -60,7 +60,7 @@
   const markCurrent = () => {
     const v = current();
     mark(['quran', 'listen'].includes(v) ? v : v === 'tasks' ? 'home' : 'more');
-    grid.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.view === v)));
+    grid.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.view === (v === 'todo' ? 'tasks' : v))));
   };
   window.addEventListener('noon-view', markCurrent);
 
@@ -88,16 +88,11 @@
     bell: () => window.noonReminders && window.noonReminders.open(),
     gear: () => window.noonSettings && window.noonSettings.open()
   };
-  // The tasks are the lower part of the home screen.
-  function toTasks() {
-    if (document.body.dataset.screen !== 'home') window.noonUI.home();
-    setTimeout(() => { const h = document.querySelector('.todo-head'); if (h) h.scrollIntoView({ block: 'start' }); }, 150);
-  }
   GROUPS.forEach(([name, items]) => {
     const g = el('div', 'more-grid');
     items.forEach(([id, label]) => {
       const own = id[0] === '!' ? id.slice(1) : '';
-      const b = button('more-item', '', () => { closeSheet(); if (own) RUN[own](); else if (id === 'tasks') toTasks(); else go(id); });
+      const b = button('more-item', '', () => { closeSheet(); if (own) RUN[own](); else go(id === 'tasks' ? 'todo' : id); });
       if (!own) b.dataset.view = id;
       b.append(own ? svg(own) : tabIcon(id) || svg('more'), el('span', '', T(label)));
       g.append(b);
@@ -135,7 +130,7 @@
   mini.append(miniTime, miniNext);
   mini.hidden = true;
   document.body.append(mini);
-  const pane = document.querySelector('.day-next') || document.getElementById('clockPane');
+  const pane = document.querySelector('.day-hero') || document.getElementById('clockPane');
   const PHONE = matchMedia('(max-width: 860px)');
   let clockSeen = true, miniTimer = 0;
   function paintMini() {

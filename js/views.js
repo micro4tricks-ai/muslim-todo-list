@@ -97,8 +97,9 @@
   bar.append(backBtn, barTitle);
   const host = document.querySelector('.todo');
   if (host) host.prepend(bar);
-  // The clock and the focus timer: a screen of their own on phones, always beside the tasks elsewhere.
-  const tabLabel = (view) => { if (view === 'clock') return T('الساعة والتركيز'); const b = document.querySelector(`.views [data-view="${view}"] span`); return b ? b.textContent : ''; };
+  // On phones the clock with the focus timer, and the list of tasks, are screens of their own
+  // («clock», «todo»); elsewhere they are always in sight, side by side.
+  const tabLabel = (view) => { if (view === 'clock') return T('الساعة والتركيز'); if (view === 'todo') return T('المهام'); const b = document.querySelector(`.views [data-view="${view}"] span`); return b ? b.textContent : ''; };
   // Every screen opened is a step in the page's history (d counts the steps since home), so back
   // returns one screen at a time, forward goes in again, and «home» jumps all the way back.
   function stepBack() {
@@ -141,15 +142,16 @@
 
   function show(view, focus) {
     if (view === 'clock' && !PHONE.matches) return;
+    if (view === 'todo' && !PHONE.matches) view = 'tasks';
     current = view;
-    if (view !== 'clock') try { localStorage.setItem(KEY, view); } catch (_) {}
+    if (view !== 'clock' && view !== 'todo') try { localStorage.setItem(KEY, view); } catch (_) {}
     tabs.forEach((b) => {
       const on = b.dataset.view === view;
       b.setAttribute('aria-selected', String(on));
       b.tabIndex = on ? 0 : -1;
       if (on && focus) b.focus();
     });
-    document.querySelectorAll('.view').forEach((v) => { v.hidden = v.dataset.view !== view; });
+    document.querySelectorAll('.view').forEach((v) => { v.hidden = v.dataset.view !== (view === 'todo' ? 'tasks' : view); });
     setScreen(view);
     window.dispatchEvent(new CustomEvent('noon-view', { detail: { view } }));
   }
@@ -170,7 +172,7 @@
     if (PHONE.matches) { scrollTo(0, 0); return; }
     // The tab bar when it shows; on phones it gives way to the bottom navigation, so the section itself.
     const nav = document.querySelector('.views');
-    const target = nav && nav.offsetParent ? nav : $(`view-${view}`);
+    const target = nav && nav.offsetParent ? nav : $(`view-${view === 'todo' ? 'tasks' : view}`);
     if (!target) return;
     // A jump, then a check that it got there: on phones a smooth scroll was cut short by the section
     // filling in below the clock, and the page stayed where it was.

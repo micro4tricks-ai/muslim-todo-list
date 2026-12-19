@@ -46,7 +46,7 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__csp = []
 // The first opening is in the phone's own language (the emulator's is English); the checks below
 // look for the Arabic words, so the app is turned to Arabic for them.
 const firstLanguage = await js('document.documentElement.lang');
-await js("localStorage.setItem('noon-sweep-lang', 'ar'); localStorage.setItem('noon-onboarding', '0'); true"); // as the language step does: the steps go on
+await js("localStorage.setItem('noon-sweep-lang', 'ar'); localStorage.setItem('noon-onboarding', '0'); localStorage.setItem('noon-home', '{\"hero\":\"prayer\"}'); true"); // as the language step does: the steps go on
 await send('Page.reload'); await sleep(8000);
 
 const report = { firstLanguage };

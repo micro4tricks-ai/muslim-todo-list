@@ -1,205 +1,343 @@
-// ---------- «يومي»: the phone's home screen, the day on a line ----------
-// The next prayer and the time left to it, then the five prayers in order. Under the prayer whose
-// time it is now sit the things that belong to it: the adhkar, today's Quran portion and the tasks.
-// The clock and the focus timer have a screen of their own («الساعة والتركيز», js/views.js). Wide
-// screens keep the clock beside the tasks and show none of this (CSS).
-// Nothing is stored here: each thing is read from, and saved by, the file it belongs to.
+// ---------- «يومي»: the phone's home screen ----------
+// At its head the view from the mihrab (js/day-scene.js), holding what the person chose to see first:
+// the next prayer, the clock, or the Mushaf. Under it the five prayers, each a small niche with its
+// own sky, then the Quran, the adhkar and the tasks, in the order the person gave them («شكل واجهتك»).
+// Wide screens keep the clock beside the tasks and show none of this (CSS).
+// The choice is kept in noon-home on this device; everything else is read from, and saved by, the
+// file it belongs to.
 (() => {
   'use strict';
-  const { T, I, el, button, go } = window.noonUI;
-  const PRAYERS = [['fajr', 'الفجر'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
+  const { T, I, el, button, go, load, store } = window.noonUI;
+  const Scene = window.noonDayScene, M = window.NOON_QURAN_META;
+  const PRAYERS = [['fajr', 'الفجر', 'fajr'], ['dhuhr', 'الظهر', 'noon'], ['asr', 'العصر', 'asr'], ['maghrib', 'المغرب', 'dusk'], ['isha', 'العشاء', 'night']];
   const STATES = [['jamaah', 'جماعة'], ['ontime', 'في وقتها'], ['late', 'متأخرة'], ['missed', 'فاتتني']];
   const PHONE = matchMedia('(max-width: 860px)');
   const head = document.querySelector('.todo-head');
-  if (!head) return;
+  if (!head || !Scene) return;
+
+  // ---- what the person chose ----
+  const KEY = 'noon-home';
+  const HEROES = [['prayer', 'الصلاة'], ['clock', 'الساعة'], ['quran', 'المصحف']];
+  const PARTS = [['prayers', 'الصلوات الخمس'], ['quran', 'القرآن'], ['adhkar', 'الأذكار'], ['tasks', 'المهام'], ['cards', 'كروت يومي']];
+  const H = Object.assign({ hero: 'prayer', order: [], off: [] }, load(KEY, {}));
+  if (!HEROES.some(([k]) => k === H.hero)) H.hero = 'prayer';
+  const order = () => (H.order || []).filter((k) => PARTS.some((p) => p[0] === k)).concat(PARTS.map((p) => p[0]).filter((k) => !(H.order || []).includes(k)));
+  const save = () => store(KEY, H);
 
   const ICONS = {
     bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/>',
     gear: '<path d="M4 8h7M16 8h4M4 16h3M12 16h8"/><circle cx="13.5" cy="8" r="2.4"/><circle cx="9.5" cy="16" r="2.4"/>',
+    brush: '<path d="M14.5 4.5l5 5L11 18l-5-5zM6 13l-1.6 5.2a1.2 1.2 0 0 0 1.5 1.5L11 18M12.2 6.8l5 5"/>',
     qibla: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
-    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-    task: '<path d="M4 6.5l1.8 1.8L9 5M4 14.5l1.8 1.8L9 13M12 7h8M12 15h8"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>',
-    go: '<path d="M14.5 5l-7 7 7 7"/>'
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    up: '<path d="M6 14.5l6-6 6 6"/>', down: '<path d="M6 9.5l6 6 6-6"/>'
   };
-  function icon(name, cls) {
-    const tab = document.querySelector(`.views [data-view="${name}"] svg`); // a section's own icon
-    if (tab) { const c = tab.cloneNode(true); c.setAttribute('class', cls || ''); return c; }
+  function icon(name) {
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
-    s.setAttribute('class', `day-i${cls ? ` ${cls}` : ''}`);
-    s.innerHTML = ICONS[name];
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'day-i');
+    s.innerHTML = ICONS[name]; // constant shapes only
     return s;
   }
-
-  const root = el('section', 'day');
-  root.setAttribute('aria-label', T('يومي'));
-  root.dir = I.dir;
-  const top = el('div', 'day-top'), next = el('div', 'day-next'), line = el('div', 'day-line'), extra = el('div', 'day-extra');
-  root.append(top, next, line, extra);
-  head.before(root);
-
-  // ---- the date and the place, the reminders and the settings ----
-  const date = button('day-date', '', () => go('calendar'));
-  const place = button('day-place', '', () => window.noonSettings && window.noonSettings.open('place'));
-  const where = el('div', 'day-where');
-  where.append(date, place);
-  const round = (name, label, run) => { const b = button('day-round', '', run, T(label)); b.title = T(label); b.append(icon(name)); return b; };
-  top.append(where,
-    round('bell', 'تذكيراتي', () => window.noonReminders && window.noonReminders.open()),
-    round('gear', 'الإعدادات', () => window.noonSettings && window.noonSettings.open()));
-
-  // ---- the next prayer, in the niche ----
-  const niche = button('day-niche', '', () => window.noonSettings && window.noonSettings.open(niche.dataset.to || 'place'));
-  niche.dataset.day = 'prayer';
-  niche.innerHTML = '<svg viewBox="130 78 252 346" preserveAspectRatio="none" aria-hidden="true"><path d="M130 424V264.9A201.6 201.6 0 0 1 256 78A201.6 201.6 0 0 1 382 264.9V424Z"/></svg>';
-  const nName = el('span', 'day-n-name'), nTime = el('b', 'day-n-time');
-  niche.append(nName, nTime);
-  const side = el('div', 'day-side');
-  const leftCap = el('span', 'day-left-cap'), left = el('strong', 'day-left');
-  const pill = (name, label, run) => { const b = button('day-pill', '', run); b.dataset.day = name; b.append(icon(name), el('span', '', T(label))); return b; };
-  const pills = el('div', 'day-pills');
-  pills.append(pill('qibla', 'القبلة', () => window.noonQibla && window.noonQibla.open()), pill('clock', 'الساعة', () => go('clock')));
-  side.append(leftCap, left, pills);
-  next.append(niche, side);
-
+  const round = (name, label, run, cls) => { const b = button(`day-round ${cls || ''}`, '', run, T(label)); b.title = T(label); b.append(icon(name)); return b; };
   function duration(min) {
     const h = Math.floor(min / 60), m = min % 60;
     return h ? I.dur(h, m) : `${I.num(m)} ${T('دقيقة')}`;
   }
+  const surahName = (s) => I.surah(s) || (I.latin ? M.surahs[s][1] : M.surahs[s][0].replace(/^سُورَةُ\s*/, ''));
 
-  // ---- the line ----
-  let openRow = ''; // the prayer whose four answers are showing
-  function prayerRow(key, name, snap, log) {
-    const h = snap.today[key], done = log[key], past = snap.nowH >= h;
-    const isNext = !past && snap.next && snap.next.key === key;
-    const wrap = el('div', `day-row${past ? ' is-past' : ''}${isNext ? ' is-next' : ''}${done ? ` is-${done}` : ''}`);
-    const text = el('span', 'day-row-text');
-    text.append(el('b', '', T(name)));
-    const note = [];
-    if (done) note.push(T((STATES.find(([s]) => s === done) || [])[1] || ''));
-    else if (past) note.push(T('سجّل صلاتك'));
-    if (key === 'fajr' && Number.isFinite(snap.today.sunrise)) note.push(`${T('الشروق')} ${snap.fmtHM(snap.today.sunrise)}`);
-    if (note.length) text.append(el('small', '', note.join(' · ')));
-    const dot = el('span', 'day-dot');
-    if (done && done !== 'missed') dot.append(icon('check'));
-    let row;
-    if (past) { // its time has come: it can be marked
-      row = button('day-row-b', '', () => { openRow = openRow === key ? '' : key; render(); });
-      row.setAttribute('aria-expanded', String(openRow === key));
-    } else row = el('div', 'day-row-b');
-    row.append(el('time', '', snap.fmtHM(h)), dot, text);
-    wrap.append(row);
-    if (past && openRow === key) {
-      const box = el('div', 'day-states');
+  const root = el('section', 'day');
+  root.setAttribute('aria-label', T('يومي'));
+  root.dir = I.dir;
+  const hero = el('div', 'day-hero'), art = el('div', 'day-art'), face = el('div', 'day-face'), clockAt = el('div', 'day-clock');
+  const qibla = round('qibla', 'القبلة', () => window.noonQibla && window.noonQibla.open(), 'is-low-start');
+  qibla.dataset.day = 'qibla';
+  hero.append(art, clockAt, face,
+    round('gear', 'الإعدادات', () => window.noonSettings && window.noonSettings.open(), 'is-start'),
+    round('bell', 'تذكيراتي', () => window.noonReminders && window.noonReminders.open(), 'is-end'),
+    round('brush', 'شكل واجهتك', () => customize(), 'is-low-end'), qibla);
+  const body = el('div', 'day-body');
+  const extra = el('div', 'day-extra');
+  root.append(hero, body);
+  head.before(root);
+
+  // ---- the head: the prayer, the clock or the Mushaf ----
+  function nextLine(snap) {
+    const iq = window.noonPrayerAlerts && window.noonPrayerAlerts.iqamahNow && window.noonPrayerAlerts.iqamahNow();
+    if (iq) return { iq: true, name: `${T('الإقامة')} · ${iq.name}`, time: '', left: duration(iq.left), to: 'adhan' };
+    if (!snap.next) return null;
+    return { name: snap.next.name, time: snap.next.time, left: duration(Math.max(1, Math.round(snap.next.inH * 60))), to: 'place' };
+  }
+  function lastRead() {
+    const Q = window.noonQuran, last = Q && Q.last && Q.last();
+    const p = !Q || !last ? 1 : last.mode === 'book' ? Q.book.page() : Q.book.pageOf(last.i);
+    return { Q, last, p, s: Q && last ? Q.book.surahOf(last.mode === 'book' ? M.pages[p - 1] : last.i) : 0 };
+  }
+  const read = () => { const r = lastRead(); if (r.last) r.Q.resume(); else go('quran'); };
+  let artFor = '', faceFor = '';
+  function drawHero(snap) {
+    // The clock itself moves here from its own screen while it is the chosen face.
+    const pane = document.getElementById('clockPane'), left = document.querySelector('.left-pane');
+    if (pane && left) {
+      const here = H.hero === 'clock' && document.body.dataset.screen === 'home';
+      if (here && pane.parentNode !== clockAt) clockAt.append(pane);
+      else if (!here && pane.parentNode !== left) left.prepend(pane);
+    }
+    const n = nextLine(snap);
+    const key = `${H.hero}|${Scene.part(snap)}|${Math.round(Scene.place(snap).x / 3)}`;
+    if (key !== artFor) {
+      artFor = key;
+      hero.dataset.hero = H.hero;
+      art.innerHTML = Scene.draw(snap, { hero: H.hero }); // shapes and numbers only
+    }
+    const r = H.hero === 'quran' ? lastRead() : null;
+    const date = String(snap.hijriFull || '').replace(/[،,]?\s*[\d٠-٩۰-۹]{4}\s*\D{0,3}$/, '');
+    const sig = JSON.stringify([H.hero, n, date, snap.place.name, r && [r.s, r.p, !!r.last]]);
+    if (sig === faceFor) return;
+    faceFor = sig;
+    const dateB = button('day-date', `${date} · ${snap.place.name}`, () => go('calendar'));
+    const openTimes = () => window.noonSettings && window.noonSettings.open(n ? n.to : 'place');
+    const slim = () => {
+      const t = button('day-slim', n ? `${n.name}${n.time ? ` ${n.time}` : ''} · ${n.left}` : '', openTimes);
+      t.dataset.day = 'prayer';
+      return t;
+    };
+    if (H.hero === 'prayer' && n) {
+      const b = button('day-next', '', openTimes);
+      b.dataset.day = 'prayer';
+      b.append(el('span', 'day-next-name', `${n.name}${n.time ? ` ${n.time}` : ''}`), el('strong', 'day-left', n.left),
+        el('span', 'day-next-cap', T(n.iq ? 'بقي على الإقامة' : 'بقي على الصلاة')));
+      face.replaceChildren(dateB, b);
+    } else if (H.hero === 'quran') {
+      const b = button('day-page', '', read);
+      const name = el('span', 'day-page-name', M.surahs[r.s][0]); name.lang = 'ar'; name.dir = 'rtl';
+      b.append(el('span', 'day-page-cap', T(r.last ? 'أكمل القراءة' : 'ابدأ القراءة')), name, el('span', 'day-page-no', `${T('صفحة')} ${I.num(r.p)}`));
+      face.replaceChildren(dateB, b, slim());
+    } else face.replaceChildren(dateB, slim());
+  }
+
+  // ---- the five prayers: small niches, each with the sky of its time ----
+  let openRow = '';
+  function nicheArt(sky) {
+    const k = Scene.SKIES[sky], id = `dn-${sky}`;
+    return `<svg viewBox="0 0 56 70" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${k.sky.map((c, i) => `<stop offset="${(i / (k.sky.length - 1)) * 100}%" stop-color="${c}"/>`).join('')}</linearGradient></defs>`
+      + `<path class="dn-in" d="M4 68V32C4 19 16 11 28 3C40 11 52 19 52 32V68Z" fill="url(#${id})"/><path d="M4 68V60C10 57 13 59 17 58V52H19V58C20 55 24 51 28 49C32 51 36 55 37 58V52H39V58C43 59 46 57 52 60V68Z" fill="${k.near}"/>`
+      + '<path class="dn-line" d="M4 68V32C4 19 16 11 28 3C40 11 52 19 52 32V68Z"/></svg>';
+  }
+  function prayers(snap, log) {
+    const box = el('div', 'day-prayers'), row = el('div', 'day-niches');
+    PRAYERS.forEach(([k, name, sky]) => {
+      const past = snap.nowH >= snap.today[k], isNext = !past && snap.next && snap.next.key === k, done = log[k];
+      const b = past ? button('day-n', '', () => { openRow = openRow === k ? '' : k; render(); }) : el('div', 'day-n');
+      b.dataset.prayer = k;
+      b.classList.toggle('is-past', past); b.classList.toggle('is-next', !!isNext);
+      if (done) b.classList.add(`is-${done}`);
+      if (past) b.setAttribute('aria-expanded', String(openRow === k));
+      const pic = el('span', 'day-n-art'); pic.innerHTML = nicheArt(sky);
+      if (done) { const m = el('span', 'day-n-mark'); m.append(icon(done === 'missed' ? 'x' : 'check')); pic.append(m); }
+      const full = snap.fmtHM(snap.today[k]);
+      b.append(pic, el('b', '', T(name)), el('time', '', (String(full).match(/[\d٠-٩۰-۹]+[:.٫][\d٠-٩۰-۹]+/) || [full])[0]));
+      if (past) b.setAttribute('aria-label', `${T(name)} ${full}: ${T(done ? STATES.find(([s]) => s === done)[1] : 'سجّل صلاتك')}`);
+      row.append(b);
+    });
+    box.append(row);
+    if (openRow) {
+      const name = PRAYERS.find(([k]) => k === openRow)[1];
+      const q = el('div', 'day-states');
+      q.append(el('p', '', `${T('كيف صلّيت؟')} ${T(name)}`));
       STATES.forEach(([s, label]) => {
         const b = button('day-state', T(label), () => {
+          const k = openRow;
           openRow = '';
-          window.noonPrayers.mark(key, s);
+          window.noonPrayers.mark(k, s);
           if (window.noonBuzz) window.noonBuzz(15);
           render();
         }, `${T(name)}: ${T(label)}`);
-        b.setAttribute('aria-pressed', String(done === s));
-        box.append(b);
+        b.setAttribute('aria-pressed', String(log[openRow] === s));
+        q.append(b);
       });
-      wrap.append(box);
+      box.append(q);
     }
-    return wrap;
-  }
-  // One thing to do: what it is, where it stands, and how much of it is done (`share`, 0 to 1).
-  function act(id, iconName, title, sub, run, share) {
-    const b = button('day-act', '', run);
-    b.dataset.day = id;
-    const t = el('span', 'day-act-t');
-    t.append(el('b', '', title));
-    if (sub) t.append(el('small', '', sub));
-    b.append(icon(iconName, 'day-act-i'), t);
-    if (share === undefined) { b.append(icon('go', 'day-go')); return b; }
-    const ring = el('span', `day-ring${share >= 1 ? ' is-full' : ''}`);
-    if (share >= 1) ring.append(icon('check')); else ring.style.setProperty('--p', String(share));
-    b.append(ring);
-    return b;
-  }
-  function nowCard(cur) {
-    const box = el('div', 'day-now');
-    box.append(el('p', 'day-now-cap', T('وقتك الآن')));
-    const F = window.noonFocusControl && window.noonFocusControl.state();
-    if (F && (F.running || F.paused)) {
-      const mins = Math.max(1, Math.ceil(F.remaining / 60000));
-      box.append(act('focus', 'clock', T(F.running ? 'جلسة التركيز تعمل' : 'جلسة التركيز متوقفة'),
-        `${F.task ? `${F.task.title} · ` : ''}${T('بقي')} ${duration(mins)}`, () => go('clock'), Math.min(0.99, Math.max(0, 1 - F.remaining / F.total))));
-    }
-    const Z = window.noonAdhkar;
-    if (Z && Z.period) {
-      const p = Z.progress('am-pm');
-      box.append(act('adhkar', 'adhkar', T(Z.period() === 'am' ? 'أذكار الصباح' : 'أذكار المساء'),
-        p.complete ? T('تقبّل الله.') : p.done ? `${I.num(p.done)} / ${I.num(p.total)}` : T('لم تبدأ بعد'),
-        () => Z.open('am-pm'), p.complete ? 1 : p.total ? Math.min(0.99, p.done / p.total) : 0));
-    }
-    const Q = window.noonQuran;
-    if (Q) {
-      const p = Q.progress(), last = Q.last && Q.last();
-      box.append(act('quran', 'quran', T(last ? 'أكمل القراءة' : 'ابدأ القراءة'),
-        `${last ? `${last.label} · ` : ''}${I.num(p.today)} / ${I.num(p.goal)} ${T('صفحات')}`,
-        () => (last ? Q.resume() : go('quran')), p.goal ? Math.min(1, p.today / p.goal) : 0));
-    }
-    const open = window.noonTasks ? window.noonTasks.get().filter((t) => !t.completed) : [];
-    const mine = open.filter((t) => t.slot === cur).concat(open.filter((t) => !t.slot));
-    mine.slice(0, 2).forEach((t) => box.append(act('task', 'task', t.title, T(t.slot ? 'مهمة لهذا الوقت' : 'مهمة اليوم'), toTasks)));
-    if (!mine.length) box.append(act('add', 'plus', T('إضافة مهمة'), '', () => { const b = document.getElementById('addBtn'); if (b) b.click(); }));
     return box;
   }
-  const still = () => document.documentElement.hasAttribute('data-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function toTasks() { head.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' }); }
 
-  let drawn = ''; // what the line shows now; it is drawn again only when that changes
-  function render() {
-    if (!PHONE.matches || document.body.dataset.screen !== 'home' || !window.noonAstro) return;
-    const snap = window.noonAstro.snapshot(Date.now());
-    if (!snap) return;
-    date.textContent = String(snap.hijriFull || '').replace(/\s*(هـ|AH)\s*$/, '');
-    place.textContent = `${snap.place.name} · ${new Date().toLocaleDateString(I.locale, { day: 'numeric', month: 'long' })}`;
-    const iq = window.noonPrayerAlerts && window.noonPrayerAlerts.iqamahNow && window.noonPrayerAlerts.iqamahNow();
-    if (iq) {
-      nName.textContent = T('الإقامة'); nTime.textContent = iq.name; niche.dataset.to = 'adhan'; nTime.style.fontSize = '';
-      leftCap.textContent = T('بقي على الإقامة'); left.textContent = duration(iq.left);
-    } else if (snap.next) {
-      nName.textContent = snap.next.name; nTime.textContent = snap.next.time; niche.dataset.to = 'place'; nTime.style.fontSize = snap.next.time.length > 7 ? '19px' : '';
-      leftCap.textContent = T('بقي على الصلاة'); left.textContent = duration(Math.max(1, Math.round(snap.next.inH * 60)));
+  // ---- the Quran: a panel in the colours of an illuminated page ----
+  function quran() {
+    const r = lastRead();
+    if (!r.Q) return null;
+    const p = r.Q.progress();
+    const b = button('day-quran', '', read);
+    b.dataset.day = 'quran';
+    const orn = el('span', 'day-orn');
+    orn.innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#E7C479"><path d="${Scene.star(60, 60, 54)}" stroke-width="1.4"/><path d="${Scene.star(60, 60, 43)}" stroke-width=".9"/><circle cx="60" cy="60" r="27" stroke-width="1.4"/></g></svg>`;
+    orn.append(el('b', 'day-orn-n', I.num(r.p)));
+    const t = el('span', 'day-quran-t');
+    const name = el('span', 'day-quran-name', M.surahs[r.s][0].replace(/^سُورَةُ\s*/, '')); name.lang = 'ar'; name.dir = 'rtl';
+    t.append(el('small', '', T(r.last ? 'أكمل القراءة' : 'ابدأ القراءة')), name,
+      el('small', '', `${I.foreign ? `${surahName(r.s)} · ` : ''}${I.num(p.today)} / ${I.num(p.goal)} ${T('صفحات')}`));
+    const bar = el('span', 'day-leaves'); // today's portion, a leaf for each page
+    const n = Math.min(20, Math.max(1, p.goal)), done = Math.round((Math.min(p.today, p.goal) / Math.max(1, p.goal)) * n);
+    for (let k = 0; k < n; k++) bar.append(el('i', k < done ? 'on' : ''));
+    b.append(orn, t, bar);
+    return b;
+  }
+  // ---- the adhkar: a string of beads that fills as they are said ----
+  function adhkar() {
+    const Z = window.noonAdhkar;
+    if (!Z || !Z.period) return null;
+    const p = Z.progress('am-pm'), share = p.total ? p.done / p.total : 0;
+    const b = button('day-adhkar', '', () => Z.open('am-pm'));
+    b.dataset.day = 'adhkar';
+    const t = el('span', 'day-adhkar-t');
+    t.append(el('b', '', T(Z.period() === 'am' ? 'أذكار الصباح' : 'أذكار المساء')),
+      el('small', '', p.complete ? T('تقبّل الله.') : p.done ? `${I.num(p.done)} / ${I.num(p.total)}` : T('لم تبدأ بعد')));
+    const N = 15, beads = el('span', `day-beads${I.rtl ? ' is-rtl' : ''}`);
+    let line = '', dots = '';
+    for (let k = 0; k < N; k++) {
+      const x = 14 + k * 22, y = 14 + Math.sin((k / (N - 1)) * Math.PI) * 22;
+      line += `${k ? 'L' : 'M'}${x} ${y.toFixed(1)}`;
+      dots += `<circle cx="${x}" cy="${y.toFixed(1)}" r="8.6"${p.complete || (k + 0.5) / N < share ? ' class="on"' : ''}/><circle cx="${x - 2.6}" cy="${(y - 3).toFixed(1)}" r="2" class="shine"/>`;
     }
-    const log = window.noonPrayers ? window.noonPrayers.get(window.noonUI.dayKey()) : {};
-    let cur = -1;
-    PRAYERS.forEach(([k], i) => { if (snap.nowH >= snap.today[k]) cur = i; });
-    // The column of times is as wide as this language's times need ("11:51 a. m.").
-    root.style.setProperty('--tw', `${Math.min(100, Math.max(70, 4 + 8.6 * Math.max(...PRAYERS.map(([k]) => snap.fmtHM(snap.today[k]).length))))}px`);
-    const rows = PRAYERS.map(([k, n]) => prayerRow(k, n, snap, log));
-    rows.splice(cur + 1, 0, nowCard(cur < 0 ? 'isha' : PRAYERS[cur][0]));
-    const html = rows.map((r) => r.outerHTML).join('');
-    if (html === drawn) return;
-    const at = line.contains(document.activeElement) ? [...line.querySelectorAll('button')].indexOf(document.activeElement) : -1;
-    drawn = html;
-    line.replaceChildren(...rows);
-    if (at >= 0) { const b = line.querySelectorAll('button')[at]; if (b) b.focus({ preventScroll: true }); }
+    beads.innerHTML = `<svg viewBox="0 0 336 60" aria-hidden="true"><path d="${line}"/>${dots}<path class="tassel" d="M168 45v5M164 50h8l1.5 9h-11z"/></svg>`;
+    b.append(t, beads);
+    return b;
+  }
+  // ---- the tasks of this hour ----
+  function tasks(cur) {
+    const box = el('div', 'day-tasks');
+    const open = window.noonTasks ? window.noonTasks.get().filter((t) => !t.completed) : [];
+    const mine = open.filter((t) => t.slot === cur).concat(open.filter((t) => !t.slot));
+    const h = el('div', 'day-tasks-h');
+    const add = button('day-add', '', () => { toTasks(); const b = document.getElementById('addBtn'); if (b) b.click(); }, T('إضافة مهمة'));
+    add.append(icon('plus'));
+    h.append(button('day-tasks-all', T('المهام'), toTasks), add);
+    box.append(h);
+    mine.slice(0, 3).forEach((t) => {
+      const b = button('day-task', '', toTasks);
+      b.append(el('i'), el('span', '', t.title));
+      box.append(b);
+    });
+    if (!mine.length) box.append(el('p', 'day-none', T('لا مهام لهذا الوقت.')));
+    return box;
+  }
+  const toTasks = () => go('todo'); // the whole list has a screen of its own (js/views.js)
+  function focusNow() {
+    const F = window.noonFocusControl && window.noonFocusControl.state();
+    if (!F || !(F.running || F.paused)) return null;
+    const b = button('day-focus', '', () => go('clock'));
+    b.dataset.day = 'focus';
+    b.style.setProperty('--p', Math.min(1, Math.max(0, 1 - F.remaining / F.total)).toFixed(2));
+    b.append(icon('clock'), el('span', '', `${T(F.running ? 'جلسة التركيز تعمل' : 'جلسة التركيز متوقفة')} · ${duration(Math.max(1, Math.ceil(F.remaining / 60000)))}`));
+    return b;
   }
 
-  // The person's other cards («كروت يومي») follow the line on phones and stay under the clock elsewhere.
+  let drawn = '';
+  function render() {
+    if (!PHONE.matches || !window.noonAstro) return;
+    const snap = window.noonAstro.snapshot(Date.now());
+    if (!snap) return;
+    drawHero(snap);
+    if (document.body.dataset.screen !== 'home') return;
+    const log = window.noonPrayers ? window.noonPrayers.get(window.noonUI.dayKey()) : {};
+    let cur = 'isha';
+    PRAYERS.forEach(([k]) => { if (snap.nowH >= snap.today[k]) cur = k; });
+    const MAKE = { prayers: () => prayers(snap, log), quran: () => (H.hero === 'quran' ? null : quran()), adhkar, tasks: () => tasks(cur), cards: () => extra };
+    const parts = [focusNow()].concat(order().filter((k) => !(H.off || []).includes(k)).map((k) => MAKE[k]())).filter(Boolean);
+    const now = parts.map((x) => (x === extra ? 'cards' : x.outerHTML)).join('');
+    if (now === drawn) return;
+    const all = () => [...body.querySelectorAll('button')];
+    const at = body.contains(document.activeElement) ? all().indexOf(document.activeElement) : -1;
+    drawn = now;
+    body.replaceChildren(...parts);
+    if (at >= 0) { const b = all()[at]; if (b) b.focus({ preventScroll: true }); }
+  }
+
+  // ---- «شكل واجهتك»: what comes first, and the order of the rest ----
+  let sheet = null;
+  function customize() {
+    closeCustomize();
+    const veil = el('div', 'day-veil'), box = el('div', 'day-sheet');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', T('شكل واجهتك'));
+    box.dir = I.dir;
+    const snap = window.noonAstro.snapshot(Date.now());
+    const again = () => { save(); drawn = ''; render(); };
+    const paint = () => {
+      const h = el('div', 'day-sheet-h');
+      h.append(el('b', '', T('شكل واجهتك')), round('x', 'إغلاق', closeCustomize));
+      const pick = el('div', 'day-picks');
+      HEROES.forEach(([k, label]) => {
+        const b = button('day-pick', '', () => { H.hero = k; artFor = faceFor = ''; again(); paint(); if (window.noonBuzz) window.noonBuzz(10); });
+        b.setAttribute('aria-pressed', String(H.hero === k));
+        const a = el('span', 'day-pick-art');
+        a.innerHTML = Scene.draw(snap, { hero: k, id: `dp${k}`, sample: true });
+        b.append(a, el('span', '', T(label)));
+        pick.append(b);
+      });
+      const list = el('div', 'day-order'), ids = order();
+      ids.forEach((k, i) => {
+        const row = el('div', 'day-order-row'), lab = el('label'), cb = el('input');
+        cb.type = 'checkbox'; cb.checked = !(H.off || []).includes(k);
+        cb.addEventListener('change', () => { H.off = (H.off || []).filter((x) => x !== k).concat(cb.checked ? [] : [k]); again(); });
+        lab.append(cb, el('span', '', T(PARTS.find((p) => p[0] === k)[1])));
+        const move = (d) => { const a = order(); a.splice(i, 1); a.splice(i + d, 0, k); H.order = a; again(); paint(); };
+        const up = round('up', 'أظهره قبل', () => move(-1)), down = round('down', 'أظهره بعد', () => move(1));
+        up.disabled = i === 0; down.disabled = i === ids.length - 1;
+        row.append(lab, up, down);
+        list.append(row);
+      });
+      box.replaceChildren(h, el('p', 'day-sheet-p', T('ماذا تحب أن ترى أولاً؟')), pick, el('p', 'day-sheet-p', T('وما يأتي بعده، بترتيبك:')), list,
+        button('btn btn-primary day-done', T('تم'), closeCustomize));
+    };
+    paint();
+    veil.addEventListener('click', closeCustomize);
+    document.body.append(veil, box);
+    sheet = [veil, box];
+    box.tabIndex = -1;
+    box.focus({ preventScroll: true });
+  }
+  function closeCustomize() {
+    if (!sheet) return false;
+    sheet.forEach((n) => n.remove());
+    sheet = null;
+    return true;
+  }
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && closeCustomize()) ev.stopPropagation(); }, true);
+  const before = window.noonBack;
+  window.noonBack = () => (closeCustomize() ? true : before ? before() : false);
+
+  // The person's other cards follow on phones and stay under the clock elsewhere.
   function settle() {
     const cards = document.querySelector('.today'), quick = document.querySelector('.quick');
     if (cards) { if (PHONE.matches) extra.append(cards); else if (quick) quick.after(cards); }
+    if (!PHONE.matches) {
+      closeCustomize();
+      const pane = document.getElementById('clockPane'), left = document.querySelector('.left-pane');
+      if (pane && left && pane.parentNode !== left) left.prepend(pane);
+    }
     if (window.noonToday) window.noonToday.render();
     render();
   }
   settle();
+  // Asked once, the first time the home shows after the welcome steps: what to see first.
+  function askOnce() {
+    let due = false;
+    try { due = !localStorage.getItem(KEY) && localStorage.getItem('noon-onboarded') === '1'; } catch (_) {}
+    if (!due || !PHONE.matches || document.body.dataset.screen !== 'home' || /(^| )(st|qr|br|fm)-open( |$)/.test(document.body.className)) return;
+    save();
+    customize();
+  }
+  setTimeout(askOnce, 1200);
+  window.addEventListener('noon-onboarded', () => setTimeout(askOnce, 900));
   PHONE.addEventListener('change', settle);
   let timer = 0;
   const later = () => { clearTimeout(timer); timer = setTimeout(render, 40); };
-  ['noon-view', 'noon-place', 'noon-storage', 'noon-adhkar-done', 'noon-prayers', 'noon-habit', 'noon-reminders'].forEach((e) => window.addEventListener(e, later));
+  ['noon-place', 'noon-storage', 'noon-adhkar-done', 'noon-prayers', 'noon-habit', 'noon-reminders'].forEach((e) => window.addEventListener(e, later));
+  window.addEventListener('noon-view', render); // at once, so the clock is in its place when a screen shows
   addEventListener('popstate', later);
-  // Tasks and focus sessions redraw their own list; the line follows it.
+  // Tasks and focus sessions redraw their own list; this follows it.
   const list = document.getElementById('list');
   if (list) new MutationObserver(later).observe(list, { childList: true });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   setInterval(() => { if (!document.hidden) render(); }, 15000);
-  window.noonDay = { render };
+  window.noonDay = { render, customize };
 })();

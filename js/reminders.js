@@ -235,7 +235,7 @@
   function openItem(r) {
     const go = window.noonUI.go;
     if (r.kind === 'task') {
-      go('tasks');
+      go('todo');
       setTimeout(() => flash(document.querySelector(`#list li[data-id="${CSS.escape(r.ref)}"]`)), 250);
     } else if (r.kind === 'card') {
       if (window.noonCards && window.noonCards.open) window.noonCards.open(r.ref); else go('cards');
