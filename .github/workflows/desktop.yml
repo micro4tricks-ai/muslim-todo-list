@@ -190,8 +190,12 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN: '1'
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
+          # Over 1.0.5, which had another package name: it must go, not clash
+          curl -fsSL -o old.deb "https://github.com/$GITHUB_REPOSITORY/releases/download/desktop-v1.0.5/Muslim-Activity-Linux.deb"
+          sudo apt-get install -y -q ./old.deb
           sudo apt-get install -y -q ./src-tauri/target/release/bundle/deb/*.deb
-          dpkg -L muslim-activity | grep -E 'bin/|desktop$'
+          if dpkg -s muslim-activity 2>/dev/null | grep -q '^Status: install ok installed'; then echo "::error::The old package is still there"; exit 1; fi
+          dpkg -L mihrab | grep -E 'bin/|desktop$'
           img=$(ls "$PWD"/src-tauri/target/release/bundle/appimage/*.AppImage); chmod +x "$img"
           printf 'pcm.!default { type null }\nctl.!default { type null }\n' > ~/.asoundrc # no sound card here
           cat > "$RUNNER_TEMP/check.sh" <<'SH'
@@ -218,6 +222,37 @@ jobs:
           exit $bad
           SH
           IMG="$img" dbus-run-session -- xvfb-run -a -s '-screen 0 1366x900x24' bash "$RUNNER_TEMP/check.sh"
+
+      # Installed over 1.0.5 (another name then): one program stays, with its data and its start with Windows.
+      - name: Update an installed copy (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $old = "$env:RUNNER_TEMP\old-setup.exe"
+          curl.exe -fsSL -o $old "https://github.com/$env:GITHUB_REPOSITORY/releases/download/desktop-v1.0.5/Muslim-Activity-Windows-setup.exe"
+          $un = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'; $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"
+          Start-Process $old -ArgumentList '/S' -Wait
+          if (-not (Test-Path "$un\Muslim Activity")) { Write-Error 'The old version did not install'; exit 1 }
+          $data = "$env:LOCALAPPDATA\io.github.micro4tricks.muslimtodo"; New-Item -ItemType Directory -Force $data | Out-Null
+          Set-Content "$data\keep.txt" 'mine'
+          if (-not (Test-Path $run)) { New-Item $run -Force | Out-Null }
+          Set-ItemProperty $run 'Muslim Activity' "`"$env:LOCALAPPDATA\Muslim Activity\muslim-todo.exe`" --hidden"
+          $new = (Get-ChildItem src-tauri\target\release\bundle\nsis\*.exe).FullName
+          Start-Process $new -ArgumentList '/S' -Wait
+          $auto = Get-ItemProperty $run
+          $checks = [ordered]@{
+            'old entry gone' = -not (Test-Path "$un\Muslim Activity")
+            'old folder gone' = -not (Test-Path "$env:LOCALAPPDATA\Muslim Activity")
+            'new entry' = (Test-Path "$un\Mihrab")
+            'new program' = (Test-Path "$env:LOCALAPPDATA\Mihrab\muslim-todo.exe")
+            'start menu' = [bool](Get-ChildItem $menu -Recurse -Filter 'Mihrab.lnk')
+            'old start menu gone' = -not (Get-ChildItem $menu -Recurse -Filter 'Muslim Activity.lnk')
+            'data kept' = (Test-Path "$data\keep.txt")
+            'starts with Windows' = ($auto.Mihrab -like '*\Mihrab\muslim-todo.exe* --hidden') -and -not $auto.'Muslim Activity'
+          }
+          $checks.GetEnumerator() | ForEach-Object { Write-Host "update: $($_.Key): $($_.Value)" }
+          if ($checks.Values -contains $false) { Write-Error 'The update over the old name is not clean'; exit 1 }
 
       - name: Collect the installers
         if: always()

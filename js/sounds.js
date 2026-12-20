@@ -88,7 +88,7 @@
   // with the site, otherwise the same files from the Moodist repository on
   // jsDelivr (pinned to one commit so they never change underneath the page).
   const CDN = 'https://cdn.jsdelivr.net/gh/remvze/moodist@285ecdbfc67fb082833eee8cef9cd34bbdb1d755/public/sounds/';
-  const SITE_URL = 'https://micro4tricks-ai.github.io/muslim-todo-list/';
+  const SITE_URL = 'https://micro4tricks-ai.github.io/mihrab/';
   // The Android app leaves the recordings out to keep its download small: each one comes from the
   // website the first time it plays and is kept on the phone (Cache API) for later, offline too.
   const IN_APP = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Player);

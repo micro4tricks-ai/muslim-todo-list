@@ -18,7 +18,7 @@
     if (r && r.base && !BASE) BASE = window.Capacitor.convertFileSrc(r.base.replace(/\/?$/, '/'));
     return r;
   };
-  const SITE = window.Capacitor ? 'https://micro4tricks-ai.github.io/muslim-todo-list/' : '';
+  const SITE = window.Capacitor ? 'https://micro4tricks-ai.github.io/mihrab/' : '';
   let shelves = [], installed = new Set(), online = false;
   const books = new Map();      // slug -> the book, for the library and the reader
   const byShelf = new Map();    // shelf -> its books

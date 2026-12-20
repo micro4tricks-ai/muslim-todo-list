@@ -13,7 +13,7 @@
 (() => {
   'use strict';
   const { T, I, el, button, toast, skeleton, load: loadKey, store, onRemote } = window.noonUI;
-  const SITE = 'https://micro4tricks-ai.github.io/muslim-todo-list/';
+  const SITE = 'https://micro4tricks-ai.github.io/mihrab/';
   const LIST = 'mushafs/';
   const KEY = 'noon-flipbook';
   const CACHE = 'flipbook-v1';

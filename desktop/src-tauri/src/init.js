@@ -4,7 +4,7 @@
   'use strict';
   if (window.__noonDesktop) return;
   window.__noonDesktop = true;
-  var SITE = 'https://micro4tricks-ai.github.io/muslim-todo-list/';
+  var SITE = 'https://micro4tricks-ai.github.io/mihrab/';
   var tauri = function () { return window.__TAURI__ || null; };
 
   // The website's reminders and prayer times use the browser's Notification: shown by the system here.

@@ -26,7 +26,7 @@
     if (changed) store(KEY, S);
   }
   // The books live on the website; the Android app leaves them out and reads them from there.
-  const BOOKS = window.Capacitor ? 'https://micro4tricks-ai.github.io/muslim-todo-list/books/' : 'books/';
+  const BOOKS = window.Capacitor ? 'https://micro4tricks-ai.github.io/mihrab/books/' : 'books/';
   // In the desktop app, the Shamela library on the computer (js/shamela.js) has books of its own.
   const SH = (path) => !!(window.noonShamela && window.noonShamela.owns(path));
   const bookUrl = (path, v) => (SH(path) ? window.noonShamela.url(path) : BOOKS + path + (v ? `?v=${v}` : ''));

@@ -8,23 +8,23 @@
 
 **نظّم يومك حول الصلاة: المصحف، والحديث، وإذاعات القرآن، والبث المباشر من الحرمين، والأذكار، والمهام والتركيز. بست لغات، على الهاتف وويندوز والماك ولينكس.**
 
-[![Open the app](https://img.shields.io/badge/Open%20the%20app-→-14594B?style=for-the-badge)](https://micro4tricks-ai.github.io/muslim-todo-list/)
+[![Open the app](https://img.shields.io/badge/Open%20the%20app-→-14594B?style=for-the-badge)](https://micro4tricks-ai.github.io/mihrab/)
 &nbsp;
-[![Android APK](https://img.shields.io/github/v/release/micro4tricks-ai/muslim-todo-list?style=for-the-badge&logo=android&logoColor=white&label=Android%20APK&color=3DDC84)](https://micro4tricks-ai.github.io/muslim-todo-list/muslim-todo-list.apk)
+[![Android APK](https://img.shields.io/github/v/release/micro4tricks-ai/mihrab?style=for-the-badge&logo=android&logoColor=white&label=Android%20APK&color=3DDC84)](https://micro4tricks-ai.github.io/mihrab/Mihrab-Android.apk)
 &nbsp;
-[![Windows, Mac, Linux](https://img.shields.io/badge/Windows%20·%20Mac%20·%20Linux-download-A8772A?style=for-the-badge)](https://micro4tricks-ai.github.io/muslim-todo-list/install.html)
+[![Windows, Mac, Linux](https://img.shields.io/badge/Windows%20·%20Mac%20·%20Linux-download-A8772A?style=for-the-badge)](https://micro4tricks-ai.github.io/mihrab/install.html)
 &nbsp;
 ![Free, no ads](https://img.shields.io/badge/Free-no%20ads-2E8B6E?style=for-the-badge)
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
-[![Android build](https://img.shields.io/github/actions/workflow/status/micro4tricks-ai/muslim-todo-list/android.yml?style=flat-square&label=Android%20build%20%2B%20emulator%20test)](https://github.com/micro4tricks-ai/muslim-todo-list/actions/workflows/android.yml)
-[![Sources check](https://img.shields.io/github/actions/workflow/status/micro4tricks-ai/muslim-todo-list/sources.yml?style=flat-square&label=daily%20sources%20check)](https://github.com/micro4tricks-ai/muslim-todo-list/actions/workflows/sources.yml)
-![Last commit](https://img.shields.io/github/last-commit/micro4tricks-ai/muslim-todo-list?style=flat-square)
-[![Downloads](https://img.shields.io/github/downloads/micro4tricks-ai/muslim-todo-list/total?style=flat-square&label=downloads)](https://github.com/micro4tricks-ai/muslim-todo-list/releases)
+[![Android build](https://img.shields.io/github/actions/workflow/status/micro4tricks-ai/mihrab/android.yml?style=flat-square&label=Android%20build%20%2B%20emulator%20test)](https://github.com/micro4tricks-ai/mihrab/actions/workflows/android.yml)
+[![Sources check](https://img.shields.io/github/actions/workflow/status/micro4tricks-ai/mihrab/sources.yml?style=flat-square&label=daily%20sources%20check)](https://github.com/micro4tricks-ai/mihrab/actions/workflows/sources.yml)
+![Last commit](https://img.shields.io/github/last-commit/micro4tricks-ai/mihrab?style=flat-square)
+[![Downloads](https://img.shields.io/github/downloads/micro4tricks-ai/mihrab/total?style=flat-square&label=downloads)](https://github.com/micro4tricks-ai/mihrab/releases)
 
-<a href="https://micro4tricks-ai.github.io/muslim-todo-list/"><img src="docs/screenshot.png" alt="Mihrab on a computer: three arches with the clock, the next prayer and the Mushaf, then the five prayers, the tasks, today's reading and the focus timer" width="860"></a>
+<a href="https://micro4tricks-ai.github.io/mihrab/"><img src="docs/screenshot.png" alt="Mihrab on a computer: three arches with the clock, the next prayer and the Mushaf, then the five prayers, the tasks, today's reading and the focus timer" width="860"></a>
 
-[**Open the app**](https://micro4tricks-ai.github.io/muslim-todo-list/) · [English version](https://micro4tricks-ai.github.io/muslim-todo-list/en/) · [**Download for Android**](https://micro4tricks-ai.github.io/muslim-todo-list/muslim-todo-list.apk) · [Windows, Mac, Linux](https://micro4tricks-ai.github.io/muslim-todo-list/install.html) · [Report a problem](https://github.com/micro4tricks-ai/muslim-todo-list/issues/new/choose) · [**بالعربي**](#بالعربي)
+[**Open the app**](https://micro4tricks-ai.github.io/mihrab/) · [English version](https://micro4tricks-ai.github.io/mihrab/en/) · [**Download for Android**](https://micro4tricks-ai.github.io/mihrab/Mihrab-Android.apk) · [Windows, Mac, Linux](https://micro4tricks-ai.github.io/mihrab/install.html) · [Report a problem](https://github.com/micro4tricks-ai/mihrab/issues/new/choose) · [**بالعربي**](#بالعربي)
 
 <br>
 
@@ -151,15 +151,15 @@ It runs in any browser, installs as an app on phones, tablets and computers, wor
 
 ## Install
 
-Step-by-step page for every device: **[install.html](https://micro4tricks-ai.github.io/muslim-todo-list/install.html)**
+Step-by-step page for every device: **[install.html](https://micro4tricks-ai.github.io/mihrab/install.html)**
 
 | Device | How |
 |---|---|
-| **Android** | Download the [APK from the site](https://micro4tricks-ai.github.io/muslim-todo-list/muslim-todo-list.apk) (also on the [releases page](https://github.com/micro4tricks-ai/muslim-todo-list/releases/latest)). Updates arrive inside the app (Settings → About). |
+| **Android** | Download the [APK from the site](https://micro4tricks-ai.github.io/mihrab/Mihrab-Android.apk) (also on the [releases page](https://github.com/micro4tricks-ai/mihrab/releases/latest)). Updates arrive inside the app (Settings → About). |
 | **iPhone / iPad** | In Safari: Share → "Add to Home Screen". |
-| **Windows** | [Setup file](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-Windows-setup.exe) (or the [.msi](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-Windows.msi)). If Windows warns, choose "More info", then "Run anyway". |
-| **Mac** | [.dmg](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-macOS.dmg), for Apple and Intel chips. The first time, right-click the app and choose "Open". |
-| **Linux** | [.deb](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-Linux.deb) for Ubuntu, Mint and Debian; [AppImage](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-Linux.AppImage) for other systems (allow it to run as a program, then open it). |
+| **Windows** | [Setup file](https://github.com/micro4tricks-ai/mihrab/releases/download/desktop-updates/Mihrab-Windows-setup.exe) (or the [.msi](https://github.com/micro4tricks-ai/mihrab/releases/download/desktop-updates/Mihrab-Windows.msi)). If Windows warns, choose "More info", then "Run anyway". |
+| **Mac** | [.dmg](https://github.com/micro4tricks-ai/mihrab/releases/download/desktop-updates/Mihrab-macOS.dmg), for Apple and Intel chips. The first time, right-click the app and choose "Open". |
+| **Linux** | [.deb](https://github.com/micro4tricks-ai/mihrab/releases/download/desktop-updates/Mihrab-Linux.deb) for Ubuntu, Mint and Debian; [AppImage](https://github.com/micro4tricks-ai/mihrab/releases/download/desktop-updates/Mihrab-Linux.AppImage) for other systems (allow it to run as a program, then open it). |
 | **Any browser** | The "Install the app" button in the top bar, or the install icon in the address bar. |
 
 The computer programs are not signed with a paid certificate, which is why Windows and macOS warn; new versions are offered from the icon beside the clock.
@@ -184,8 +184,8 @@ After the first visit the app works offline (`sw.js`); the radio, live TV and re
 ## Run locally
 
 ```bash
-git clone https://github.com/micro4tricks-ai/muslim-todo-list.git
-cd muslim-todo-list
+git clone https://github.com/micro4tricks-ai/mihrab.git
+cd mihrab
 python -m http.server 8765      # then open http://localhost:8765
 ```
 
@@ -245,7 +245,7 @@ The signing key lives in the repository secrets, and its original copy is kept o
 
 ## Contributing
 
-Bug reports and ideas are welcome: [open an issue](https://github.com/micro4tricks-ai/muslim-todo-list/issues/new/choose) with the device and what happened. For code: fork, branch, run `node --check` on the scripts you changed, test in the browser, open a pull request. New interface text needs an English entry in `js/i18n.js`. **Never type Quran, hadith or adhkar text by hand** — regenerate it with the scripts in `tools/`.
+Bug reports and ideas are welcome: [open an issue](https://github.com/micro4tricks-ai/mihrab/issues/new/choose) with the device and what happened. For code: fork, branch, run `node --check` on the scripts you changed, test in the browser, open a pull request. New interface text needs an English entry in `js/i18n.js`. **Never type Quran, hadith or adhkar text by hand** — regenerate it with the scripts in `tools/`.
 
 ## Privacy
 
@@ -327,11 +327,11 @@ The code is released under the [MIT License](LICENSE). Texts, recordings, broadc
 
 ### التثبيت (مجاناً)
 
-- **أندرويد:** [حمّل التطبيق من الموقع مباشرة](https://micro4tricks-ai.github.io/muslim-todo-list/muslim-todo-list.apk). والتحديثات تصلك من داخل التطبيق (الإعدادات ← حول التطبيق).
+- **أندرويد:** [حمّل التطبيق من الموقع مباشرة](https://micro4tricks-ai.github.io/mihrab/Mihrab-Android.apk). والتحديثات تصلك من داخل التطبيق (الإعدادات ← حول التطبيق).
 - **آيفون وآيباد:** من Safari ← مشاركة ← «إضافة إلى الشاشة الرئيسية».
-- **ويندوز:** [ملف التثبيت](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-Windows-setup.exe). إذا ظهر تحذير فاختر «More info» ثم «Run anyway».
-- **الماك:** [ملف ‎.dmg](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-macOS.dmg). في المرة الأولى انقر التطبيق بالزر الأيمن واختر «فتح».
-- **لينكس:** [ملف ‎.deb](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-Linux.deb) لأوبنتو ومنت وديبيان، و[AppImage](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-Linux.AppImage) لغيرها (اسمح بتشغيله كبرنامج ثم افتحه).
+- **ويندوز:** [ملف التثبيت](https://github.com/micro4tricks-ai/mihrab/releases/download/desktop-updates/Mihrab-Windows-setup.exe). إذا ظهر تحذير فاختر «More info» ثم «Run anyway».
+- **الماك:** [ملف ‎.dmg](https://github.com/micro4tricks-ai/mihrab/releases/download/desktop-updates/Mihrab-macOS.dmg). في المرة الأولى انقر التطبيق بالزر الأيمن واختر «فتح».
+- **لينكس:** [ملف ‎.deb](https://github.com/micro4tricks-ai/mihrab/releases/download/desktop-updates/Mihrab-Linux.deb) لأوبنتو ومنت وديبيان، و[AppImage](https://github.com/micro4tricks-ai/mihrab/releases/download/desktop-updates/Mihrab-Linux.AppImage) لغيرها (اسمح بتشغيله كبرنامج ثم افتحه).
 - **من أي متصفح:** زر «ثبّت التطبيق» في الشريط الأعلى.
 
 ### الجودة والأمان

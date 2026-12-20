@@ -2,7 +2,7 @@
 
 The Play build is the `play` flavour (`app/android/app/build.gradle`, `src/play/AndroidManifest.xml`):
 no self-update (Play updates it), no direct battery-optimisation request, and `SCHEDULE_EXACT_ALARM`
-instead of `USE_EXACT_ALARM`. Every `v*` release attaches the signed bundle `muslim-todo-list-play.aab`
+instead of `USE_EXACT_ALARM`. Every `v*` release attaches the signed bundle `Mihrab-Google-Play.aab`
 to the GitHub release, next to the website APK.
 
 ## 1. Create the app
@@ -28,7 +28,7 @@ Same key on Play and on the website means people can move between the two withou
 
 | Form | Answer |
 |---|---|
-| Privacy policy | `https://micro4tricks-ai.github.io/muslim-todo-list/privacy.html` |
+| Privacy policy | `https://micro4tricks-ai.github.io/mihrab/privacy.html` |
 | Ads | No, the app has no ads |
 | App access | All functionality is available without special access (sign-in is optional, only for sync) |
 | Content rating (IARC) | Category: Reference, news or educational. Violence, sex, language, drugs, gambling: No. User interaction: users can share a display name inside a group khatma (yes to "users can interact"), no chat, no location sharing with other users, no purchases |
@@ -46,7 +46,7 @@ Same key on Play and on the website means people can move between the two withou
 - Does the app collect or share user data? **Yes, collects** (only when the user signs in). **Shares: No.**
 - Is all data encrypted in transit? **Yes.**
 - Can users request deletion? **Yes** — in the app (Settings › Account › Delete my account) and at
-  `https://micro4tricks-ai.github.io/muslim-todo-list/privacy.html#delete`.
+  `https://micro4tricks-ai.github.io/mihrab/privacy.html#delete`.
 
 | Data type | Collected | Optional? | Purpose |
 |---|---|---|---|
@@ -65,7 +65,7 @@ Category: **Lifestyle** (or Books & Reference). Contact email: micro4tricks@gmai
 
 ## 5. Closed testing (new personal accounts)
 
-1. Testing → Closed testing → create a track, upload `muslim-todo-list-play.aab` from the latest release.
+1. Testing → Closed testing → create a track, upload `Mihrab-Google-Play.aab` from the latest release.
 2. Testers: an email list of **at least 12 Google accounts** (family and friends).
 3. Send them the opt-in link; each one taps "Become a tester", installs from Play, and **keeps it
    installed for 14 days in a row**.

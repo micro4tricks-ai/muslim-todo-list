@@ -39,7 +39,7 @@ public class DevicePlugin extends Plugin {
 
     // The only address the update ever comes from.
     private static final long MAX_APK = 120L << 20;
-    private static final String APK_URL = "https://micro4tricks-ai.github.io/muslim-todo-list/muslim-todo-list.apk";
+    private static final String APK_URL = "https://micro4tricks-ai.github.io/mihrab/Mihrab-Android.apk";
     // The Google Play build: Play does the updates, and some permissions are left out (see src/play).
     private static final boolean PLAY = "play".equals(BuildConfig.STORE);
 
@@ -146,7 +146,7 @@ public class DevicePlugin extends Plugin {
         }
         new Thread(() -> {
             File dir = new File(ctx.getCacheDir(), "updates");
-            File apk = new File(dir, "muslim-todo-list.apk");
+            File apk = new File(dir, "Mihrab-Android.apk");
             try {
                 if (!dir.exists() && !dir.mkdirs()) throw new Exception("No room for the download");
                 HttpURLConnection c = (HttpURLConnection) new URL(APK_URL).openConnection();

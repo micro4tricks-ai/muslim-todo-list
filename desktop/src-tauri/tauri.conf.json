@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Muslim Activity",
+  "productName": "Mihrab",
   "version": "1.0.0",
   "identifier": "io.github.micro4tricks.muslimtodo",
   "build": {
@@ -47,7 +47,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJCNkM1OUNDRTc1QTY3QjEKUldTeFoxcm56RmxzdXhZaXpFQUw5eGIwNGxBRUlKeGdsTzVjd0I5RTRma21RNEFNT25wUkM4L1cK",
       "endpoints": [
-        "https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/latest.json"
+        "https://github.com/micro4tricks-ai/mihrab/releases/download/desktop-updates/latest.json"
       ],
       "windows": {
         "installMode": "passive"

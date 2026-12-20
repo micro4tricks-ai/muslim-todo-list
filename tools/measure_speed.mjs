@@ -21,7 +21,7 @@ import path from 'node:path';
 
 const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : def; };
-const URL0 = opt('url', 'https://micro4tricks-ai.github.io/muslim-todo-list/');
+const URL0 = opt('url', 'https://micro4tricks-ai.github.io/mihrab/');
 const RUNS = Number(opt('runs', '5'));
 const OUT = opt('out', '');
 const LABEL = opt('label', URL0);

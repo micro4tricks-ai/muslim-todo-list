@@ -16,7 +16,7 @@ use tauri::webview::PageLoadEvent;
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 use tauri_plugin_notification::NotificationExt;
 
-const SITE: &str = "https://micro4tricks-ai.github.io/muslim-todo-list/";
+const SITE: &str = "https://micro4tricks-ai.github.io/mihrab/";
 const INIT: &str = include_str!("init.js");
 // Started with the computer: straight to the tray, no window.
 const HIDDEN: &str = "--hidden";

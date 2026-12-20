@@ -39,7 +39,7 @@
   const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let k = 0; k < 3; k++) { if ((x[k] || 0) !== (y[k] || 0)) return (x[k] || 0) > (y[k] || 0); } return false; };
   // version.json names the release whose APK the website serves (see the Website workflow).
   async function latest() {
-    const r = await fetch(`https://micro4tricks-ai.github.io/muslim-todo-list/version.json?t=${Date.now()}`, { cache: 'no-store' });
+    const r = await fetch(`https://micro4tricks-ai.github.io/mihrab/version.json?t=${Date.now()}`, { cache: 'no-store' });
     const tag = String((await r.json()).version || '');
     if (!tag) throw new Error('no tag');
     return tag;
@@ -70,7 +70,7 @@
       return;
     }
     const a = document.createElement('a');
-    if (native) { a.href = 'https://micro4tricks-ai.github.io/muslim-todo-list/muslim-todo-list.apk'; a.textContent = T('تنزيل التحديث'); a.target = '_blank'; a.rel = 'noopener'; }
+    if (native) { a.href = 'https://micro4tricks-ai.github.io/mihrab/Mihrab-Android.apk'; a.textContent = T('تنزيل التحديث'); a.target = '_blank'; a.rel = 'noopener'; }
     else { a.href = location.pathname + location.search; a.textContent = T('إعادة فتح الصفحة'); }
     upMsg.append(a);
   }
