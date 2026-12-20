@@ -109,16 +109,26 @@
   }
   darkQuery.addEventListener('change', () => { if (L.mode === 'auto') applyMode(); });
 
+  // The person's own picture or pattern also covers the wall of a wide screen (js/day.js), under a
+  // green veil that keeps the words on it readable.
+  function wallOf(css, size) {
+    document.body.classList.toggle('own-wall', !!css);
+    document.body.style.setProperty('--own-wall', css || 'none');
+    document.body.style.setProperty('--own-wall-size', size || 'auto');
+  }
   function applyBackground() {
     const b = document.body.style;
+    wallOf('');
     if (L.bg === 'custom' && customImage) {
       b.backgroundImage = `url("${customImage}")`;
       b.backgroundSize = 'cover';
       b.backgroundPosition = 'center';
       b.backgroundColor = '#333';
+      wallOf(`url("${customImage}")`, 'cover');
       return;
     }
     let bg = BGS.find((x) => x.id === L.bg) || BGS[0];
+    if (bg.id !== 'girih') wallOf(bg.css, bg.size);
     // A light background under dark panels looks wrong; dark mode swaps it for charcoal.
     if (isDark() && !DARK_BGS.includes(bg.id)) bg = BGS.find((x) => x.id === 'charcoal');
     b.backgroundImage = bg.css;

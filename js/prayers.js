@@ -57,7 +57,7 @@
         seg.append(b);
       });
       const sky = { fajr: 'fajr', dhuhr: 'noon', asr: 'asr', maghrib: 'dusk', isha: 'night' }[p];
-      if (window.noonDayScene && matchMedia('(max-width: 860px)').matches) { const art = el('span', 'day-n-art'); art.innerHTML = window.noonDayScene.niche(sky); row.append(art); }
+      if (window.noonDayScene) { const art = el('span', 'day-n-art'); art.innerHTML = window.noonDayScene.niche(sky); row.append(art); }
       row.append(label, seg);
       list.append(row);
     });
