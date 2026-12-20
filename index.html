@@ -2536,7 +2536,7 @@
   .day-aside.is-wide .day-hero { height: clamp(290px, 44vh, 372px); flex: none; } .day-aside .day-round.is-low-start, .day-aside .day-round.is-low-end { bottom: 8px; }
   .day-aside .focus { padding: 14px; } .wide .day-aside .focus .dial-wrap { width: 168px; }
   /* Each section spread over the width it has */
-  .wide .q-top { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; } .wide #view-quran .q-mode.is-main { grid-column: auto; display: flex; flex-flow: column nowrap; align-items: center; justify-content: center; gap: 8px; text-align: center; } .wide #view-quran .q-mode.is-main span { flex: none; font-size: 14.5px; }
+  .wide .q-top { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; } .wide #view-quran .q-mode.is-main { grid-column: auto; display: flex; flex-flow: column nowrap; align-items: center; justify-content: center; gap: 8px; text-align: center; } .wide #view-quran .q-mode.is-main span { flex: none; font-size: 14.5px; }
   .wide #view-quran .q-mode.is-main b { font-size: 27px; line-height: 1.4; }
   .wide .q-modes { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; } .wide .q-mode:not(.is-main) { border: none; border-radius: 22px; padding: 16px 18px; background: var(--paper); box-shadow: 0 8px 22px -18px rgba(90, 64, 18, 0.7); } .wide .q-mode:not(.is-main) b { font-family: var(--disp); font-size: 18.5px; font-weight: 600; }
   .wide .ls-stars { grid-template-columns: repeat(2, minmax(0, 250px)); justify-content: center; gap: 26px; } .wide .ls-stars .ls-live { min-height: 236px; }
@@ -2549,7 +2549,8 @@
   .wide .adhkar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } .wide .adhkar-cat:first-child { grid-column: span 2; }
   .wide .pr-row { grid-template-columns: 54px minmax(130px, 190px) minmax(0, 1fr); } .wide .pr-row .day-n-art { grid-row: auto; } .wide .pr-states { grid-column: auto; } .wide .pr-name { display: flex; flex-direction: column; }
   .wide .cal-count { gap: 16px; } .wide .cal-cd { min-height: 190px; }
-  .wide .cal-day { min-height: 62px; }
+  .wide .cal-day { min-height: 62px; width: 100%; max-width: 78px; justify-self: center; box-sizing: border-box; }
+  .day-aside .focus-presets { flex-wrap: nowrap; gap: 4px; }
   .wide .field input { box-sizing: border-box; padding-block: 8px; } .wide .field select { box-sizing: border-box; min-height: 48px; }
   .wide .tv-frame { width: min(100%, calc(58vh * 16 / 9)); margin-inline: auto; }
   .day-aside .day-hero[data-hero="prayer"] .day-date { display: none; } .day-aside .day-hero[data-hero="prayer"] .day-next { margin-top: clamp(22px, 5vh, 38px); }
@@ -2568,7 +2569,7 @@
   .day-acts { display: flex; gap: 6px; }
   .day .day-acts .btn { min-width: 42px; min-height: 42px; padding: 0 11px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 21px; color: var(--wall-ink); font-size: 14px; box-shadow: inset 0 0 0 1px rgba(246, 227, 180, 0.4); }
   .day .day-acts .btn:hover { background: rgba(246, 227, 180, 0.14); } .day .day-acts .btn[hidden] { display: none; }
-  .day-arcade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) minmax(0, 1fr); align-items: end; gap: clamp(14px, 3vw, 60px); width: min(100%, 1480px); margin: 0 auto; --hh: clamp(350px, 60vh, 580px); }
+  .day-arcade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) minmax(0, 1fr); align-items: end; gap: clamp(14px, 3vw, 60px); width: min(100%, 1480px); margin: 0 auto; --hh: min(clamp(350px, 60vh, 580px), 41vw); }
   .is-wide .day-hero { aspect-ratio: auto; max-height: none; height: var(--hh); background: none; overflow: visible; container-type: size; }
   .is-wide .day-side { height: calc(var(--hh) * 0.86); }
   .is-wide .day-art .ds { width: 100%; height: 100%; }
@@ -2604,16 +2605,18 @@
   .wide .focus-task { text-align: center; }
   .is-wide .day-extra .today { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } .is-wide .day-extra .td-card { padding: 14px 18px; }
   @media (max-width: 1280px) {
+    .wide .todo-pane { scroll-padding-top: 172px; } .wide-side .day.day-aside { top: 151px; max-height: calc(100vh / var(--ui-scale, 1) - 151px); }
     .day-top { flex-wrap: wrap; justify-content: space-between; } .wide .views { order: 3; flex: 1 0 100%; }
     .day-cols { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .day-cols .is-focus { grid-column: 1; } .day-cols .day-body { grid-row: span 2; }
   }
   @media (min-width: 861px) {
     .day-sheet { inset-inline: 0; margin: auto; top: 0; height: fit-content; width: min(560px, 92vw); border-radius: 30px; padding: 18px 26px 24px; }
   }
+  @media (min-width: 861px) and (max-width: 1100px) { .wide #view-quran .q-wird { grid-column: 1 / -1; } .wide .day-left { font-size: clamp(28px, 11cqh, 40px); } .wide .day-arcade .day-next-name { font-size: 18px; } }
   @media (min-width: 861px) {
     /* The Mushaf's bars, and the qibla in its arch */
     .fm-stage { width: min(50vh, 440px); }
-    .mb-top { color: #FBF4E2; background: var(--lattice) 0 0 / 52px 52px, linear-gradient(#0F4A3E, #0B3B31); border-bottom: 2px solid #C9963B; } .mb-top button { color: #F6DC9B !important; border-color: rgba(246, 220, 155, 0.5) !important; background: transparent !important; } .mb-top b { font-family: var(--disp); color: #FBF4E2; }
+    .mb-top { color: #FBF4E2; background: var(--lattice) 0 0 / 52px 52px, linear-gradient(#0F4A3E, #0B3B31); border-bottom: 2px solid #C9963B; } .mb-top button { color: #F6DC9B !important; border-color: rgba(246, 220, 155, 0.5) !important; background: transparent !important; } .mb-top b { font-family: var(--disp); color: #FBF4E2; } .mb-top :is(small, span) { color: #F6DC9B; opacity: 1; }
     .mb-tools { gap: 5px; } .mb-tool { border-radius: 18px; padding: 0 10px; } .mb-tool.mb-listen { background: linear-gradient(#1D7A66, #125243); border-color: transparent; color: #FFF6DE; }
     .mb-bar .btn { border-radius: 20px; min-height: 38px; }
     .qb { background: rgba(6, 18, 15, 0.66); } .qb-art { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); overflow: hidden; border-radius: 34px; } .qb-art, .qb-card { width: min(480px, 92vw); height: min(760px, 94vh); } .qb-art .ds { width: 100%; height: 100%; }

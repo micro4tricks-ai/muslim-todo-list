@@ -309,7 +309,7 @@
         b.append(a, el('span', '', T(label)));
         pick.append(b);
       });
-      const list = el('div', 'day-order'), ids = order().filter((k) => k !== 'tasks' || !isWide());
+      const list = el('div', 'day-order'), ids = order().filter((k) => k !== 'tasks' || !laid);
       ids.forEach((k, i) => {
         const row = el('div', 'day-order-row'), lab = el('label'), cb = el('input');
         cb.type = 'checkbox'; cb.checked = !(H.off || []).includes(k);
