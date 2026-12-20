@@ -2,6 +2,11 @@
   "bundle": {
     "resources": {
       "extensions/": "extensions/"
+    },
+    "windows": {
+      "nsis": {
+        "installerHooks": "windows/hooks.nsh"
+      }
     }
   }
 }

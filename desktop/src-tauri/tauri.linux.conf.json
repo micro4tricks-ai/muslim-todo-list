@@ -4,6 +4,8 @@
     "linux": {
       "deb": {
         "section": "utils",
+        "conflicts": ["muslim-activity"],
+        "replaces": ["muslim-activity"],
         "depends": ["gstreamer1.0-plugins-good", "gstreamer1.0-plugins-bad", "gstreamer1.0-libav"]
       },
       "appimage": {

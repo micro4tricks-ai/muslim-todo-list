@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Muslim Activity",
+  "productName": "Mihrab",
   "version": "1.0.0",
   "identifier": "io.github.micro4tricks.muslimtodo",
   "build": {

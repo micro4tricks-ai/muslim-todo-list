@@ -1,7 +1,6 @@
 // The app is called «مِحراب» / Mihrab. Its old name must not come back in anything a person reads.
 //   node --test tools/test_brand.mjs
-// What keeps the old name on purpose: the desktop app's productName (the Windows installer names its
-// folder and its uninstall entry after it, so a new one would install a second copy beside the first).
+// Only the Windows installer's hook (.nsh) keeps it, to find and remove a copy installed under that name.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -12,8 +11,7 @@ import path from 'node:path';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const OLD = /مهام المسلم|Muslim Activity|Muslim To-?Do List\b/;
 const ALLOWED = [
-  [/^desktop\/src-tauri\/tauri\.conf\.json$/, /"productName"/],
-  [/^install\.html$/, /from the Start menu/] // the Start menu shows the productName
+  [/^\.github\/workflows\/desktop\.yml$/, /./] // installs the version that had the old name, then updates it
 ];
 
 test('the old name is gone from what people read', () => {
@@ -32,7 +30,7 @@ test('the old name is gone from what people read', () => {
 test('what keeps the app the same app has not changed', () => {
   const tauri = JSON.parse(readFileSync(path.join(root, 'desktop/src-tauri/tauri.conf.json'), 'utf8'));
   const cap = JSON.parse(readFileSync(path.join(root, 'app/capacitor.config.json'), 'utf8'));
-  assert.equal(tauri.productName, 'Muslim Activity');
+  assert.equal(tauri.productName, 'Mihrab');
   assert.equal(tauri.identifier, 'io.github.micro4tricks.muslimtodo');
   assert.equal(cap.appId, 'io.github.micro4tricks.muslimtodo');
 });
