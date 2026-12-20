@@ -89,5 +89,16 @@
   // The colour the page's head ends with, for what meets it.
   const ground = (s) => SKIES[part(s)].near;
 
-  root.noonDayScene = { draw, part, place, ground, SKIES, star };
+  // A small niche with the sky of one time of the day.
+  let seq = 0;
+  function niche(sky) {
+    const k = SKIES[sky], id = `dn${++seq}`;
+    return `<svg viewBox="0 0 56 70" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${k.sky.map((c, i) => `<stop offset="${(i / (k.sky.length - 1)) * 100}%" stop-color="${c}"/>`).join('')}</linearGradient></defs>`
+      + `<path class="dn-in" d="M4 68V32C4 19 16 11 28 3C40 11 52 19 52 32V68Z" fill="url(#${id})"/><path d="M4 68V60C10 57 13 59 17 58V52H19V58C20 55 24 51 28 49C32 51 36 55 37 58V52H39V58C43 59 46 57 52 60V68Z" fill="${k.near}"/>`
+      + '<path class="dn-line" d="M4 68V32C4 19 16 11 28 3C40 11 52 19 52 32V68Z"/></svg>';
+  }
+  // Tonight's moon alone, for the calendar.
+  const moonOnly = (frac) => `<svg viewBox="0 0 92 92" aria-hidden="true"><defs><radialGradient id="cmGlow"><stop offset="0" stop-color="#FFE9B0" stop-opacity=".7"/><stop offset="1" stop-color="#FFD98C" stop-opacity="0"/></radialGradient></defs>${moon(46, 46, 24, frac).replace('url(#dsGlow)', 'url(#cmGlow)').replace(/r="62[\d.]*"/, 'r="45"')}</svg>`;
+
+  root.noonDayScene = { draw, part, place, ground, SKIES, star, niche, moon: moonOnly };
 })(typeof window !== 'undefined' ? window : globalThis);

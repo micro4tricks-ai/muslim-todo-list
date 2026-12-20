@@ -57,8 +57,18 @@
       const b = button(`adhkar-cat${p.complete ? ' is-done' : ''}`, '', () => { open = c.id; render(); root.scrollIntoView({ block: 'start' }); });
       b.append(el('span', 'adhkar-cat-name', I.pick(c)),
         el('span', 'adhkar-cat-meta', p.complete ? T('تمّت اليوم') : `${I.num(c.items.length)} ${T('ذكر')}`));
+      if (c.id === 'am-pm') b.dataset.part = period();
       const ring = el('span', 'adhkar-ring');
       ring.style.setProperty('--p', p.total ? p.done / p.total : 0);
+      // On phones the ring is a string of beads.
+      if (matchMedia('(max-width: 860px)').matches) {
+        let beads = '';
+        for (let k = 0; k < 12; k++) {
+          const a = (k * Math.PI) / 6;
+          beads += `<circle cx="${(31 + 24 * Math.sin(a)).toFixed(1)}" cy="${(31 - 24 * Math.cos(a)).toFixed(1)}" r="4.8"${p.complete || (p.total && (k + 0.5) / 12 < p.done / p.total) ? ' class="on"' : ''}/>`;
+        }
+        ring.innerHTML = `<svg viewBox="0 0 62 62" aria-hidden="true">${beads}</svg>`;
+      }
       b.prepend(ring);
       grid.append(b);
     }
@@ -70,7 +80,7 @@
   function renderCategory(c) {
     if (!c) { open = null; return render(); }
     const head = el('div', 'view-head');
-    head.append(button('btn btn-quiet', T('← كل الأذكار'), () => { stopAudio(); open = null; render(); }), el('h2', '', I.pick(c)));
+    head.append(button('btn btn-quiet', `${I.back} ${T('← كل الأذكار').replace(/^[←→]\s*/, '')}`, () => { stopAudio(); open = null; render(); }), el('h2', '', I.pick(c)));
     const p = progress(c.id);
     head.append(button('btn btn-quiet', T('إعادة العد'), () => { S.counts[slot(c.id)] = {}; save(); render(); }));
     root.append(head);

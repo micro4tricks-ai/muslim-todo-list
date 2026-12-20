@@ -124,6 +124,8 @@
     ah: AH[lang],
     compass: COMPASS[lang],
     weekStart: WEEK[lang],
+    // Between two pieces of a line. In Arabic digits zero is a dot, so a middle dot beside a number would read as one more digit.
+    sep: isAr ? '، ' : ' · ',
     // Digits in the page language.
     num: (v) => (isAr ? arDigits(v) : String(v)),
     pct: (v) => (isAr ? `${arDigits(v)}٪` : lang === 'tr' ? `%${v}` : lang === 'es' ? `${v} %` : `${v}%`),

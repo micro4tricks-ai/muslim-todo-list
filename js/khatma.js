@@ -138,7 +138,7 @@
     const done = P.filter((p) => p.done).length, taken = P.filter((p) => p.user_id).length;
     const head = el('div', 'kh-head');
     const prog = el('span', 'td-bar'); const pi = el('i'); pi.style.width = `${Math.round((done / 30) * 100)}%`; prog.append(pi);
-    head.append(el('b', '', `${I.num(done)} / ${I.num(30)} ${T('جزءاً قُرئ')}`), el('small', '', `${I.num(taken)} ${T('مأخوذ')} · ${I.num(30 - taken)} ${T('متاح')}`), prog);
+    head.append(el('b', '', `${I.num(done)} / ${I.num(30)} ${T('جزءاً قُرئ')}`), el('small', '', `${I.num(taken)} ${T('مأخوذ')}${I.sep}${I.num(30 - taken)} ${T('متاح')}`), prog);
     const share = el('div', 'kh-share');
     const link = `${SITE}?khatma=${K.code}`;
     share.append(el('span', '', `${T('الرمز')}: `), el('b', 'kh-code', K.code), button('btn btn-quiet', T('مشاركة'), () => shareLink(K, link)));

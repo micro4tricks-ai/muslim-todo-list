@@ -251,7 +251,7 @@
   function renderInfo() {
     now.textContent = clockFmt.format(new Date());
     const snap = window.noonAstro && window.noonAstro.snapshot(Date.now());
-    prayer.textContent = snap && snap.next ? `${snap.next.name} ${snap.next.time} · ${snap.next.inText}` : '';
+    prayer.textContent = snap && snap.next ? `${snap.next.name} ${snap.next.time}${I.sep}${snap.next.inText}` : '';
   }
 
   // ---- screen wake lock ----

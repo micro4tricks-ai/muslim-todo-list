@@ -380,7 +380,7 @@
   async function keepRunning() {
     if (!Phone) return;
     const ids = playing ? Object.keys(S.selected) : [];
-    const text = ids.map(nameOf).join(' · ');
+    const text = ids.map(nameOf).join(I.sep);
     if (text === serviceSig) return;
     serviceSig = text;
     try {
@@ -433,8 +433,8 @@
       status.replaceChildren(`${T('الأصوات غير متاحة في هذه النسخة.')} `, a);
     } else status.textContent = failed.length ? `${T('تعذّر تحميل:')} ${I.list(failed.map(nameOf))}. ${T('تأكد من اتصال الإنترنت أو من وجود مجلد sounds بجانب الصفحة.')}`
       : !ids.length ? T('اختر صوتاً أو مزيجاً جاهزاً')
-      : playing ? ids.map(nameOf).join(' · ') + (loading ? ` — ${T('جارٍ التحميل…')}` : '')
-      : S.sync ? `${ids.map(nameOf).join(' · ')} — ${T('يبدأ مع جلسة التركيز')}` : ids.map(nameOf).join(' · ');
+      : playing ? ids.map(nameOf).join(I.sep) + (loading ? ` — ${T('جارٍ التحميل…')}` : '')
+      : S.sync ? `${ids.map(nameOf).join(I.sep)} — ${T('يبدأ مع جلسة التركيز')}` : ids.map(nameOf).join(I.sep);
     const dockBody = $('dockBody');
     dockBody.hidden = !S.open;
     $('dockToggle').setAttribute('aria-expanded', String(S.open));

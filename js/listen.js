@@ -463,7 +463,7 @@
   function playMoshaf(rec, m, n, pos) {
     const q = m.list.map((k) => {
       const key = `m${m.id}:${k}`, remote = `${m.server}${pad3(k)}.mp3`, local = saved.get(fileId(key));
-      return { key, title: surahName(k - 1), sub: `${rec.name} · ${m.name}`,
+      return { key, title: surahName(k - 1), sub: `${rec.name}${I.sep}${m.name}`,
         urls: local ? [local, remote] : [remote], last: { kind: 'surah', rec: rec.id, moshaf: m.id, n: k } };
     });
     start(q, Math.max(0, m.list.indexOf(n)), pos);
@@ -571,11 +571,13 @@
       const all = await radios();
       box.replaceChildren();
       const live = all.filter((r) => r.kind === 'live');
+      const stars = el('div', 'ls-stars');
+      box.append(stars);
       live.slice(0, 2).forEach((r) => {
         const f = button('ls-live', '', () => playRadio(all, all.indexOf(r)));
         f.dataset.play = `r${r.id}`;
         f.append(icon('radio'), el('span', 'ls-live-t', r.name), el('span', 'ls-badge', T('بث مباشر')));
-        box.append(f);
+        stars.append(f);
       });
       // The other countries' Quran radios, folded, by name in the current language.
       if (live.length > 2) {
@@ -882,7 +884,7 @@
       const dlBar = el('div', 'ls-dlbar');
       const dlToggle = button('btn btn-quiet', '', () => { dlMode = !dlMode; drawM(); });
       const dlAll = button('btn btn-quiet', T('تنزيل الكل'), async () => {
-        for (const k of m.list) { if (!dlMode) break; await fetchFile(`m${m.id}:${k}`, `${m.server}${pad3(k)}.mp3`, { title: surahName(k - 1), sub: `${rec.name} · ${m.name}`, rec: rec.id, moshaf: m.id, n: k }); }
+        for (const k of m.list) { if (!dlMode) break; await fetchFile(`m${m.id}:${k}`, `${m.server}${pad3(k)}.mp3`, { title: surahName(k - 1), sub: `${rec.name}${I.sep}${m.name}`, rec: rec.id, moshaf: m.id, n: k }); }
       });
       const dlStop = button('link-btn', T('إيقاف التنزيل'), () => { NP.cancel(); });
       dlBar.append(dlToggle, dlAll, dlStop);
@@ -897,7 +899,7 @@
           const b = button('ls-surah', '', () => {
             if (!dlMode) { playMoshaf(rec, m, k); return; }
             if (saved.has(id)) dropFile(id);
-            else fetchFile(key, `${m.server}${pad3(k)}.mp3`, { title: surahName(k - 1), sub: `${rec.name} · ${m.name}`, rec: rec.id, moshaf: m.id, n: k });
+            else fetchFile(key, `${m.server}${pad3(k)}.mp3`, { title: surahName(k - 1), sub: `${rec.name}${I.sep}${m.name}`, rec: rec.id, moshaf: m.id, n: k });
           });
           b.dataset.play = key;
           b.dataset.file = id;
@@ -929,7 +931,7 @@
       box.replaceChildren();
       const ids = [...saved.keys()].filter((id) => dlMeta[id]).sort((a, b) => (dlMeta[a].sub + pad3(dlMeta[a].n)).localeCompare(dlMeta[b].sub + pad3(dlMeta[b].n)));
       if (!ids.length) { box.append(el('p', 'hint', T('لا توجد سور منزّلة بعد. افتح قارئاً من «التلاوات» واضغط «تنزيل للاستماع دون إنترنت».'))); return; }
-      box.append(el('p', 'hint', `${I.num(ids.length)} ${T('سورة')} · ${sizeText(dlTotal)}`));
+      box.append(el('p', 'hint', `${I.num(ids.length)} ${T('سورة')}${I.sep}${sizeText(dlTotal)}`));
       const list = el('div', 'ls-list');
       const queue = ids.map((id) => ({ key: id, title: dlMeta[id].title, sub: dlMeta[id].sub, urls: [saved.get(id)],
         last: { kind: 'surah', rec: dlMeta[id].rec, moshaf: dlMeta[id].moshaf, n: dlMeta[id].n } }));
@@ -960,7 +962,7 @@
           if (parts.length === 1) { list.append(row(`t${parts[0].id}`, `${I.num(s + 1)}. ${surahName(s)}`, '', () => playTafsir(all, all.indexOf(parts[0])))); continue; }
           const d = el('details', 'ls-group');
           const sm = el('summary', '', `${I.num(s + 1)}. ${surahName(s)}`);
-          sm.append(el('small', '', ` · ${I.num(parts.length)} ${T('أجزاء')}`));
+          sm.append(el('small', '', `${I.sep}${I.num(parts.length)} ${T('أجزاء')}`));
           d.append(sm);
           parts.forEach((x) => d.append(row(`t${x.id}`, `${T('الآيات')} ${I.num(x.from)}–${I.num(x.to)}`, '', () => playTafsir(all, all.indexOf(x)))));
           list.append(d);
@@ -993,7 +995,7 @@
       if (fc.length) {
         box.append(el('h3', 'lib-h', T('القرّاء')));
         const l = el('div', 'ls-list');
-        fc.forEach((r) => l.append(row(`rec${r.id}`, r.name, r.moshaf.map((m) => m.name).join(' · '), () => go({ name: 'reciter', id: r.id }), star('favRec', r.id, r.name))));
+        fc.forEach((r) => l.append(row(`rec${r.id}`, r.name, r.moshaf.map((m) => m.name).join(I.sep), () => go({ name: 'reciter', id: r.id }), star('favRec', r.id, r.name))));
         box.append(l);
       }
       paint();

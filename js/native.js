@@ -145,7 +145,7 @@
         name: T(NAMES[k]), at: Math.round((midnight + snap.today[k] * 3600e3) / 60000) * 60000, time: snap.fmtHM(snap.today[k])
       })));
     }
-    const data = JSON.stringify({ title: `${place} · ${T('مواقيت الصلاة')}`, next: T('القادمة:'), empty: T('افتح التطبيق لتحديث المواقيت.'), days });
+    const data = JSON.stringify({ title: `${place}${I.sep}${T('مواقيت الصلاة')}`, next: T('القادمة:'), empty: T('افتح التطبيق لتحديث المواقيت.'), days });
     if (data === widgetSig) return;
     widgetSig = data;
     quiet(Widget.update({ data }));
@@ -172,7 +172,7 @@
     if (!q || !Number.isFinite(q.bearing)) return;
     const deg = Math.round(q.bearing);
     const point = CC ? T(CC.POINTS[CC.compassPoint(q.bearing)]) : '';
-    const data = JSON.stringify({ title: T('اتجاه القبلة'), bearing: q.bearing, text: `${I.num(deg)}°${point ? ` · ${point}` : ''}`,
+    const data = JSON.stringify({ title: T('اتجاه القبلة'), bearing: q.bearing, text: `${I.num(deg)}°${point ? `${I.sep}${point}` : ''}`,
       place: A.snapshot(Date.now()).place.name, hint: T('من الشمال مع عقارب الساعة. اضغط للبوصلة.'), north: I.compass[0] });
     if (data === qiblaSig) return;
     qiblaSig = data;

@@ -64,7 +64,7 @@
   // ---- the head: the prayer, the clock or the Mushaf ----
   function nextLine(snap) {
     const iq = window.noonPrayerAlerts && window.noonPrayerAlerts.iqamahNow && window.noonPrayerAlerts.iqamahNow();
-    if (iq) return { iq: true, name: `${T('الإقامة')} · ${iq.name}`, time: '', left: duration(iq.left), to: 'adhan' };
+    if (iq) return { iq: true, name: `${T('الإقامة')}${I.sep}${iq.name}`, time: '', left: duration(iq.left), to: 'adhan' };
     if (!snap.next) return null;
     return { name: snap.next.name, time: snap.next.time, left: duration(Math.max(1, Math.round(snap.next.inH * 60))), to: 'place' };
   }
@@ -95,10 +95,10 @@
     const sig = JSON.stringify([H.hero, n, date, snap.place.name, r && [r.s, r.p, !!r.last]]);
     if (sig === faceFor) return;
     faceFor = sig;
-    const dateB = button('day-date', `${date} · ${snap.place.name}`, () => go('calendar'));
+    const dateB = button('day-date', `${date}${I.sep}${snap.place.name}`, () => go('calendar'));
     const openTimes = () => window.noonSettings && window.noonSettings.open(n ? n.to : 'place');
     const slim = () => {
-      const t = button('day-slim', n ? `${n.name}${n.time ? ` ${n.time}` : ''} · ${n.left}` : '', openTimes);
+      const t = button('day-slim', n ? `${n.name}${n.time ? ` ${n.time}` : ''}${I.sep}${n.left}` : '', openTimes);
       t.dataset.day = 'prayer';
       return t;
     };
@@ -118,12 +118,7 @@
 
   // ---- the five prayers: small niches, each with the sky of its time ----
   let openRow = '';
-  function nicheArt(sky) {
-    const k = Scene.SKIES[sky], id = `dn-${sky}`;
-    return `<svg viewBox="0 0 56 70" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${k.sky.map((c, i) => `<stop offset="${(i / (k.sky.length - 1)) * 100}%" stop-color="${c}"/>`).join('')}</linearGradient></defs>`
-      + `<path class="dn-in" d="M4 68V32C4 19 16 11 28 3C40 11 52 19 52 32V68Z" fill="url(#${id})"/><path d="M4 68V60C10 57 13 59 17 58V52H19V58C20 55 24 51 28 49C32 51 36 55 37 58V52H39V58C43 59 46 57 52 60V68Z" fill="${k.near}"/>`
-      + '<path class="dn-line" d="M4 68V32C4 19 16 11 28 3C40 11 52 19 52 32V68Z"/></svg>';
-  }
+  const NICHES = {};
   function prayers(snap, log) {
     const box = el('div', 'day-prayers'), row = el('div', 'day-niches');
     PRAYERS.forEach(([k, name, sky]) => {
@@ -133,7 +128,7 @@
       b.classList.toggle('is-past', past); b.classList.toggle('is-next', !!isNext);
       if (done) b.classList.add(`is-${done}`);
       if (past) b.setAttribute('aria-expanded', String(openRow === k));
-      const pic = el('span', 'day-n-art'); pic.innerHTML = nicheArt(sky);
+      const pic = el('span', 'day-n-art'); pic.innerHTML = (NICHES[sky] = NICHES[sky] || Scene.niche(sky));
       if (done) { const m = el('span', 'day-n-mark'); m.append(icon(done === 'missed' ? 'x' : 'check')); pic.append(m); }
       const full = snap.fmtHM(snap.today[k]);
       b.append(pic, el('b', '', T(name)), el('time', '', (String(full).match(/[\d٠-٩۰-۹]+[:.٫][\d٠-٩۰-۹]+/) || [full])[0]));
@@ -174,7 +169,7 @@
     const t = el('span', 'day-quran-t');
     const name = el('span', 'day-quran-name', M.surahs[r.s][0].replace(/^سُورَةُ\s*/, '')); name.lang = 'ar'; name.dir = 'rtl';
     t.append(el('small', '', T(r.last ? 'أكمل القراءة' : 'ابدأ القراءة')), name,
-      el('small', '', `${I.foreign ? `${surahName(r.s)} · ` : ''}${I.num(p.today)} / ${I.num(p.goal)} ${T('صفحات')}`));
+      el('small', '', `${I.foreign ? `${surahName(r.s)}${I.sep}` : ''}${I.num(p.today)} / ${I.num(p.goal)} ${T('صفحات')}`));
     const bar = el('span', 'day-leaves'); // today's portion, a leaf for each page
     const n = Math.min(20, Math.max(1, p.goal)), done = Math.round((Math.min(p.today, p.goal) / Math.max(1, p.goal)) * n);
     for (let k = 0; k < n; k++) bar.append(el('i', k < done ? 'on' : ''));
@@ -227,7 +222,7 @@
     const b = button('day-focus', '', () => go('clock'));
     b.dataset.day = 'focus';
     b.style.setProperty('--p', Math.min(1, Math.max(0, 1 - F.remaining / F.total)).toFixed(2));
-    b.append(icon('clock'), el('span', '', `${T(F.running ? 'جلسة التركيز تعمل' : 'جلسة التركيز متوقفة')} · ${duration(Math.max(1, Math.ceil(F.remaining / 60000)))}`));
+    b.append(icon('clock'), el('span', '', `${T(F.running ? 'جلسة التركيز تعمل' : 'جلسة التركيز متوقفة')}${I.sep}${duration(Math.max(1, Math.ceil(F.remaining / 60000)))}`));
     return b;
   }
 

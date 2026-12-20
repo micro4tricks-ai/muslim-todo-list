@@ -136,7 +136,7 @@
     cs.forEach(({ challenge: c, progress }) => {
       const r = button('st-row', '', () => detail(c.id));
       const t = el('span', 'st-row-text');
-      t.append(el('b', '', c.title), el('small', '', `${T(KINDS[c.kind] ? KINDS[c.kind].name : '')} · ${T('نصيبك')}: ${I.num(progress)} · ${T('الرمز')}: ${c.code}`));
+      t.append(el('b', '', c.title), el('small', '', `${T(KINDS[c.kind] ? KINDS[c.kind].name : '')}${I.sep}${T('نصيبك')}: ${I.num(progress)}${I.sep}${T('الرمز')}: ${c.code}`));
       r.append(t);
       list.append(r);
     });
@@ -174,10 +174,10 @@
       // Whole days from today to the last day (the server's ends_on).
       const t = new Date(), [y, mo, da] = C.ends_on.split('-').map(Number);
       const d = Math.round((new Date(y, mo - 1, da) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
-      left = d > 0 ? ` · ${T('باقي')} ${I.days(d)}` : d === 0 ? ` · ${T('اليوم الأخير')}` : ` · ${T('انتهت المدة')}`;
+      left = d > 0 ? `${I.sep}${T('باقي')} ${I.days(d)}` : d === 0 ? `${I.sep}${T('اليوم الأخير')}` : `${I.sep}${T('انتهت المدة')}`;
     }
     head.append(el('b', '', `${I.num(total)} / ${I.num(C.goal)} ${T(K.unit)}`),
-      el('small', '', `${T(K.name)} · ${I.num(M.length)} ${T('مشاركاً')}${left}${total >= C.goal ? ` · ${T('بلغتم الهدف، تقبّل الله')}` : ''}`), prog);
+      el('small', '', `${T(K.name)}${I.sep}${I.num(M.length)} ${T('مشاركاً')}${left}${total >= C.goal ? `${I.sep}${T('بلغتم الهدف، تقبّل الله')}` : ''}`), prog);
     const share = el('div', 'kh-share');
     share.append(el('span', '', `${T('الرمز')}: `), el('b', 'kh-code', C.code), button('btn btn-quiet', T('مشاركة'), () => shareLink(C)));
     // Your count: quick steps, or a number typed in.

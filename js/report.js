@@ -78,7 +78,7 @@
     }
     const head = el('div', 'view-head');
     head.append(el('h2', '', T('التقرير')),
-      el('span', 'view-sub', n === 1 ? longDate.format(dateOf(from)) : `${dm.format(dateOf(from))} – ${dm.format(dateOf(to))} · ${I.days(n)}`));
+      el('span', 'view-sub', n === 1 ? longDate.format(dateOf(from)) : `${dm.format(dateOf(from))} – ${dm.format(dateOf(to))}${I.sep}${I.days(n)}`));
     root.append(head, rangeBar());
 
     // Totals.
@@ -102,11 +102,11 @@
     while (minutesOn(d) > 0) { streak++; d = addDays(d, -1); }
     const tiles = el('div', 'stats');
     tiles.append(
-      tile(T('وقت التركيز'), dur(focus), `${I.num(count)} ${T('جلسات')}${cut ? ` · ${I.num(cut)} ${T('لم تكتمل')}` : ''}${n > 1 ? ` · ${T('المتوسط')} ${dur(Math.round(focus / n))} ${T('يومياً')}` : ''}`),
+      tile(T('وقت التركيز'), dur(focus), `${I.num(count)} ${T('جلسات')}${cut ? `${I.sep}${I.num(cut)} ${T('لم تكتمل')}` : ''}${n > 1 ? `${I.sep}${T('المتوسط')} ${dur(Math.round(focus / n))} ${T('يومياً')}` : ''}`),
       tile(T('مهام أنجزتها'), I.num(tasks), n > 1 ? `${T('المتوسط')} ${I.num(Math.round((tasks / n) * 10) / 10)} ${T('يومياً')}` : T('اليوم')),
       tile(T('العادات'), `${I.pct(hRate)}`, T('نسبة الإنجاز')),
       tile(T('صفحات القرآن'), I.num(pages), n > 1 ? `${T('المتوسط')} ${I.num(Math.round((pages / n) * 10) / 10)} ${T('يومياً')}` : T('اليوم')),
-      tile(T('الصلوات في وقتها'), `${I.num(onTime)} / ${I.num(5 * n)}`, `${T('منها جماعة')} ${I.num(jamaah)} · ${T('الرواتب')} ${I.num(rak)} ${T('ركعة')}`),
+      tile(T('الصلوات في وقتها'), `${I.num(onTime)} / ${I.num(5 * n)}`, `${T('منها جماعة')} ${I.num(jamaah)}${I.sep}${T('الرواتب')} ${I.num(rak)} ${T('ركعة')}`),
       tile(T('أيام الصيام'), I.num(fasts), T('صيام تطوع')),
       tile(T('أيام تركيز متتالية'), I.num(streak), streak ? T('استمر!') : T('ابدأ جلسة اليوم')));
     root.append(tiles);

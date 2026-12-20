@@ -103,7 +103,7 @@
   const isH = () => !!(B && B.kind === 'hadith');
   const label = (pg) => (B && B.label ? B.label(pg) : D().pageLabel(pg));
   // «صفحة ٥ · ج ١ ص ٧» in a book; a hadith book counts its hadiths by their numbers.
-  const posText = (o, lbl) => (isH() ? lbl || I.num(o + 1) : `${T('صفحة')} ${I.num(o + 1)}${lbl ? ` · ${lbl}` : ''}`);
+  const posText = (o, lbl) => (isH() ? lbl || I.num(o + 1) : `${T('صفحة')} ${I.num(o + 1)}${lbl ? `${I.sep}${lbl}` : ''}`);
   const partUrls = (f) => (B.urls ? B.urls(f) : [D().url(`${B.slug}/${f}.json.gz`, B.v)]);
   // A part's real length can differ from the count given ahead (a hadith chapter with gaps in its
   // numbers); the pages after it move along.
@@ -187,7 +187,7 @@
       if (B.decorate) p.append(...B.decorate(pg));
       const lbl = label(pg);
       // A hadith's number heads it (after its chapter's title); a book's page number closes the page.
-      if (isH()) { const n = el('div', 'br-pgn is-head', lbl); const t = p.querySelector('p'); if (t) p.insertBefore(n, t); else p.append(n); } else p.append(el('div', 'br-pgn', `${lbl ? `${lbl} · ` : ''}${I.num(ordOf(f, k) + 1)}`));
+      if (isH()) { const n = el('div', 'br-pgn is-head', lbl); const t = p.querySelector('p'); if (t) p.insertBefore(n, t); else p.append(n); } else p.append(el('div', 'br-pgn', `${lbl ? `${lbl}${I.sep}` : ''}${I.num(ordOf(f, k) + 1)}`));
       paintMarks(p, f);
       sec.append(p);
     });
@@ -298,7 +298,7 @@
     const pgData = (data.get(cur.f) || [])[o - base[cur.f]];
     const lbl = pgData ? label(pgData) : '';
     const frac = n > 1 ? o / (n - 1) : 0;
-    tMeta.textContent = isH() ? `${lbl ? `${lbl} · ` : ''}${I.num(Math.round(frac * 100))}٪` : `${T('صفحة')} ${I.num(o + 1)} ${T('من')} ${I.num(n)}${lbl ? ` · ${lbl}` : ''}`;
+    tMeta.textContent = isH() ? `${lbl ? `${lbl}${I.sep}` : ''}${I.num(Math.round(frac * 100))}٪` : `${T('صفحة')} ${I.num(o + 1)} ${T('من')} ${I.num(n)}${lbl ? `${I.sep}${lbl}` : ''}`;
     fText.textContent = `${headingAt() || ''}`;
     fFill.style.width = `${Math.round(frac * 100)}%`;
     rail.setAttribute('aria-valuemin', '1'); rail.setAttribute('aria-valuemax', String(n)); rail.setAttribute('aria-valuenow', String(o + 1));
@@ -324,7 +324,7 @@
     const pgData = (data.get(cur.f) || [])[cur.ord - base[cur.f]];
     st.books = st.books || {};
     st.books[B.slug] = { f: cur.f, p: cur.page, off: Math.round((cur.off || 0) * 1000) / 1000, ord: cur.ord, at: Date.now(),
-      label: isH() ? (pgData ? label(pgData) : '') : `${T('صفحة')} ${I.num(cur.ord + 1)} ${T('من')} ${I.num(B.pages)}${pgData && label(pgData) ? ` · ${label(pgData)}` : ''}` };
+      label: isH() ? (pgData ? label(pgData) : '') : `${T('صفحة')} ${I.num(cur.ord + 1)} ${T('من')} ${I.num(B.pages)}${pgData && label(pgData) ? `${I.sep}${label(pgData)}` : ''}` };
     if (now) clearTimeout(saveT);
     d.save();
   }
@@ -346,7 +346,7 @@
   function bubbleFor(o, frac) {
     const f = fileOfOrd(o), pg = (data.get(f) || [])[o - base[f]];
     const lbl = pg ? label(pg) : '';
-    bubble.textContent = isH() ? lbl || `${I.num(Math.round(frac * 100))}٪` : `${I.num(o + 1)} / ${I.num(B.pages)}${lbl ? ` · ${lbl}` : ''}`;
+    bubble.textContent = isH() ? lbl || `${I.num(Math.round(frac * 100))}٪` : `${I.num(o + 1)} / ${I.num(B.pages)}${lbl ? `${I.sep}${lbl}` : ''}`;
     bubble.hidden = false;
     const h = rail.clientHeight - thumb.offsetHeight;
     bubble.style.transform = `translateY(${Math.round(frac * Math.max(0, h))}px)`;
@@ -445,7 +445,7 @@
     }
     if (run !== searchRun) return;
     sCount.textContent = hits.length ? `${I.num(hits.length)}${hits.length === 300 ? '+' : ''}` : '';
-    sList.replaceChildren(el('p', 'br-rhead', hits.length ? `${I.num(hits.length)}${hits.length === 300 ? '+' : ''} ${T('نتيجة')} · ${T('اضغط نتيجة لتنتقل إليها')}` : T('لا نتائج. جرّب كلمة أخرى.')));
+    sList.replaceChildren(el('p', 'br-rhead', hits.length ? `${I.num(hits.length)}${hits.length === 300 ? '+' : ''} ${T('نتيجة')}${I.sep}${T('اضغط نتيجة لتنتقل إليها')}` : T('لا نتائج. جرّب كلمة أخرى.')));
     hits.forEach((h, k) => {
       const r = button('br-hitrow', '', () => goHit(k));
       const snip = el('span', 'br-snip');
@@ -862,7 +862,7 @@
       }));
       return;
     }
-    state.textContent = `${T('محفوظ منه')} ${I.num(n)} ${T('من')} ${I.num(B.files)} ${T(isH() ? 'أبواب' : 'أجزاء')}${B.size ? ` · ${T('حجمه كاملاً نحو')} ${(B.size / 1e6).toFixed(1)} ${T('ميجابايت')}` : ''}`;
+    state.textContent = `${T('محفوظ منه')} ${I.num(n)} ${T('من')} ${I.num(B.files)} ${T(isH() ? 'أبواب' : 'أجزاء')}${B.size ? `${I.sep}${T('حجمه كاملاً نحو')} ${(B.size / 1e6).toFixed(1)} ${T('ميجابايت')}` : ''}`;
     const go = button('btn btn-primary', T('احفظ الكتاب كاملاً'), async () => {
       go.disabled = true;
       const b = B;

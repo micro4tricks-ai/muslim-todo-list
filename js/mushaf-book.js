@@ -156,7 +156,7 @@
     const q = Q();
     const first = C.pageRange(M.pages, TOTAL, pages[0])[0];
     B.title.textContent = I.surah(q.surahOf(first)) || (I.latin ? M.surahs[q.surahOf(first)][1] : M.surahs[q.surahOf(first)][0].replace(/^سُورَةُ\s*/, ''));
-    B.meta.textContent = `${T('الجزء')} ${I.num(q.juzOf(first))} · ${T('صفحة')} ${I.num(pages[0])}${pages[1] && pages[1] !== pages[0] ? `–${I.num(pages[1])}` : ''}`;
+    B.meta.textContent = `${T('الجزء')} ${I.num(q.juzOf(first))}${I.sep}${T('صفحة')} ${I.num(pages[0])}${pages[1] && pages[1] !== pages[0] ? `–${I.num(pages[1])}` : ''}`;
     paint();
     if (B.ui.isOn()) B.ui.sync();
     placeSides(w, h);
@@ -620,7 +620,7 @@
     // A font that arrives later (a slow first visit) changes the width of the words: measure again.
     if (document.fonts && document.fonts.addEventListener) {
       document.fonts.addEventListener('loadingdone', (ev) => {
-        if (B.box.hidden || busy || drag || !(ev.fontfaces || []).some((f) => /Amiri/.test(f.family))) return;
+        if (B.box.hidden || busy || drag || !B.book.querySelector('.mb-page') || !(ev.fontfaces || []).some((f) => /Amiri/.test(f.family))) return;
         made.clear(); show(page);
       });
     }

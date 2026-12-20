@@ -58,8 +58,8 @@
       const ms = R.next.at - Date.now();
       const left = `${T('بعد')} ${I.dur(Math.floor(ms / 3600e3), Math.floor((ms % 3600e3) / 60000))}`;
       const what = R.next.kind === 'iftar' ? T('الإفطار') : T('الإمساك');
-      return card('td-ramadan', `${T('رمضان')} · ${T('اليوم')} ${I.num(R.day)}`, `${what} ${snap.fmtHM(R.next.hours)}`,
-        `${left} · ${T('وِرد اليوم')}: ${T('الجزء')} ${I.num(R.juz)}`, () => window.noonUI.go('calendar'));
+      return card('td-ramadan', `${T('رمضان')}${I.sep}${T('اليوم')} ${I.num(R.day)}`, `${what} ${snap.fmtHM(R.next.hours)}`,
+        `${left}${I.sep}${T('وِرد اليوم')}: ${T('الجزء')} ${I.num(R.juz)}`, () => window.noonUI.go('calendar'));
     },
     challenge() {
       const code = window.noonChallenge && window.noonChallenge.waiting();
@@ -139,10 +139,10 @@
       const Z = window.noonAdhkar;
       if (!Z || !Z.tasbeeh) return null;
       const t = Z.tasbeeh();
-      const c = card('td-tasbih', T('المسبحة'), t.phrase, `${I.num(t.n)} · ${T('اضغط لتسبّح')}`, () => {
+      const c = card('td-tasbih', T('المسبحة'), t.phrase, `${I.num(t.n)}${I.sep}${T('اضغط لتسبّح')}`, () => {
         const n = Z.tasbeehTap();
         const sub = c.querySelector('.td-sub');
-        if (sub) sub.textContent = `${I.num(n)} · ${T('اضغط لتسبّح')}`;
+        if (sub) sub.textContent = `${I.num(n)}${I.sep}${T('اضغط لتسبّح')}`;
       });
       return c;
     },

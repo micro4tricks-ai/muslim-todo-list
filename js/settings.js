@@ -68,7 +68,7 @@
     const L = window.noonLook, g = L.get();
     const ar = (L.fonts.ar.find((f) => f[0] === g.fontAr) || L.fonts.ar[0]);
     const en = (L.fonts.en.find((f) => f[0] === g.fontEn) || L.fonts.en[0]);
-    return `${I.latin ? ar[1] : ar[2]} · ${en[1] || T('مثل الخط العربي')}`;
+    return `${I.latin ? ar[1] : ar[2]}${I.sep}${en[1] || T('مثل الخط العربي')}`;
   };
   const PAGES = {
     lang: { title: 'اللغة', icon: 'globe', sub: () => I.langs.find((l) => l.code === I.lang).name, build: buildLang },
@@ -237,7 +237,7 @@
     const parts = [s ? `${T('الخط')}: ${T(s[1])}` : ''];
     if (A.contrast) parts.push(T('تباين عالٍ'));
     if (A.motion) parts.push(T('حركة أقل'));
-    return parts.filter(Boolean).join(' · ');
+    return parts.filter(Boolean).join(I.sep);
   }
   function buildA11y(box) {
     const L = window.noonLook, X = window.noonA11y;
@@ -321,7 +321,7 @@
     wiz.at = i;
     dots.replaceChildren(...STEPS.map((_, k) => el('i', k === i ? 'on' : k < i ? 'done' : '')));
     next.textContent = T(i === STEPS.length - 1 ? 'ابدأ الاستخدام' : i === 0 ? 'لنبدأ' : 'التالي');
-    barTitle.textContent = i === 0 ? T('أهلاً بك') : `${T(PAGES[id].title)} · ${I.num(i)}/${I.num(STEPS.length - 1)}`;
+    barTitle.textContent = i === 0 ? T('أهلاً بك') : `${T(PAGES[id].title)}${I.sep}${I.num(i)}/${I.num(STEPS.length - 1)}`;
   }
   function nextStep() {
     if (!wiz) return;
