@@ -159,6 +159,7 @@
       },
       // The first few times, how it works, in words over the page.
       hint() {
+        if (!PHONE.matches) return; // on a wide screen the bars are always there
         let n = 0;
         try { n = Number(localStorage.getItem('noon-mushaf-hint')) || 0; localStorage.setItem('noon-mushaf-hint', String(n + 1)); } catch (_) {}
         if (n < 2) toast(T('المس الصفحة لإظهار الأزرار أو إخفائها.'));

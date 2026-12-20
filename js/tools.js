@@ -350,7 +350,7 @@
     LIST.forEach(([k, icon, ar, en]) => {
       const b = button('tool-btn', '', () => open(k));
       const pic = el('span', 'tool-icon', icon);
-      if (DRAW[k] && matchMedia('(max-width: 860px)').matches) pic.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${DRAW[k]}</svg>`;
+      if (DRAW[k]) pic.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${DRAW[k]}</svg>`;
       b.append(pic, el('span', '', I.pair(ar, en)));
       grid.append(b);
     });

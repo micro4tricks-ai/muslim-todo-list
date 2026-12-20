@@ -218,7 +218,7 @@
     const card = el('div', 'cal-today');
     const big = el('div', 'cal-today-date');
     big.append(el('b', '', hijriText(h, true)), el('span', '', gregText(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })));
-    if (window.noonDayScene && window.noonAstro && matchMedia('(max-width: 860px)').matches) {
+    if (window.noonDayScene && window.noonAstro) {
       const sn = window.noonAstro.snapshot(Date.now());
       if (sn && sn.moon) { const m = el('span', 'cal-moon'); m.innerHTML = window.noonDayScene.moon(sn.moon.frac); card.append(m); }
     }

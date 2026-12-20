@@ -372,9 +372,10 @@
     const list = el('div', 'q-list');
     list.id = 'qList';
     root.append(list);
-    if (matchMedia('(max-width: 860px)').matches) {
-      const book = modes.querySelector('.is-main'), daily = root.querySelector('.daily-card');
-      if (book) cont.after(book);
+    const book = modes.querySelector('.is-main'), daily = root.querySelector('.daily-card');
+    if (book) cont.after(book);
+    if (!matchMedia('(max-width: 860px)').matches) { if (daily) modes.before(daily); }
+    else {
       const ways = el('details', 'q-ways');
       ways.append(el('summary', '', T('الحفظ والختمة الجماعية والمصاحف المترجمة')), modes);
       wird.after(ways);
