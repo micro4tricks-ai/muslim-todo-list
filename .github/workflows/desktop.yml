@@ -224,21 +224,21 @@ jobs:
         run: |
           mkdir -p ../out
           if [ "$RUNNER_OS" = Windows ]; then
-            cp src-tauri/target/release/bundle/nsis/*.exe ../out/Muslim-Activity-Windows-setup.exe
-            cp src-tauri/target/release/bundle/nsis/*.exe.sig ../out/Muslim-Activity-Windows-setup.exe.sig
-            cp src-tauri/target/release/bundle/msi/*.msi ../out/Muslim-Activity-Windows.msi
+            cp src-tauri/target/release/bundle/nsis/*.exe ../out/Mihrab-Windows-setup.exe
+            cp src-tauri/target/release/bundle/nsis/*.exe.sig ../out/Mihrab-Windows-setup.exe.sig
+            cp src-tauri/target/release/bundle/msi/*.msi ../out/Mihrab-Windows.msi
             cp ../desktop-windows.png ../out/ || true
           elif [ "$RUNNER_OS" = Linux ]; then
             for k in appimage/*.AppImage deb/*.deb; do
               f=$(ls src-tauri/target/release/bundle/$k)
-              cp "$f" "../out/Muslim-Activity-Linux.${f##*.}"
-              cp "$f.sig" "../out/Muslim-Activity-Linux.${f##*.}.sig"
+              cp "$f" "../out/Mihrab-Linux.${f##*.}"
+              cp "$f.sig" "../out/Mihrab-Linux.${f##*.}.sig"
             done
             cp ../desktop-linux.png ../out/ || true
           else
-            cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg ../out/Muslim-Activity-macOS.dmg
-            cp src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz ../out/Muslim-Activity-macOS.app.tar.gz
-            cp src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz.sig ../out/Muslim-Activity-macOS.app.tar.gz.sig
+            cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg ../out/Mihrab-macOS.dmg
+            cp src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz ../out/Mihrab-macOS.app.tar.gz
+            cp src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz.sig ../out/Mihrab-macOS.app.tar.gz.sig
           fi
           ls -la ../out
 
@@ -263,11 +263,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           rm -f desktop-windows.png desktop-linux.png
-          notes="محراب للكمبيوتر — Windows: Muslim-Activity-Windows-setup.exe · macOS: Muslim-Activity-macOS.dmg · Linux: Muslim-Activity-Linux.AppImage / .deb"
+          notes="محراب للكمبيوتر — Windows: Mihrab-Windows-setup.exe · macOS: Mihrab-macOS.dmg · Linux: Mihrab-Linux.AppImage / .deb"
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" Muslim-Activity-* --clobber
+            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" Mihrab-* --clobber
           else
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" Muslim-Activity-* --title "Mihrab for desktop $GITHUB_REF_NAME" --notes "$notes" --latest=false
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" Mihrab-* --title "Mihrab for desktop $GITHUB_REF_NAME" --notes "$notes" --latest=false
           fi
 
       # What the installed apps read to find this version: latest.json in the desktop-updates release.
@@ -277,7 +277,7 @@ jobs:
         run: |
           ver="${GITHUB_REF_NAME#desktop-v}"
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
-          jq -n --arg v "$ver" --arg d "$(date -u +%Y-%m-%dT%H:%M:%SZ)"             --rawfile ws Muslim-Activity-Windows-setup.exe.sig --rawfile ms Muslim-Activity-macOS.app.tar.gz.sig --rawfile ls Muslim-Activity-Linux.AppImage.sig --rawfile ds Muslim-Activity-Linux.deb.sig --arg lu "$base/Muslim-Activity-Linux.AppImage" --arg du "$base/Muslim-Activity-Linux.deb"             --arg wu "$base/Muslim-Activity-Windows-setup.exe" --arg mu "$base/Muslim-Activity-macOS.app.tar.gz"             '{version: $v, notes: "محراب للكمبيوتر \($v)", pub_date: $d, platforms: {
+          jq -n --arg v "$ver" --arg d "$(date -u +%Y-%m-%dT%H:%M:%SZ)"             --rawfile ws Mihrab-Windows-setup.exe.sig --rawfile ms Mihrab-macOS.app.tar.gz.sig --rawfile ls Mihrab-Linux.AppImage.sig --rawfile ds Mihrab-Linux.deb.sig --arg lu "$base/Mihrab-Linux.AppImage" --arg du "$base/Mihrab-Linux.deb"             --arg wu "$base/Mihrab-Windows-setup.exe" --arg mu "$base/Mihrab-macOS.app.tar.gz"             '{version: $v, notes: "محراب للكمبيوتر \($v)", pub_date: $d, platforms: {
               "windows-x86_64": {signature: $ws, url: $wu},
               "darwin-aarch64": {signature: $ms, url: $mu},
               "darwin-x86_64": {signature: $ms, url: $mu},
@@ -287,4 +287,7 @@ jobs:
           gh release view desktop-updates --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||             gh release create desktop-updates --repo "$GITHUB_REPOSITORY" --title "Desktop app updates" --notes "latest.json for the desktop app's updater; the installers are in the desktop-v* releases." --latest=false
           gh release upload desktop-updates --repo "$GITHUB_REPOSITORY" latest.json --clobber
           # The same installers under fixed names there: the install page links to them.
-          gh release upload desktop-updates --repo "$GITHUB_REPOSITORY" Muslim-Activity-Windows-setup.exe Muslim-Activity-Windows.msi Muslim-Activity-macOS.dmg Muslim-Activity-Linux.AppImage Muslim-Activity-Linux.deb --clobber
+          gh release upload desktop-updates --repo "$GITHUB_REPOSITORY" Mihrab-Windows-setup.exe Mihrab-Windows.msi Mihrab-macOS.dmg Mihrab-Linux.AppImage Mihrab-Linux.deb --clobber
+          # And beside the Android app in the latest release, the one people open on GitHub.
+          latest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          gh release upload "$latest" --repo "$GITHUB_REPOSITORY" Mihrab-Windows-setup.exe Mihrab-Windows.msi Mihrab-macOS.dmg Mihrab-Linux.AppImage Mihrab-Linux.deb --clobber

@@ -1,8 +1,7 @@
 // The app is called «مِحراب» / Mihrab. Its old name must not come back in anything a person reads.
 //   node --test tools/test_brand.mjs
 // What keeps the old name on purpose: the desktop app's productName (the Windows installer names its
-// folder and its uninstall entry after it, so a new one would install a second copy beside the first),
-// its download files, and the lines that say what the app was called before.
+// folder and its uninstall entry after it, so a new one would install a second copy beside the first).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -14,9 +13,7 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const OLD = /مهام المسلم|Muslim Activity|Muslim To-?Do List\b/;
 const ALLOWED = [
   [/^desktop\/src-tauri\/tauri\.conf\.json$/, /"productName"/],
-  [/^install\.html$/, /from the Start menu/], // the Start menu shows the productName
-  [/^(README\.md|privacy\.html)$/, /formerly|سابقاً|كان اسمه/i],
-  [/^supabase\/schema\.sql$/, /^-- /]
+  [/^install\.html$/, /from the Start menu/] // the Start menu shows the productName
 ];
 
 test('the old name is gone from what people read', () => {
