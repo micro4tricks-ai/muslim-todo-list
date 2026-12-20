@@ -22,7 +22,7 @@ import urllib.request
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RELEASE = 'https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/shamela-library/'
+RELEASE = 'https://github.com/micro4tricks-ai/mihrab/releases/download/shamela-library/'
 
 
 class Remote(io.RawIOBase):

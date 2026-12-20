@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const { T, I, el, button, toast, skeleton } = window.noonUI;
-  const SITE = 'https://micro4tricks-ai.github.io/muslim-todo-list/';
+  const SITE = 'https://micro4tricks-ai.github.io/mihrab/';
   const NAME_KEY = 'noon-khatma-name'; // the same name as in the group khatma
   const CODE_KEY = 'noon-challenge-code';
   const db = () => window.noonSync && window.noonSync.client();

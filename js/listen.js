@@ -87,7 +87,7 @@
   }
 
   // live.json from the website, or the copy built in here when it can't be reached.
-  const SITE = 'https://micro4tricks-ai.github.io/muslim-todo-list/';
+  const SITE = 'https://micro4tricks-ai.github.io/mihrab/';
   const BUILT_IN = {
     tv: [
       { id: 'quran', ar: 'قناة القرآن الكريم — من المسجد الحرام', en: 'Quran TV — live from al-Masjid al-Haram',

@@ -7,7 +7,7 @@ use std::path::{Component, Path, PathBuf};
 use tauri::http::{Request, Response};
 use tauri::{AppHandle, Emitter, Manager, Runtime, UriSchemeContext, UriSchemeResponder};
 
-const RELEASE: &str = "https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/shamela-library/";
+const RELEASE: &str = "https://github.com/micro4tricks-ai/mihrab/releases/download/shamela-library/";
 
 fn err(e: impl std::fmt::Display) -> String {
     e.to_string()

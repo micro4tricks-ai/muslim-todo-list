@@ -1,7 +1,7 @@
 # Publishing the Android app
 
 The app is built and signed by GitHub Actions on every `v*` tag and served from the website
-(`/muslim-todo-list.apk`). These are the other free places it can be listed. Each needs the
+(`/Mihrab-Android.apk`). These are the other free places it can be listed. Each needs the
 owner's own account, so they are steps for the maintainer, not automated.
 
 The store texts, icon and screenshots are in `fastlane/metadata/android/` (Arabic and English),

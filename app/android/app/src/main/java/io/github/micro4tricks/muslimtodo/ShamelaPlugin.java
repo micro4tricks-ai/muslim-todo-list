@@ -34,7 +34,7 @@ import org.json.JSONObject;
 @CapacitorPlugin(name = "Shamela")
 public class ShamelaPlugin extends Plugin {
 
-    private static final String RELEASE = "https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/shamela-library/";
+    private static final String RELEASE = "https://github.com/micro4tricks-ai/mihrab/releases/download/shamela-library/";
     private static final ExecutorService WORK = Executors.newSingleThreadExecutor();
     private static final long KEEP_FREE = 500L * 1024 * 1024; // never fill the phone
     private static final long MAX_PACK = 1500L << 20; // the largest shelf is well under this

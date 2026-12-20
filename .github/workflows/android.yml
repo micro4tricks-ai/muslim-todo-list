@@ -66,22 +66,22 @@ jobs:
           chmod +x gradlew
           # "site": the APK on the website; "play": the bundle for Google Play (see app/android/app/build.gradle).
           ./gradlew assembleSiteRelease assembleSiteDebug bundlePlayRelease --no-daemon --stacktrace
-          cp app/build/outputs/apk/site/release/app-site-release.apk "$GITHUB_WORKSPACE/muslim-todo-list.apk"
-          cp app/build/outputs/apk/site/debug/app-site-debug.apk "$GITHUB_WORKSPACE/muslim-todo-list-debug.apk"
-          cp app/build/outputs/bundle/playRelease/app-play-release.aab "$GITHUB_WORKSPACE/muslim-todo-list-play.aab"
+          cp app/build/outputs/apk/site/release/app-site-release.apk "$GITHUB_WORKSPACE/Mihrab-Android.apk"
+          cp app/build/outputs/apk/site/debug/app-site-debug.apk "$GITHUB_WORKSPACE/Mihrab-debug.apk"
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab "$GITHUB_WORKSPACE/Mihrab-Google-Play.aab"
 
       - name: Check the signature
         run: |
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
-          "$apksigner" verify --print-certs "$GITHUB_WORKSPACE/muslim-todo-list.apk" | head -5
+          "$apksigner" verify --print-certs "$GITHUB_WORKSPACE/Mihrab-Android.apk" | head -5
           # The name under the icon: Arabic on an Arabic phone, Latin elsewhere.
-          "$(dirname "$apksigner")/aapt" dump badging "$GITHUB_WORKSPACE/muslim-todo-list.apk" > badging.txt
+          "$(dirname "$apksigner")/aapt" dump badging "$GITHUB_WORKSPACE/Mihrab-Android.apk" > badging.txt
           grep -E "^application-label(-ar)?:" badging.txt
           grep -qx "application-label:'Mihrab'" badging.txt && grep -qx "application-label-ar:'محراب'" badging.txt || { echo "::error::The app's name is not Mihrab / محراب"; exit 1; }
-          ls -l "$GITHUB_WORKSPACE/muslim-todo-list.apk" "$GITHUB_WORKSPACE/muslim-todo-list-play.aab"
+          ls -l "$GITHUB_WORKSPACE/Mihrab-Android.apk" "$GITHUB_WORKSPACE/Mihrab-Google-Play.aab"
           # The Play bundle must be signed with the same key, and leave out what Play does not allow.
-          jarsigner -verify "$GITHUB_WORKSPACE/muslim-todo-list-play.aab" | tail -1
-          unzip -p "$GITHUB_WORKSPACE/muslim-todo-list-play.aab" base/manifest/AndroidManifest.xml > play-manifest.pb
+          jarsigner -verify "$GITHUB_WORKSPACE/Mihrab-Google-Play.aab" | tail -1
+          unzip -p "$GITHUB_WORKSPACE/Mihrab-Google-Play.aab" base/manifest/AndroidManifest.xml > play-manifest.pb
           for perm in REQUEST_INSTALL_PACKAGES REQUEST_IGNORE_BATTERY_OPTIMIZATIONS USE_EXACT_ALARM; do
             if grep -qa "android.permission.$perm" play-manifest.pb; then echo "::error::The Play bundle still asks for $perm"; exit 1; fi
           done
@@ -91,17 +91,17 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: muslim-todo-list-apk
-          path: muslim-todo-list.apk
+          path: Mihrab-Android.apk
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: muslim-todo-list-debug-apk
-          path: muslim-todo-list-debug.apk
+          path: Mihrab-debug.apk
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: muslim-todo-list-play-aab
-          path: muslim-todo-list-play.aab
+          path: Mihrab-Google-Play.aab
 
   # Installs the APK on an Android emulator, opens it, and saves screenshots
   # and the app's console log, so a broken build shows up before anyone installs it.
@@ -139,7 +139,7 @@ jobs:
           emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
           script: |
             mkdir -p shots
-            adb install -r muslim-todo-list-debug.apk
+            adb install -r Mihrab-debug.apk
             adb shell pm grant io.github.micro4tricks.muslimtodo android.permission.POST_NOTIFICATIONS || true
             adb logcat -c
             adb shell am start -n io.github.micro4tricks.muslimtodo/.MainActivity
@@ -193,11 +193,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           notes="تطبيق أندرويد مجاني — Free Android app.
-          طريقة التثبيت / How to install: https://micro4tricks-ai.github.io/muslim-todo-list/install.html"
+          طريقة التثبيت / How to install: https://micro4tricks-ai.github.io/mihrab/install.html"
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "muslim-todo-list.apk#Mihrab-Android.apk" "muslim-todo-list-play.aab#Mihrab-Google-Play.aab" --clobber
+            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "Mihrab-Android.apk" "Mihrab-Google-Play.aab" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "muslim-todo-list.apk#Mihrab-Android.apk" "muslim-todo-list-play.aab#Mihrab-Google-Play.aab" --title "Mihrab $GITHUB_REF_NAME" --notes "$notes"
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "Mihrab-Android.apk" "Mihrab-Google-Play.aab" --title "Mihrab $GITHUB_REF_NAME" --notes "$notes"
           fi
 
       # The computer installers stand beside the app, so one release page has every download.

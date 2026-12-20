@@ -287,7 +287,7 @@
     if (versionLine) { versionLine.hidden = false; host.append(versionLine); }
     box.append(host);
     const links = el('div', 'st-list');
-    [['موقع التطبيق', 'https://micro4tricks-ai.github.io/muslim-todo-list/'], ['الكود المصدري على GitHub', 'https://github.com/micro4tricks-ai/muslim-todo-list']].forEach(([t, href]) => {
+    [['موقع التطبيق', 'https://micro4tricks-ai.github.io/mihrab/'], ['الكود المصدري على GitHub', 'https://github.com/micro4tricks-ai/mihrab']].forEach(([t, href]) => {
       const a = el('a', 'st-row'); a.href = href; a.target = '_blank'; a.rel = 'noopener';
       const txt = el('span', 'st-row-text'); txt.append(el('b', '', T(t)), el('small', '', href.replace('https://', '')));
       a.append(txt, icon('chevron', 'st-chev'));

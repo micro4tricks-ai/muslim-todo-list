@@ -57,7 +57,7 @@
   };
 
   // ---- UI ----
-  const SITE_URL = 'https://micro4tricks-ai.github.io/muslim-todo-list/';
+  const SITE_URL = 'https://micro4tricks-ai.github.io/mihrab/';
   const btn = $('syncBtn'), panel = $('syncPanel');
   let state = 'off', lastSync = 0, user = null, client = null;
   // A sign-in that arrives in the address (an email link) is synced only once the person agrees,

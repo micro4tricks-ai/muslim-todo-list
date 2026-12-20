@@ -47,7 +47,7 @@ jobs:
 
       - name: The APK on the website (manual runs)
         if: env.HAS_KEY == 'true' && github.event_name == 'workflow_dispatch'
-        run: curl -fsSL -o muslim-todo-list.apk https://micro4tricks-ai.github.io/muslim-todo-list/muslim-todo-list.apk
+        run: curl -fsSL -o Mihrab-Android.apk https://micro4tricks-ai.github.io/mihrab/Mihrab-Android.apk
 
       - if: env.HAS_KEY == 'true'
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
@@ -100,7 +100,7 @@ jobs:
         run: |
           set -o pipefail
           gcloud firebase test android run --project "$PROJECT" --type robo \
-            --app muslim-todo-list.apk ${{ steps.devices.outputs.args }} \
+            --app Mihrab-Android.apk ${{ steps.devices.outputs.args }} \
             --timeout 5m --num-flaky-test-attempts "$RETRIES" 2>&1 | tee run.log
 
       # When a phone fails, show why: the end of its log, and the result files Test Lab kept.

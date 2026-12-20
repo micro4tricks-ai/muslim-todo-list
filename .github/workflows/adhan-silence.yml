@@ -44,7 +44,7 @@ jobs:
           disable-animations: true
           script: |
             mkdir -p shots
-            adb install -r muslim-todo-list-debug.apk
+            adb install -r Mihrab-debug.apk
             adb shell pm grant io.github.micro4tricks.muslimtodo android.permission.POST_NOTIFICATIONS || true
             adb shell am start -n io.github.micro4tricks.muslimtodo/.MainActivity
             sleep 20

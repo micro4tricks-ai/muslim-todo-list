@@ -3,7 +3,7 @@
 Thank you for helping. This is a free, ad-free app for Muslims.
 
 ## Ways to help
-- **Report a problem or suggest an idea** — open an [issue](https://github.com/micro4tricks-ai/muslim-todo-list/issues/new/choose). Say what you expected, what happened, and your device and browser.
+- **Report a problem or suggest an idea** — open an [issue](https://github.com/micro4tricks-ai/mihrab/issues/new/choose). Say what you expected, what happened, and your device and browser.
 - **Fix something small** (a typo, a wrong translation, a broken link) — send a pull request directly.
 - **Bigger changes** — open an issue first so we can agree on the direction before you spend time on it.
 
@@ -33,7 +33,7 @@ Please don't report vulnerabilities in a public issue. See [SECURITY.md](SECURIT
 شكراً لمساعدتك. هذا تطبيق مجاني بلا إعلانات.
 
 ### طرق المساعدة
-- **الإبلاغ عن مشكلة أو اقتراح فكرة:** افتح [Issue](https://github.com/micro4tricks-ai/muslim-todo-list/issues/new/choose) واذكر ما توقعته وما حدث فعلاً، ونوع جهازك ومتصفحك.
+- **الإبلاغ عن مشكلة أو اقتراح فكرة:** افتح [Issue](https://github.com/micro4tricks-ai/mihrab/issues/new/choose) واذكر ما توقعته وما حدث فعلاً، ونوع جهازك ومتصفحك.
 - **إصلاح أمر صغير** (خطأ إملائي أو ترجمة غير دقيقة أو رابط معطّل): أرسل Pull Request مباشرة.
 - **التغييرات الكبيرة:** افتح Issue أولاً لنتفق على الاتجاه قبل أن تبذل جهداً فيها.
 
