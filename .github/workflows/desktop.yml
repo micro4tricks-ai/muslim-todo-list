@@ -48,7 +48,7 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends libunwind-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf file xdg-utils \
             gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-tools libgstreamer-plugins-base1.0-dev \
-            xvfb dbus-x11 openbox imagemagick fonts-noto-core
+            squashfs-tools binutils xvfb dbus-x11 openbox imagemagick fonts-noto-core
 
       - name: Icons (desktop/icon.svg)
         run: |
@@ -78,6 +78,11 @@ jobs:
           ver=1.0.0
           case "$GITHUB_REF" in refs/tags/desktop-v*) ver="${GITHUB_REF_NAME#desktop-v}" ;; esac
           npx tauri build ${{ matrix.args }} -c "{\"version\":\"$ver\",\"bundle\":{\"createUpdaterArtifacts\":false}}"
+
+      # Before signing: what it carries that stops it on newer systems (reasons in the script).
+      - name: Clean the AppImage (Linux)
+        if: runner.os == 'Linux'
+        run: bash ./appimage-clean.sh src-tauri/target/release/bundle/appimage/*.AppImage
 
       # Signed for the app's own updates (key in muslim-todo-keystore): the Windows installer, and on macOS
       # the .app packed as tauri build packs it for the updater (the .app at the archive's top).
