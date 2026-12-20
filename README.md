@@ -160,9 +160,9 @@ Step-by-step page for every device: **[install.html](https://micro4tricks-ai.git
 |---|---|
 | **Android** | Download the [APK from the site](https://micro4tricks-ai.github.io/muslim-todo-list/muslim-todo-list.apk) (also on the [releases page](https://github.com/micro4tricks-ai/muslim-todo-list/releases/latest)). Updates arrive inside the app (Settings → About). |
 | **iPhone / iPad** | In Safari: Share → "Add to Home Screen". |
-| **Windows** | [Setup file](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-Windows-setup.exe) (or the [.msi](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-Windows.msi)). If Windows warns, choose "More info", then "Run anyway". |
-| **Mac** | [.dmg](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-macOS.dmg), for Apple and Intel chips. The first time, right-click the app and choose "Open". |
-| **Linux** | [.deb](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-Linux.deb) for Ubuntu, Mint and Debian; [AppImage](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-Linux.AppImage) for other systems (allow it to run as a program, then open it). |
+| **Windows** | [Setup file](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-Windows-setup.exe) (or the [.msi](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-Windows.msi)). If Windows warns, choose "More info", then "Run anyway". |
+| **Mac** | [.dmg](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-macOS.dmg), for Apple and Intel chips. The first time, right-click the app and choose "Open". |
+| **Linux** | [.deb](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-Linux.deb) for Ubuntu, Mint and Debian; [AppImage](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-Linux.AppImage) for other systems (allow it to run as a program, then open it). |
 | **Any browser** | The "Install the app" button in the top bar, or the install icon in the address bar. |
 
 The computer programs are not signed with a paid certificate, which is why Windows and macOS warn; new versions are offered from the icon beside the clock.
@@ -333,9 +333,9 @@ The code is released under the [MIT License](LICENSE). Texts, recordings, broadc
 
 - **أندرويد:** [حمّل التطبيق من الموقع مباشرة](https://micro4tricks-ai.github.io/muslim-todo-list/muslim-todo-list.apk). والتحديثات تصلك من داخل التطبيق (الإعدادات ← حول التطبيق).
 - **آيفون وآيباد:** من Safari ← مشاركة ← «إضافة إلى الشاشة الرئيسية».
-- **ويندوز:** [ملف التثبيت](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-Windows-setup.exe). إذا ظهر تحذير فاختر «More info» ثم «Run anyway».
-- **الماك:** [ملف ‎.dmg](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-macOS.dmg). في المرة الأولى انقر التطبيق بالزر الأيمن واختر «فتح».
-- **لينكس:** [ملف ‎.deb](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-Linux.deb) لأوبنتو ومنت وديبيان، و[AppImage](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-Linux.AppImage) لغيرها (اسمح بتشغيله كبرنامج ثم افتحه).
+- **ويندوز:** [ملف التثبيت](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-Windows-setup.exe). إذا ظهر تحذير فاختر «More info» ثم «Run anyway».
+- **الماك:** [ملف ‎.dmg](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-macOS.dmg). في المرة الأولى انقر التطبيق بالزر الأيمن واختر «فتح».
+- **لينكس:** [ملف ‎.deb](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-Linux.deb) لأوبنتو ومنت وديبيان، و[AppImage](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Mihrab-Linux.AppImage) لغيرها (اسمح بتشغيله كبرنامج ثم افتحه).
 - **من أي متصفح:** زر «ثبّت التطبيق» في الشريط الأعلى.
 
 ### الجودة والأمان

@@ -195,9 +195,9 @@ jobs:
           notes="تطبيق أندرويد مجاني — Free Android app.
           طريقة التثبيت / How to install: https://micro4tricks-ai.github.io/muslim-todo-list/install.html"
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" muslim-todo-list.apk muslim-todo-list-play.aab --clobber
+            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "muslim-todo-list.apk#Mihrab-Android.apk" "muslim-todo-list-play.aab#Mihrab-Google-Play.aab" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" muslim-todo-list.apk muslim-todo-list-play.aab --title "Mihrab $GITHUB_REF_NAME" --notes "$notes"
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "muslim-todo-list.apk#Mihrab-Android.apk" "muslim-todo-list-play.aab#Mihrab-Google-Play.aab" --title "Mihrab $GITHUB_REF_NAME" --notes "$notes"
           fi
 
       # The computer installers stand beside the app, so one release page has every download.
@@ -206,5 +206,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download desktop-updates --repo "$GITHUB_REPOSITORY" --pattern 'Muslim-Activity-*' --dir computer
+          gh release download desktop-updates --repo "$GITHUB_REPOSITORY" --pattern 'Mihrab-*' --dir computer
           gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" computer/* --clobber
