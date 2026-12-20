@@ -288,3 +288,6 @@ jobs:
           gh release upload desktop-updates --repo "$GITHUB_REPOSITORY" latest.json --clobber
           # The same installers under fixed names there: the install page links to them.
           gh release upload desktop-updates --repo "$GITHUB_REPOSITORY" Muslim-Activity-Windows-setup.exe Muslim-Activity-Windows.msi Muslim-Activity-macOS.dmg Muslim-Activity-Linux.AppImage Muslim-Activity-Linux.deb --clobber
+          # And beside the Android app in the latest release, the one people open on GitHub.
+          latest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          gh release upload "$latest" --repo "$GITHUB_REPOSITORY" Muslim-Activity-Windows-setup.exe Muslim-Activity-Windows.msi Muslim-Activity-macOS.dmg Muslim-Activity-Linux.AppImage Muslim-Activity-Linux.deb --clobber
