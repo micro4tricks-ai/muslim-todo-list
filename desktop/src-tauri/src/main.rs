@@ -1,4 +1,4 @@
-// Mihrab for Windows and macOS: the website in its own window (always the latest version,
+// Mihrab for Windows, macOS and Linux: the website in its own window (always the latest version,
 // readable offline through its service worker), a tray icon, start with the computer, and system
 // notifications. Closing the window keeps the app in the tray, so the adhan and reminders still come.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -54,7 +54,12 @@ const PROBE_SHAMELA: &str = "if(location.search.indexOf('probe=')<0)setTimeout(f
 // Live TV: the ad-free stream's address from Aloula, and the stream itself read from the page.
 const PROBE_TV: &str = "if(location.search.indexOf('probe=')<0)setTimeout(function(){var go=function(r){location.href=location.pathname+'?probe='+encodeURIComponent(r)};window.__TAURI__.core.invoke('aloula_live',{channel:7}).then(function(u){return fetch(u).then(function(r){return r.text()})}).then(function(t){go(t.indexOf('#EXTM3U')===0?'tv-ok':'tv-bad')},function(e){go('tv-fail:'+e)})},8000);";
 // Downloads the smallest shelf the way the website does, then reads one of its books from shamela://.
-const PROBE_INSTALL: &str = "if(location.search.indexOf('probe=')<0)setTimeout(function(){var go=function(r){location.href=location.pathname+'?probe='+encodeURIComponent(r)};var base='https://shamela.localhost/';var T=window.__TAURI__.core;T.invoke('shamela_catalog').then(function(c){var s=c.shelves.slice().sort(function(x,y){return x.size-y.size})[0];return T.invoke('shamela_install',{cat:s.id}).then(function(){return fetch(base+'cat-'+s.id+'.json')}).then(function(r){return r.json()}).then(function(l){return fetch(base+'books/'+l[0].slug+'/0.json.gz')}).then(function(r){return r.arrayBuffer()}).then(function(b){return T.invoke('shamela_catalog').then(function(c2){go('installed-'+s.id+'|'+(c2.installed.indexOf(s.id)>=0)+'|bytes-'+b.byteLength)})})}).catch(function(e){go('fail:'+e)})},8000);";
+const PROBE_INSTALL: &str = "if(location.search.indexOf('probe=')<0)setTimeout(function(){var go=function(r){location.href=location.pathname+'?probe='+encodeURIComponent(r)};var base=navigator.userAgent.indexOf('Windows')>=0?'https://shamela.localhost/':'shamela://localhost/';var T=window.__TAURI__.core;T.invoke('shamela_catalog').then(function(c){var s=c.shelves.slice().sort(function(x,y){return x.size-y.size})[0];return T.invoke('shamela_install',{cat:s.id}).then(function(){return fetch(base+'cat-'+s.id+'.json')}).then(function(r){return r.json()}).then(function(l){return fetch(base+'books/'+l[0].slug+'/0.json.gz')}).then(function(r){return r.arrayBuffer()}).then(function(b){return T.invoke('shamela_catalog').then(function(c2){go('installed-'+s.id+'|'+(c2.installed.indexOf(s.id)>=0)+'|bytes-'+b.byteLength)})})}).catch(function(e){go('fail:'+e)})},8000);";
+
+// A recitation starts without a click (the adhan does), and plays on.
+const PROBE_MEDIA: &str = "if(location.search.indexOf('probe=')<0)setTimeout(function(){var go=function(r){location.href=location.pathname+'?probe='+encodeURIComponent(r)};var a=new Audio('sounds/adhan/adhan_azeez.mp3');a.play().then(function(){setTimeout(function(){go(a.currentTime>1?'media-ok':'media-stuck-'+a.currentTime)},6000)},function(e){go('media-fail:'+e)})},8000);";
+// With its window hidden (25 seconds in) the page keeps its time: the longest wait of a one-second timer.
+const PROBE_HIDDEN: &str = "if(location.search.indexOf('probe=')<0){var pT=Date.now(),pM=0,pS=pT;setInterval(function(){var n=Date.now();if(n-pS>30000)pM=Math.max(pM,n-pT);pT=n;if(n-pS>150000)location.href=location.pathname+'?probe='+document.visibilityState+'-'+pM},1000)}";
 
 fn show(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
@@ -65,6 +70,11 @@ fn show(app: &AppHandle) {
 }
 
 fn main() {
+    // NVIDIA's own driver leaves WebKit's window white when it hands frames over as DMA-BUF.
+    #[cfg(target_os = "linux")]
+    if std::path::Path::new("/proc/driver/nvidia/version").exists() && std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    }
     tauri::Builder::default()
         // A second launch brings the open window forward instead of starting another copy.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show(app)))
@@ -98,6 +108,8 @@ fn main() {
                         "shamela" => PROBE_SHAMELA,
                         "install" => PROBE_INSTALL,
                         "tv" => PROBE_TV,
+                        "media" => PROBE_MEDIA,
+                        "hidden" => PROBE_HIDDEN,
                         _ => PROBE_ADBLOCK,
                     })
                     .on_navigation(move |url| {
@@ -120,6 +132,13 @@ fn main() {
                 })
             };
             let _window = builder.build()?;
+            if std::env::var("MUSLIM_PROBE").is_ok_and(|k| k == "hidden") {
+                let w = _window.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(25));
+                    let _ = w.hide();
+                });
+            }
             // A start that never finishes loading (the network not up yet, a stalled request) is tried
             // again, so the window does not sit there unanswering.
             #[cfg(windows)]
