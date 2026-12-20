@@ -6,7 +6,16 @@ import { execSync } from 'node:child_process';
 
 const [,, port, out] = process.argv;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const adb = (cmd) => execSync(`adb ${cmd}`, { encoding: 'utf8' });
+// A lost connection must fail the call, not leave the check waiting for hours.
+const adb = (cmd) => execSync(`adb ${cmd}`, { encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL' });
+// Connect again after a lost connection, and print what the host sees: the device, the emulator, the memory.
+// Restarting adb drops the first page's forward; nothing needs it once the app has been closed.
+const reconnect = (why) => {
+  console.log('adb connection lost:', String(why).slice(0, 300));
+  for (const c of ['adb devices', 'ps -eo pid,stat,etime,pcpu,rss,args | grep -i [q]emu | cut -c1-120', 'free -m', 'adb kill-server', 'adb start-server', 'adb wait-for-device', 'adb devices', 'adb shell uptime']) {
+    try { console.log(`$ ${c}\n${execSync(c, { encoding: 'utf8', timeout: 45000, killSignal: 'SIGKILL' }).trim()}`); } catch (e) { console.log(`$ ${c}\nfailed: ${String(e).slice(0, 200)}`); }
+  }
+};
 
 let targets = [];
 for (let i = 0; i < 40 && !targets.length; i++) {
@@ -34,9 +43,13 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__csp = []
   window.__long = [];
   window.__ac = []; { const A = window.AudioContext; if (A) window.AudioContext = class extends A { constructor(...x) { super(...x); __ac.push(this); } }; }
   try { new PerformanceObserver((l) => l.getEntries().forEach((e) => __long.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ type: 'longtask', buffered: true }); } catch (e) {}` });
+// The first opening is in the phone's own language (the emulator's is English); the checks below
+// look for the Arabic words, so the app is turned to Arabic for them.
+const firstLanguage = await js('document.documentElement.lang');
+await js("localStorage.setItem('noon-sweep-lang', 'ar'); localStorage.setItem('noon-onboarding', '0'); localStorage.setItem('noon-home', '{\"hero\":\"prayer\"}'); true"); // as the language step does: the steps go on
 await send('Page.reload'); await sleep(8000);
 
-const report = {};
+const report = { firstLanguage };
 report.timing = await js(`(() => { const n = performance.getEntriesByType('navigation')[0]; const f = performance.getEntriesByName('first-contentful-paint')[0];
   return { firstPaintMs: f && Math.round(f.startTime), readyMs: Math.round(n.domContentLoadedEventEnd), loadMs: Math.round(n.loadEventEnd) }; })()`);
 await send('Performance.enable');
@@ -146,6 +159,8 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
     t.modeAt = mode;
     if (mode) { await sleep(600); tap(await at('.q-mode.is-main')); await sleep(3000); }
     t.opened = await pageNow();
+    // The whole page shows: its last verse's number is inside the page (the first opening, with the fonts just loaded).
+    t.whole = await js(`(() => { const b = document.querySelector('#mushafBook .mb-slot .mb-text'); const n = [...b.querySelectorAll('.ay-n')].pop(); return Math.round(n.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom); })()`);
     t.layout = await js(`(() => { const s = document.querySelector('#mushafBook .mb-stage'); const p = document.querySelector('#mushafBook .mb-slot .mb-page:last-child'); const b = document.querySelector('#mushafBook .mb-bar');
       const r = (n) => n ? [Math.round(n.getBoundingClientRect().left), Math.round(n.getBoundingClientRect().top), Math.round(n.getBoundingClientRect().width), Math.round(n.getBoundingClientRect().height)] : null;
       const hit = p ? document.elementFromPoint(innerWidth / 2, innerHeight / 2) : null;
@@ -158,8 +173,12 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
     adb(`shell input swipe ${Math.round(w * 0.15)} ${Math.round(h * 0.5)} ${Math.round(w * 0.85)} ${Math.round(h * 0.5)} 350`); await sleep(1500);
     t.steps.push(['drag right', await pageNow()]);
     if (String(await pageNow()) === String(p0)) t.dragAgain = await (async () => { adb(`shell input swipe ${Math.round(w * 0.2)} ${Math.round(h * 0.45)} ${Math.round(w * 0.8)} ${Math.round(h * 0.45)} 500`); await sleep(1500); return pageNow(); })();
-    const next = await at('#mushafBook .mb-bar button', 'التالية');
-    if (next) { tap(next); await sleep(1500); }
+    // A touch in the middle shows the bars; the index goes to the page after this one.
+    const bars = () => js("document.getElementById('mushafBook').classList.contains('mu-on')");
+    await sleep(3000); t.barsLeft = !(await bars());
+    adb(`shell input tap ${Math.round(w * 0.5)} ${Math.round(h * 0.5)}`); await sleep(900); t.barsShown = await bars();
+    const next = await at('#mushafBook [data-mu="index"]');
+    if (next) { tap(next); await sleep(900); await js(`(() => { const f = document.querySelector('#mushafBook .mu-go'); f.querySelector('input').value = String(window.noonMushafBook.page() + 1); f.requestSubmit(); return true; })()`); await sleep(1200); }
     t.steps.push(['tap next', await pageNow(), next]);
     adb(`shell input tap ${Math.round(w * 0.06)} ${Math.round(h * 0.5)}`); await sleep(1500);
     t.steps.push(['tap left edge', await pageNow()]);
@@ -168,17 +187,20 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
     // From inside the scroll reader, its «تقليب الصفحات» chip (2.4.0 shipped with it broken).
     await js('window.noonQuran.openSurah(2); true'); await sleep(3000);
     await sleep(4000); await js("document.querySelectorAll('.toast').forEach((n) => n.remove()); true"); // a passing toast can sit over the chip
-    const chip = await at('#quranReader .qr-tools .qr-chip', 'تقليب الصفحات');
-    // What is under the chip when it is tapped (a card over it would take the tap); one more try if it did not open.
-    if (chip) { t.chipHit = await js(`(() => { const n = document.elementFromPoint(${chip[0]} / devicePixelRatio, ${chip[1]} / devicePixelRatio); return n ? (n.className || n.tagName) + ' ' + (n.textContent || '').trim().slice(0, 20) : null; })()`); tap(chip); await sleep(2500); }
-    if (chip && /closed/.test(await pageNow())) { await sleep(1500); tap(await at('#quranReader .qr-tools .qr-chip', 'تقليب الصفحات') || chip); await sleep(2500); t.chipRetry = true; }
+    // The scrolling reader: its bars, its index, and from there to turning pages.
+    if (!(await js("document.getElementById('quranReader').classList.contains('mu-on')"))) { adb(`shell input tap ${Math.round(w * 0.5)} ${Math.round(h * 0.5)}`); await sleep(900); } // they left by themselves
+    const inReader = await at('#quranReader [data-mu="index"]');
+    if (inReader) { tap(inReader); await sleep(900); }
+    const chip = await at('#quranReader .mu-other', 'تقليب الصفحات');
+    if (chip) { tap(chip); await sleep(2500); }
+    t.readerIndex = !!inReader; t.readerSwitch = !!chip;
     t.fromReader = await pageNow();
     await js('window.noonMushafBook.close(); true'); await sleep(800);
-    // The bottom bar's «الأذكار» brings its section to the top of the screen.
-    await js('scrollTo(0, 0); true'); await sleep(800);
-    const tab = await at('.bnav .bnav-item', 'الأذكار');
+    // «أذكار المساء» on the day's line opens its section at the top of the screen.
+    await js('window.noonUI.home(); true'); await sleep(900); await js('scrollTo(0, 0); true'); await sleep(500);
+    const tab = await at('.day .day-adhkar');
     if (tab) { tap(tab); await sleep(2000); }
-    t.adhkarTop = await js("(() => { const b = document.querySelector('.screen-bar'); return Math.round(document.getElementById('view-adhkar').getBoundingClientRect().top - (b && b.offsetParent ? b.getBoundingClientRect().bottom : 0)); })()");
+    t.adhkarTop = await js("(() => { const b = document.querySelector('.screen-bar'); return Math.round(document.getElementById('view-adhkar').getBoundingClientRect().top - (b && b.offsetParent ? b.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(b, '::after').height) || 0) : 0)); })()");
     // 2.6.0: a section opens as a screen of its own; the phone's back key returns home, and the app stays open.
     t.screenBack = await js("document.body.dataset.screen");
     adb('shell input keyevent BACK'); await sleep(1500);
@@ -204,7 +226,7 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
     if (document.querySelector('.qb:not([hidden])')) open.push('qibla');
     if (document.querySelector('.kh:not([hidden])')) open.push('khatma');
     if (document.querySelector('.br:not([hidden])')) open.push('bookReader');
-    const bar = document.querySelector('.screen-bar'), under = bar && bar.offsetParent ? bar.getBoundingClientRect().bottom : 0;
+    const bar = document.querySelector('.screen-bar'), under = bar && bar.offsetParent ? bar.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(bar, '::after').height) || 0) : 0; // the bar ends with its row of arches
     return { view: v ? v.dataset.view : null, top: v ? Math.round(v.getBoundingClientRect().top - under) : null, open, screen: document.body.dataset.screen };
   })()`);
   const c = { taps: {} };
@@ -216,11 +238,12 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
       localStorage.setItem('noon-sweep-library', JSON.stringify(L)); return true; })()`);
     await send('Page.reload'); await sleep(8000);
     c.shown = await js('window.noonToday ? window.noonToday.cards() : null');
-    c.rendered = await js("[...document.querySelectorAll('.today .td-card')].map((n) => n.dataset.card)");
+    // The day's line holds the prayer, the qibla, the Mushaf and the adhkar; the other cards follow it.
+    c.rendered = await js("[...document.querySelectorAll('.day [data-day], .today .td-card')].map((n) => n.dataset.day || n.dataset.card)");
     await js("scrollTo(0, 0); true"); await sleep(600);
     adb(`exec-out screencap -p > ${out}/4-cards.png`);
     for (const id of ['prayer', 'qibla', 'quran', 'adhkar', 'library', 'hadith', 'book', 'tasbih', 'khatma', 'radio']) {
-      const p = await centre(`.today .td-card[data-card="${id}"]`);
+      const p = await centre(`.day [data-day="${id}"], .today .td-card[data-card="${id}"]`);
       if (!p) { c.taps[id] = 'not shown'; continue; }
       const before = id === 'tasbih' ? await js('window.noonAdhkar.tasbeeh().n') : null;
       await sleep(400); tapAt(p); await sleep(2500);
@@ -249,10 +272,11 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
     // The modern face with its qibla slot (the live needle itself needs a real phone's compass).
     await js(`(() => { const L = JSON.parse(localStorage.getItem('noon-sweep-look') || '{}'); L.face = 'modern'; // its first slot is the qibla by default localStorage.setItem('noon-sweep-look', JSON.stringify(L)); return true; })()`);
     await send('Page.reload'); await sleep(8000);
-    await js("scrollTo(0, 0); true");
-    await sleep(1500);
+    await js("window.noonUI.go('clock'); true"); // the clock's own screen
+    await sleep(1800);
     adb(`exec-out screencap -p > ${out}/6-clock-qibla.png`);
     c.needleLayer = await js("!!document.querySelector('.clock-needles')");
+    await js("window.noonUI.home(); true"); await sleep(500);
   } catch (e) { c.error = String(e.message || e).slice(0, 200); }
   report.cards = c;
   console.log('cards:', JSON.stringify(c));
@@ -611,7 +635,7 @@ report.afterRendererCrash = { appRunning: alive(), page: reopened };
 // A new page each time: forward to the running process and talk to its page once.
 async function freshPage(expression) {
   let p = '';
-  for (let i = 0; i < 5 && !p; i++) { try { p = adb(`shell pidof ${pkg}`).trim().split(/\s+/)[0]; } catch { await sleep(2000); adb('wait-for-device'); } } // adb itself drops a call now and then
+  for (let i = 0; i < 3 && !p; i++) { try { p = adb(`shell pidof ${pkg}`).trim().split(/\s+/)[0]; } catch (e) { reconnect(e); await sleep(2000); } } // adb itself drops a call now and then
   const to = Number(port) + 1;
   adb(`forward tcp:${to} localabstract:webview_devtools_remote_${p}`);
   let t = [];
@@ -671,12 +695,15 @@ if (!(report.soundsKept > 0)) problems.push(`focus sounds were not downloaded an
 if (!report.verseWidget) problems.push('the verse widget got no verse');
 if (!report.qiblaWidget) problems.push('the qibla widget got no direction');
 if (!report.autoCatalog) problems.push('Android Auto got no station list');
+if (report.firstLanguage !== 'en') problems.push(`the first opening on an English phone was in: ${report.firstLanguage}`);
 if (report.clockCore !== 3) problems.push(`clock rules missing in the app: ${report.clockCore}`);
 const mb = report.mushafBook || {};
 if (mb.whole !== true || mb.after !== 4 || !(mb.books >= 100) || mb.rules !== 1) problems.push(`page-turning Mushaf, books or tajweed rules: ${JSON.stringify(report.mushafBook)}`);
 const mt = report.mushafTouch || {}, st = (k) => ((mt.steps || []).find((x) => x[0] === k) || [])[1];
 if (mt.screenBack !== 'adhkar > home' || mt.screenBackAppOpen !== true) problems.push(`the back key on a section's screen: ${mt.screenBack}, app open: ${mt.screenBackAppOpen}`);
 if (!/^\d+$/.test(String(mt.opened)) || Number(st('drag right')) !== Number(mt.opened) + 1 || Number(st('tap next')) !== Number(mt.opened) + 2) problems.push(`page-turning Mushaf by touch: ${JSON.stringify(mt)}`);
+if (!(mt.whole <= 1)) problems.push(`the Mushaf page is cut at its foot by ${mt.whole}px`);
+if (!mt.barsLeft || !mt.barsShown) problems.push(`the Mushaf's bars: left by themselves ${mt.barsLeft}, shown by a touch ${mt.barsShown}`);
 if (!/^\d+$/.test(String(mt.fromReader))) problems.push(`the reader's «تقليب الصفحات» button did not open the page-turning Mushaf: ${mt.fromReader}`);
 const cd = report.cards || {}, tp = cd.taps || {}, near = (x, v) => x && x.view === v && Math.abs(x.top) <= 12, isOpen = (x, id) => x && (x.open || []).includes(id);
 const cardFails = [];

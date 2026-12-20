@@ -132,7 +132,7 @@
         const fast = tomorrow.some((id) => kind(id) === 'fast');
         out.push({
           key: `eve-${dayKey(next)}`, at: at(day, hm(S.time)),
-          title: `${T('غداً')}: ${tomorrow.map(title).join(' · ')}`,
+          title: `${T('غداً')}: ${tomorrow.map(title).join(I.sep)}`,
           body: fast ? `${T('انوِ الصيام من الليل ولا تنسَ السحور.')} ${brief(tomorrow[0])}` : brief(tomorrow[0]),
           hadith: brief(tomorrow[0]), ref: refOf(tomorrow[0]), note: fast ? T('انوِ الصيام من الليل ولا تنسَ السحور.') : '', view: 'calendar'
         });
@@ -186,7 +186,7 @@
   function showCard(r) {
     const open = r.view ? [{ label: T('افتح'), primary: true, run: () => { if (r.key.startsWith('week-') && window.noonReport) window.noonReport.week(); window.noonUI.go(r.view); } }] : [];
     if (!window.noonCard) { toast(`${r.title}. ${r.body}`, r.view ? { label: T('افتح'), run: () => window.noonUI.go(r.view) } : null); return; }
-    window.noonCard.show({ title: r.title, body: r.hadith || r.body, ref: r.hadith ? [r.note, r.ref].filter(Boolean).join(' · ') : '', quran: r.quran, actions: open });
+    window.noonCard.show({ title: r.title, body: r.hadith || r.body, ref: r.hadith ? [r.note, r.ref].filter(Boolean).join(I.sep) : '', quran: r.quran, actions: open });
   }
   // The verse of the day: one of the chosen verses in js/extras-data.js, the same all day.
   function verseOfDay(day) {
@@ -218,6 +218,10 @@
     const card = el('div', 'cal-today');
     const big = el('div', 'cal-today-date');
     big.append(el('b', '', hijriText(h, true)), el('span', '', gregText(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })));
+    if (window.noonDayScene && window.noonAstro && matchMedia('(max-width: 860px)').matches) {
+      const sn = window.noonAstro.snapshot(Date.now());
+      if (sn && sn.moon) { const m = el('span', 'cal-moon'); m.innerHTML = window.noonDayScene.moon(sn.moon.frac); card.append(m); }
+    }
     card.append(big);
     const evs = eventsOn(today), tom = eventsOn(plusDays(today, 1));
     const lines = el('div', 'cal-lines');
@@ -265,7 +269,7 @@
     const soon = h.m === 8 && h.d >= 15;
     if (h.m !== 9 && !soon) return null;
     const box = el('section', 'rm-card');
-    box.append(el('h3', '', h.m === 9 ? `${T('رمضان')} · ${T('اليوم')} ${I.num(h.d)}` : T('رمضان على الأبواب')));
+    box.append(el('h3', '', h.m === 9 ? `${T('رمضان')}${I.sep}${T('اليوم')} ${I.num(h.d)}` : T('رمضان على الأبواب')));
     const tt = times(today);
     if (h.m === 9 && tt) {
       const row = el('div', 'rm-times');
@@ -299,7 +303,7 @@
         grid.append(b);
       });
       const fasted = Object.values(log).filter((v) => v === 'fast').length, owed = Object.values(log).filter((v) => v === 'excused').length;
-      box.append(el('p', 'hint', `${T('صيام الشهر')}: ${I.days(fasted)}${owed ? ` · ${T('للقضاء')}: ${I.num(owed)}` : ''} ${T('(اضغط اليوم مرة لصمتُ، ومرتين لأفطرتُ بعذر)')}`), grid);
+      box.append(el('p', 'hint', `${T('صيام الشهر')}: ${I.days(fasted)}${owed ? `${I.sep}${T('للقضاء')}: ${I.num(owed)}` : ''} ${T('(اضغط اليوم مرة لصمتُ، ومرتين لأفطرتُ بعذر)')}`), grid);
     }
     // A khatma in the month: a juz a day, today's juz matching the day of Ramadan.
     if (h.m === 9 && window.noonQuran && window.noonQuran.openJuz) {
@@ -321,7 +325,7 @@
     const days = ramadanDays(start);
     const A = window.noonAstro, snap = A.snapshot(Date.now());
     const rows = days.map((d, k) => { const t = times(d); return [I.num(k + 1), new Date(d).toLocaleDateString(I.locale, { weekday: 'short', day: 'numeric', month: 'short' }), t ? snap.fmtHM(t.fajr) : '', t ? snap.fmtHM(t.maghrib) : '']; });
-    const title = `${T('إمساكية رمضان')} ${I.num(hijri(start).y)} · ${snap.place.name}`;
+    const title = `${T('إمساكية رمضان')} ${I.num(hijri(start).y)}${I.sep}${snap.place.name}`;
     const tbl = el('table', 'rm-table');
     const hr = el('tr'); [T('اليوم'), T('التاريخ'), T('الإمساك'), T('الإفطار')].forEach((x) => hr.append(el('th', '', x)));
     tbl.append(hr);
@@ -446,7 +450,7 @@
 
   function dayDetails(day) {
     const box = el('div', 'cal-details');
-    box.append(el('h3', '', `${hijriText(hijri(day), true)} · ${gregText(day)}`));
+    box.append(el('h3', '', `${hijriText(hijri(day), true)}${I.sep}${gregText(day)}`));
     const ids = eventsOn(day);
     if (!ids.length) { box.append(el('p', 'hint', T('لا صيام مخصوص ولا مناسبة في هذا اليوم.'))); return box; }
     ids.forEach((id) => {
@@ -554,8 +558,8 @@
     box.replaceChildren();
     box.append(el('b', 'strip-date', hijriText(h, false)));
     const txt = [];
-    if (now.length) txt.push(`${T('اليوم')}: ${now.map(title).join(' · ')}`);
-    if (tom.length) txt.push(`${T('غداً')}: ${tom.map(title).join(' · ')}`);
+    if (now.length) txt.push(`${T('اليوم')}: ${now.map(title).join(I.sep)}`);
+    if (tom.length) txt.push(`${T('غداً')}: ${tom.map(title).join(I.sep)}`);
     box.append(el('span', 'strip-text', txt.join(' — ') || T('التقويم الهجري والمواسم')));
     box.hidden = false;
   }

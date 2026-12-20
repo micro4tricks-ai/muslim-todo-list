@@ -146,7 +146,10 @@
     }
     return files[name];
   }
-  const fontReady = () => (document.fonts && document.fonts.load ? document.fonts.load('30px "Amiri Quran"', 'بِسْمِ').catch(() => {}) : Promise.resolve());
+  // Both fonts of a page: «Amiri Quran» draws the verses, and the spaces between the words come from
+  // «Amiri». A page measured before both are here grows afterwards, and its last line was cut.
+  const fontReady = () => (document.fonts && document.fonts.load
+    ? Promise.all([document.fonts.load('30px "Amiri Quran"', 'بِسْمِ ۝١'), document.fonts.load('30px "Amiri"', 'ا a 1')]).catch(() => {}) : Promise.resolve());
 
   // ---- search ----
   const MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
@@ -223,6 +226,7 @@
     S.lastMode = how;
     save();
   }
+  const colour = () => window.noonMushafUI.theme.now(S.theme); // the page's colour now (js/mushaf-ui.js)
   const isMarked = (i) => S.marks.some((b) => b.i === i);
   function toggleMark(i) {
     if (isMarked(i)) S.marks = S.marks.filter((b) => b.i !== i);
@@ -250,7 +254,7 @@
     dirty = false;
     root.replaceChildren();
     const head = el('div', 'view-head');
-    head.append(el('h2', '', T('المصحف الشريف')), el('span', 'view-sub', `${I.num(114)} ${T('سورة')} · ${I.num(PAGES)} ${I.tp('count', 'صفحة')}`));
+    head.append(el('h2', '', T('المصحف الشريف')), el('span', 'view-sub', `${I.num(114)} ${T('سورة')}${I.sep}${I.num(PAGES)} ${I.tp('count', 'صفحة')}`));
     root.append(head);
 
     // Continue + today's wird.
@@ -284,7 +288,7 @@
     if (S.last) {
       const i = S.last.i;
       cont.append(el('span', 'q-kicker', T('تابع القراءة')), el('b', 'q-big', refText(i)),
-        el('span', 'q-meta', `${T('الجزء')} ${I.num(juzOf(i))} · ${T('صفحة')} ${I.num(pageOf(i))}`),
+        el('span', 'q-meta', `${T('الجزء')} ${I.num(juzOf(i))}${I.sep}${T('صفحة')} ${I.num(pageOf(i))}`),
         button('btn btn-primary', T('متابعة'), () => open(i)));
     } else {
       cont.append(el('span', 'q-kicker', T('ابدأ القراءة')), el('b', 'q-big', I.latin ? 'Al-Fatiha' : 'الفاتحة'),
@@ -311,7 +315,7 @@
     const kh = S.khatma.pages.length;
     wird.append(el('span', 'q-kicker', T('ورد اليوم')),
       el('b', 'q-big', `${I.num(done)} / ${I.num(g)} ${T('صفحات')}`), bar, planDays() >= 1 ? el('span') : goalSel, plan,
-      el('span', 'q-meta', `${T('الختمة الحالية')}: ${I.num(kh)} / ${I.num(PAGES)}${S.khatma.count ? ` · ${T('ختمات مكتملة')}: ${I.num(S.khatma.count)}` : ''}`));
+      el('span', 'q-meta', `${T('الختمة الحالية')}: ${I.num(kh)} / ${I.num(PAGES)}${S.khatma.count ? `${I.sep}${T('ختمات مكتملة')}: ${I.num(S.khatma.count)}` : ''}`));
     top.append(cont, wird);
     root.append(top);
 
@@ -368,6 +372,14 @@
     const list = el('div', 'q-list');
     list.id = 'qList';
     root.append(list);
+    if (matchMedia('(max-width: 860px)').matches) {
+      const book = modes.querySelector('.is-main'), daily = root.querySelector('.daily-card');
+      if (book) cont.after(book);
+      const ways = el('details', 'q-ways');
+      ways.append(el('summary', '', T('الحفظ والختمة الجماعية والمصاحف المترجمة')), modes);
+      wird.after(ways);
+      if (daily) root.append(daily);
+    }
     if (later === true) requestAnimationFrame(() => setTimeout(renderList, 0));
     else renderList();
     // Built before js/mushaf-book.js or js/flipbook.js had loaded: their cards are missing, so build again.
@@ -387,7 +399,7 @@
         const name = el('span', 'q-surah-name');
         name.append(el('b', '', surahName(k)), el('small', '', I.isAr ? s[1] : I.isEn ? s[2] : ''));
         b.append(el('span', 'q-num', I.num(k + 1)), name,
-          el('span', 'q-surah-meta', `${T(s[3] === 'M' ? 'مكية' : 'مدنية')} · ${I.num(s[4])} ${T('آية')}`),
+          el('span', 'q-surah-meta', `${T(s[3] === 'M' ? 'مكية' : 'مدنية')}${I.sep}${I.num(s[4])} ${T('آية')}`),
           el('span', `q-surah-side${I.latin ? ' is-ar' : ''}`, I.latin ? surahNameAr(k) : `${T('صفحة')} ${I.num(pageOf(starts[k]))}`));
         list.append(b);
       });
@@ -401,7 +413,7 @@
         const row = el('div', `kids-row${stars >= 3 ? ' is-done' : ''}`);
         const name = el('div', 'kids-name');
         const a = el('b', '', surahNameAr(k)); a.lang = 'ar';
-        name.append(a, el('small', '', `${I.latin ? (I.surah(k) || M.surahs[k][1]) + ' · ' : ''}${I.num(M.surahs[k][4])} ${T('آية')}`));
+        name.append(a, el('small', '', `${I.latin ? (I.surah(k) || M.surahs[k][1]) + I.sep : ''}${I.num(M.surahs[k][4])} ${T('آية')}`));
         const st = el('span', 'kids-stars', '★'.repeat(stars) + '☆'.repeat(3 - stars));
         st.setAttribute('aria-label', `${I.num(stars)} / ${I.num(3)}`);
         row.append(name, st,
@@ -429,7 +441,7 @@
       S.marks.forEach((m) => {
         const row = el('div', 'q-mark');
         const b = button('q-mark-open', '', () => open(m.i));
-        b.append(el('b', '', refText(m.i)), el('span', '', `${T('صفحة')} ${I.num(pageOf(m.i))} · ${new Date(m.at).toLocaleDateString(I.locale, { day: 'numeric', month: 'short' })}`));
+        b.append(el('b', '', refText(m.i)), el('span', '', `${T('صفحة')} ${I.num(pageOf(m.i))}${I.sep}${new Date(m.at).toLocaleDateString(I.locale, { day: 'numeric', month: 'short' })}`));
         row.append(b, button('link-btn danger', T('إزالة'), () => { toggleMark(m.i); renderList(); }));
         list.append(row);
       });
@@ -455,7 +467,7 @@
     const group = (title, ids) => {
       if (!ids.length) return;
       const k = ids.length % 100;
-      list.append(el('p', 'view-sub q-found-h', `${T(title)} · ${I.num(ids.length)} ${T(k >= 3 && k <= 10 ? 'نتائج' : 'نتيجة')}`));
+      list.append(el('p', 'view-sub q-found-h', `${T(title)}${I.sep}${I.num(ids.length)} ${T(k >= 3 && k <= 10 ? 'نتائج' : 'نتيجة')}`));
       let shown = 0;
       const more = button('btn btn-quiet q-more', T('عرض المزيد'), () => page());
       const page = () => {
@@ -583,10 +595,12 @@
     const themes = el('div', 'qr-row qr-themes');
     themes.append(el('span', '', T('لون الصفحة')));
     [['paper', 'فاتح'], ['sepia', 'ورقي'], ['night', 'ليلي']].forEach(([k, label]) => {
-      const b = button(`qr-theme qr-theme-${k}`, T(label), () => { S.theme = k; box.dataset.theme = k; save(); themes.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
-      b.setAttribute('aria-pressed', String(S.theme === k));
+      const b = button(`qr-theme qr-theme-${k}`, T(label), () => { window.noonMushafUI.theme.choose(); S.theme = k; box.dataset.theme = k; save(); paintThemes(); });
+      b.dataset.theme = k;
       themes.append(b);
     });
+    const paintThemes = () => themes.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.theme === colour())));
+    paintThemes();
     const tj = el('input'); tj.type = 'checkbox'; tj.checked = S.tajweed;
     const legend = el('div', 'qr-legend');
     legend.hidden = !S.tajweed;
@@ -638,18 +652,26 @@
     box.append(top, tools, settings, body, sheet);
     document.body.append(box);
     box.style.setProperty('--qf', S.font + 'px');
-    box.dataset.theme = S.theme;
+    box.dataset.theme = colour();
 
     body.addEventListener('click', (ev) => {
       if (ev.target.closest('.ay-tj')) return rulesClick(ev); // the rules under a verse: highlight, explain
       const a = ev.target.closest('[data-i]');
       // In memorisation mode the first tap only reveals the verse.
       if (a && S.hide && !a.classList.contains('is-shown')) { a.classList.add('is-shown'); return; }
-      if (a) select(Number(a.dataset.i));
       const nav = ev.target.closest('[data-go]');
+      // On a phone the first touch shows the buttons; with them in sight a verse opens, and the space around puts them away.
+      if (R.ui.phone() && !nav) {
+        if (!R.ui.isOn()) { R.ui.show(true); return; }
+        if (!a) { if (sheet.hidden) R.ui.show(false); else unselect(); return; }
+      }
+      if (a) select(Number(a.dataset.i));
       if (nav) renderSurah(Number(nav.dataset.go), null);
     });
     body.addEventListener('scroll', onScroll, { passive: true });
+    let fromY = 0;
+    body.addEventListener('touchstart', (ev) => { fromY = ev.touches[0].clientY; }, { passive: true });
+    body.addEventListener('touchmove', (ev) => { if (R.ui.isOn() && Math.abs(ev.touches[0].clientY - fromY) > 24) R.ui.show(false); }, { passive: true });
     box.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') { if (!sheet.hidden) unselect(); else if (!settings.hidden) settings.hidden = true; else close.click(); }
     });
@@ -659,9 +681,19 @@
       tj.checked = S.tajweed; legend.hidden = !S.tajweed; tjr.checked = !!S.tajRules; qRules.setAttribute('aria-pressed', String(!!S.tajRules)); hide.checked = S.hide; tfSel.value = S.tafsir; tfShow.checked = !!S.inlineTafsir;
       qTafsir.setAttribute('aria-pressed', String(!!S.inlineTafsir)); qTrans.setAttribute('aria-pressed', String(!!S.trans)); qTajweed.setAttribute('aria-pressed', String(!!S.tajweed));
       learn.querySelectorAll('select').forEach((x, k) => { x.value = String(S[['repeat', 'gap', 'rate'][k]]); });
-      box.style.setProperty('--qf', S.font + 'px'); box.dataset.theme = S.theme;
+      box.style.setProperty('--qf', S.font + 'px'); box.dataset.theme = colour(); paintThemes();
     };
-    R = { box, tName, tMeta, settings, body, page, sheet, sheetTitle, acts, tafsir, playBtn, trans, sync };
+    const ui = window.noonMushafUI.dress(box, {
+      tools: settings, onTools: (on) => { settings.hidden = !on; },
+      back: () => close.click(),
+      page: () => pageOf(firstVisible()), title: () => [tName.textContent, tMeta.textContent],
+      go: (i) => (surahOf(i) === cur ? showVerse(i) : renderSurah(surahOf(i), i)),
+      listen: () => playBtn.click(), playing: () => playing >= 0 && !audio.paused,
+      theme: () => box.dataset.theme, setTheme: (k) => { S.theme = k; box.dataset.theme = k; save(); paintThemes(); },
+      closeVerse: () => { if (sheet.hidden) return false; unselect(); return true; },
+      other: ['تقليب الصفحات', toBook]
+    });
+    R = { box, tName, tMeta, settings, body, page, sheet, sheetTitle, acts, tafsir, playBtn, trans, sync, ui };
   }
 
   // at: the verse to show; keep: put it at the top without a flash (after a layout change).
@@ -701,7 +733,7 @@
     const frame = el('div', 'qr-frame');
     frame.append(el('span', 'qr-frame-name', M.surahs[s][0]));
     frame.lang = 'ar';
-    head.append(frame, el('p', 'qr-head-meta', `${I.latin ? `${(I.surah(s) || M.surahs[s][1])} · ${I.isEn ? `${M.surahs[s][2]} · ` : ''}` : ''}${T(M.surahs[s][3] === 'M' ? 'مكية' : 'مدنية')} · ${I.num(count)} ${T('آية')}`));
+    head.append(frame, el('p', 'qr-head-meta', `${I.latin ? `${(I.surah(s) || M.surahs[s][1])}${I.sep}${I.isEn ? `${M.surahs[s][2]}${I.sep}` : ''}` : ''}${T(M.surahs[s][3] === 'M' ? 'مكية' : 'مدنية')}${I.sep}${I.num(count)} ${T('آية')}`));
     frag.append(head);
     if (s !== 0 && s !== 8) {
       const b = el('p', 'qr-basmala', M.basmala);
@@ -840,9 +872,10 @@
     f.append(el('span', '', I.num(p)));
     return f;
   }
+  function showVerse(i) { const n = R.page.querySelector(`[data-i="${i}"]`); if (n) { n.scrollIntoView({ block: 'start' }); flash(n); updateMeta(i); } }
   function flash(node) { node.classList.add('is-flash'); setTimeout(() => node.classList.remove('is-flash'), 1600); }
   function updateMeta(i) {
-    R.tMeta.textContent = `${T('الجزء')} ${I.num(juzOf(i))} · ${T('صفحة')} ${I.num(pageOf(i))}`;
+    R.tMeta.textContent = `${T('الجزء')} ${I.num(juzOf(i))}${I.sep}${T('صفحة')} ${I.num(pageOf(i))}`;
   }
 
   // A page counts as read once it has been on screen for 20 seconds in all,
@@ -939,6 +972,7 @@
       }))
     );
     R.sheet.hidden = false;
+    R.ui.show(false);
   }
   function unselect(keepSheet) {
     const old = R.page.querySelector('.is-sel');
@@ -1144,11 +1178,14 @@
     }
     renderSurah(surahOf(i), i);
     setLast(i);
+    R.ui.show(true, 4000);
+    R.ui.hint();
     R.body.focus({ preventScroll: true }); // keyboard scrolling works straight away
     keepAwake();
   }
   function hide() {
     if (!R || R.box.hidden) return;
+    R.ui.show(false);
     R.box.hidden = true;
     document.body.classList.remove('qr-open');
     if (lock) { lock.release().catch(() => {}); lock = null; }
@@ -1180,10 +1217,10 @@
   const book = {
     load: () => Promise.all([data('uthmani'), S.tajweed ? data('tajweed').catch(() => null) : null, fontReady()]),
     verse, starts, surahOf, ayahOf, pageOf, juzOf, ar, sajda, markPage, setLast: (i) => setLast(i, 'book'),
-    theme: () => S.theme, page: () => S.bookPage || (S.last ? pageOf(S.last.i) : 1),
+    theme: () => colour(), isMarked, toggleMark, marks: () => S.marks, page: () => S.bookPage || (S.last ? pageOf(S.last.i) : 1),
     setPage: (p) => { if (S.bookPage !== p) { S.bookPage = p; save(); } },
     openAt: (i) => open(i),
-    setTheme: (k) => { S.theme = k; save(); },
+    setTheme: (k) => { window.noonMushafUI.theme.choose(); S.theme = k; save(); },
     // The toolbar's switches: the tajweed colours (their text is fetched the first time) and the teaching recitation.
     tajweed: () => !!S.tajweed, legend: TAJWEED,
     setTajweed: async (on) => { if (on) await data('tajweed'); S.tajweed = on; save(); },
@@ -1211,7 +1248,7 @@
     if (S.lastMode === 'book' && window.noonMushafBook) return window.noonMushafBook.open(S.bookPage || pageOf(S.last.i));
     return open(S.last.i);
   }
-  window.noonQuran = { book, open, resume, openSurah: (s) => open(starts[s - 1]), openJuz: (j) => open(M.juz[Math.max(1, Math.min(30, j)) - 1]), progress: () => ({ today: S.today.pages.length, goal: goal() }), openAyah: (s, a) => open(starts[s - 1] + Math.max(0, a - 1)), last: () => (S.last ? { i: S.last.i, mode: S.lastMode || 'scroll', label: S.lastMode === 'book' ? `${T('صفحة')} ${I.num(S.bookPage || pageOf(S.last.i))} · ${surahName(surahOf(S.last.i))}` : refText(S.last.i) } : null), pagesOn: (day) => ((S.log || {})[day] || 0) };
+  window.noonQuran = { book, open, resume, openSurah: (s) => open(starts[s - 1]), openJuz: (j) => open(M.juz[Math.max(1, Math.min(30, j)) - 1]), progress: () => ({ today: S.today.pages.length, goal: goal() }), openAyah: (s, a) => open(starts[s - 1] + Math.max(0, a - 1)), last: () => (S.last ? { i: S.last.i, mode: S.lastMode || 'scroll', label: S.lastMode === 'book' ? `${T('صفحة')} ${I.num(S.bookPage || pageOf(S.last.i))}${I.sep}${surahName(surahOf(S.last.i))}` : refText(S.last.i) } : null), pagesOn: (day) => ((S.log || {})[day] || 0) };
   // Built when first shown, not while the page loads behind another tab. When the page opens on this
   // tab (a wide screen restores the last one), build it now and again once every script has loaded,
   // for the cards of js/mushaf-book.js and js/flipbook.js.

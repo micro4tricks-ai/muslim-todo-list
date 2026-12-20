@@ -6,6 +6,7 @@
   const R = Math.PI / 180;
   let box = null, rose = null, needle = null, info = null, hint = null, enableBtn = null;
   let heading = null, listening = false, aligned = false;
+  let art = null, state = null, silent = false, waitT = 0; // silent: no reading came, so there is no compass here
 
   function place() {
     const s = window.noonAstro && window.noonAstro.snapshot(Date.now());
@@ -36,12 +37,17 @@
     const dial = el('div', 'qb-dial');
     const marks = I.compass;
     let ticks = '';
-    for (let d = 0; d < 360; d += 15) ticks += `<line x1="100" y1="${d % 90 ? 12 : 8}" x2="100" y2="${d % 90 ? 18 : 22}" transform="rotate(${d} 100 100)" />`;
+    for (let d = 0; d < 360; d += 5) ticks += `<line x1="100" y1="14" x2="100" y2="${d % 45 ? (d % 15 ? 17 : 20) : 23}" transform="rotate(${d} 100 100)" />`;
+    const orn = (r) => (window.noonDayScene ? window.noonDayScene.star(100, 100, r) : '');
     dial.innerHTML = `
       <svg class="qb-rose" viewBox="0 0 200 200" aria-hidden="true">
-        <circle cx="100" cy="100" r="94" class="qb-ring"/>
+        <defs><linearGradient id="qbGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F9E5AE"/><stop offset=".4" stop-color="#C08A2E"/><stop offset=".65" stop-color="#F2D08A"/><stop offset="1" stop-color="#96661A"/></linearGradient>
+        <radialGradient id="qbFace" cx=".38" cy=".3"><stop offset="0" stop-color="#23715D"/><stop offset="1" stop-color="#0B352D"/></radialGradient><radialGradient id="qbFaceOn" cx=".38" cy=".3"><stop offset="0" stop-color="#3FA27F"/><stop offset="1" stop-color="#14594B"/></radialGradient></defs>
+        <circle cx="100" cy="100" r="99" class="qb-rim"/>
+        <circle cx="100" cy="100" r="89" class="qb-ring"/>
+        <g class="qb-orn"><path d="${orn(46)}"/><path d="${orn(37)}"/><circle cx="100" cy="100" r="24"/><path d="${orn(22)}"/></g>
         <g class="qb-ticks">${ticks}</g>
-        ${marks.map((m, k) => `<text x="${100 + 64 * Math.sin(k * Math.PI / 2)}" y="${105 - 64 * Math.cos(k * Math.PI / 2)}" class="qb-mark${k === 0 ? ' is-n' : ''}">${m}</text>`).join('')}
+        ${marks.map((m, k) => `<text x="${100 + 68 * Math.sin(k * Math.PI / 2)}" y="${105 - 68 * Math.cos(k * Math.PI / 2)}" class="qb-mark${k === 0 ? ' is-n' : ''}">${m}</text>`).join('')}
         <g class="qb-needle">
           <line x1="100" y1="100" x2="100" y2="36" />
           <g transform="translate(100 30)"><rect x="-11" y="-11" width="22" height="22" rx="3" class="qb-kaaba"/><rect x="-11" y="-5" width="22" height="3.5" class="qb-band"/></g>
@@ -55,9 +61,12 @@
     hint = el('p', 'hint qb-hint');
     enableBtn = button('btn btn-primary', T('تشغيل البوصلة'), enable);
     enableBtn.hidden = !('DeviceOrientationEvent' in window) || !matchMedia('(pointer: coarse)').matches;
-    card.append(head, dial, info, enableBtn, hint,
+    state = el('span', 'qb-state');
+    state.setAttribute('role', 'status');
+    art = el('div', 'qb-art');
+    card.append(head, dial, hint, state, enableBtn, info,
       el('p', 'credit', T('الاتجاه محسوب من موقعك المختار إلى الكعبة المشرفة. أبعد الهاتف عن المعادن والمغناطيس، وحرّكه على شكل رقم ٨ لمعايرة البوصلة.')));
-    box.append(card);
+    box.append(art, card);
     box.addEventListener('click', (ev) => { if (ev.target === box) close(); });
     box.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });
     document.body.append(box);
@@ -69,11 +78,16 @@
     const q = qibla(p.lat, p.lon);
     const deg = Math.round(q.bearing);
     const km = Math.round(q.km).toLocaleString(I.locale);
-    info.textContent = `${p.name}: ${I.num(deg)}° ${T('من الشمال باتجاه عقارب الساعة')} · ${km} ${T('كم إلى مكة المكرمة')}`;
+    info.textContent = `${p.name}: ${I.num(deg)}° ${T('من الشمال باتجاه عقارب الساعة')}${I.sep}${km} ${T('كم إلى مكة المكرمة')}`;
     needle.setAttribute('transform', `rotate(${q.bearing} 100 100)`);
+    hint.classList.toggle('is-long', heading === null || calibrate);
+    state.dataset.kind = heading === null ? (silent ? 'bad' : '') : calibrate ? 'bad' : 'good';
+    state.textContent = heading === null ? (silent ? T('لا توجد بوصلة في هذا الجهاز') : '') : T(calibrate ? 'دقة البوصلة ضعيفة' : 'قراءة البوصلة مستقرة');
     if (heading === null) {
       rose.style.transform = '';
-      hint.textContent = listening ? T('حرّك الهاتف قليلاً لتبدأ البوصلة…') : T('ضع الهاتف مسطّحاً ووجّه أعلاه نحو الشمال؛ السهم يشير إلى القبلة.');
+      box.classList.remove('is-aligned');
+      hint.textContent = silent ? `${T('القبلة في جهة')} ${T(window.noonClockCore.POINTS[window.noonClockCore.compassPoint(q.bearing)])}. ${T('استعن بجهة الشمال من خريطة أو بوصلة أخرى، ووجّه أعلى الهاتف نحوها؛ فيشير السهم إلى القبلة.')}`
+        : listening ? T('حرّك الهاتف قليلاً لتبدأ البوصلة…') : T('ضع الهاتف مسطّحاً ووجّه أعلاه نحو الشمال؛ السهم يشير إلى القبلة.');
       return;
     }
     rose.style.transform = `rotate(${-heading}deg)`;
@@ -105,6 +119,7 @@
     return decl;
   };
   function feed(trueH) {
+    silent = false;
     heading = smooth.push(trueH, performance.now());
     recent.push(trueH);
     if (recent.length > 24) recent.shift();
@@ -124,6 +139,9 @@
   async function startSensor() {
     if (listening) return;
     listening = true;
+    silent = false;
+    clearTimeout(waitT);
+    waitT = setTimeout(() => { if (listening && heading === null) { silent = true; if (box && !box.hidden) draw(); } }, 4000);
     if (NATIVE) {
       try {
         const p = place();
@@ -162,6 +180,7 @@
     draw();
   }
   function stop() {
+    clearTimeout(waitT);
     if (!listening) return;
     removeEventListener('deviceorientationabsolute', onOrient);
     removeEventListener('deviceorientation', onOrient);
@@ -183,6 +202,9 @@
   function open() {
     if (!box) build();
     box.hidden = false;
+    // Behind it, the same view as the home's, at this hour.
+    const snap = window.noonDayScene && window.noonAstro && window.noonAstro.snapshot(Date.now());
+    if (snap) art.innerHTML = window.noonDayScene.draw(snap, { hero: 'clock', id: 'qs' });
     if (listening) enableBtn.hidden = true;
     draw();
     box.querySelector('.btn').focus();

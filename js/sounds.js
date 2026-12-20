@@ -9,7 +9,7 @@
 
   const CATS = [
     ['rain', 'مطر'], ['nature', 'طبيعة'], ['animals', 'حيوانات'], ['places', 'أماكن'], ['things', 'أشياء'], ['noise', 'ضوضاء وموجات'],
-    ['music', 'موسيقاي']
+    ['music', 'أصواتك الخاصة']
   ];
   // [id, Arabic name, category, file, icon]
   const SOUNDS = [
@@ -71,7 +71,7 @@
     fan: 'M8 8c0-4 2-6 4-6-1 3-2 5-4 6zm0 0c4 0 6 2 6 4-3-1-5-2-6-4zm0 0c0 4-2 6-4 6 1-3 2-5 4-6zm0 0c-4 0-6-2-6-4 3 1 5 2 6 4z',
     noise: 'M2 8h1M5 4v8M8 2v12M11 5v6M14 7v2',
     headphones: 'M2 10V8a6 6 0 0 1 12 0v2M2 10h2v4H2zM12 10h2v4h-2z',
-    music: 'M6 12V3l8-2v9M6 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm8-2a2 2 0 1 1-4 0 2 2 0 0 1 4 0z'
+    own: 'M1 4a1 1 0 0 1 1-1h4l1.5 2H14a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1zM5 9v1.5M7 7.5v4M9 8.5v2M11 7.5v4'
   };
   const PRESETS = [
     ['مطر ومدفأة', { 'light-rain': 0.6, campfire: 0.5 }],
@@ -108,7 +108,7 @@
     return order.map((b) => ({ base: b, url: b + byId[id][3] }));
   };
 
-  // ---- my music: the listener's own tracks, played from their device ----
+  // ---- your audio: the listener's own tracks, played from their device ----
   // Nothing is uploaded. A chosen folder is remembered (as a browser file
   // handle) so it only needs a one-click permission on later visits; single
   // files added with the file picker last until the page is closed.
@@ -380,7 +380,7 @@
   async function keepRunning() {
     if (!Phone) return;
     const ids = playing ? Object.keys(S.selected) : [];
-    const text = ids.map(nameOf).join(' · ');
+    const text = ids.map(nameOf).join(I.sep);
     if (text === serviceSig) return;
     serviceSig = text;
     try {
@@ -433,8 +433,8 @@
       status.replaceChildren(`${T('الأصوات غير متاحة في هذه النسخة.')} `, a);
     } else status.textContent = failed.length ? `${T('تعذّر تحميل:')} ${I.list(failed.map(nameOf))}. ${T('تأكد من اتصال الإنترنت أو من وجود مجلد sounds بجانب الصفحة.')}`
       : !ids.length ? T('اختر صوتاً أو مزيجاً جاهزاً')
-      : playing ? ids.map(nameOf).join(' · ') + (loading ? ` — ${T('جارٍ التحميل…')}` : '')
-      : S.sync ? `${ids.map(nameOf).join(' · ')} — ${T('يبدأ مع جلسة التركيز')}` : ids.map(nameOf).join(' · ');
+      : playing ? ids.map(nameOf).join(I.sep) + (loading ? ` — ${T('جارٍ التحميل…')}` : '')
+      : S.sync ? `${ids.map(nameOf).join(I.sep)} — ${T('يبدأ مع جلسة التركيز')}` : ids.map(nameOf).join(I.sep);
     const dockBody = $('dockBody');
     dockBody.hidden = !S.open;
     $('dockToggle').setAttribute('aria-expanded', String(S.open));
@@ -480,7 +480,7 @@
     document.querySelectorAll('.snd.is-music').forEach((el) => el.remove());
     const grid = $('sndGrid');
     for (const [id, m] of music) {
-      const tile = makeTile(id, m.name, 'music');
+      const tile = makeTile(id, m.name, 'own');
       tile.classList.add('is-music');
       grid.append(tile);
     }
@@ -570,12 +570,12 @@
   // Browsers only start audio after a tap; resume on the first one.
   document.addEventListener('pointerdown', () => { if (ac && ac.state === 'suspended') ac.resume(); });
 
-  // ---- my music controls ----
+  // ---- your audio: the controls ----
   const folderBtn = $('musicFolder'), allowBtn = $('musicAllow');
   folderBtn.hidden = !canPickFolder;
   folderBtn.addEventListener('click', async () => {
     try {
-      const dir = await window.showDirectoryPicker({ id: 'noon-music', mode: 'read' });
+      const dir = await window.showDirectoryPicker({ id: 'noon-audio', mode: 'read' });
       musicDir = dir;
       allowBtn.hidden = true;
       try { await idbSet('musicDir', dir); } catch (_) { /* remembered for this visit only */ }

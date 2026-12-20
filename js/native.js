@@ -58,7 +58,7 @@
   async function permit(ask) {
     try {
       let p = await LN.checkPermissions();
-      if (p.display !== 'granted' && ask) p = await LN.requestPermissions();
+      if (p.display !== 'granted' && ask) { try { localStorage.setItem('noon-native-asked', '1'); } catch (_) {} p = await LN.requestPermissions(); }
       return p.display === 'granted';
     } catch (_) { return false; }
   }
@@ -145,7 +145,7 @@
         name: T(NAMES[k]), at: Math.round((midnight + snap.today[k] * 3600e3) / 60000) * 60000, time: snap.fmtHM(snap.today[k])
       })));
     }
-    const data = JSON.stringify({ title: `${place} · ${T('مواقيت الصلاة')}`, next: T('القادمة:'), empty: T('افتح التطبيق لتحديث المواقيت.'), days });
+    const data = JSON.stringify({ title: `${place}${I.sep}${T('مواقيت الصلاة')}`, next: T('القادمة:'), empty: T('افتح التطبيق لتحديث المواقيت.'), days });
     if (data === widgetSig) return;
     widgetSig = data;
     quiet(Widget.update({ data }));
@@ -172,7 +172,7 @@
     if (!q || !Number.isFinite(q.bearing)) return;
     const deg = Math.round(q.bearing);
     const point = CC ? T(CC.POINTS[CC.compassPoint(q.bearing)]) : '';
-    const data = JSON.stringify({ title: T('اتجاه القبلة'), bearing: q.bearing, text: `${I.num(deg)}°${point ? ` · ${point}` : ''}`,
+    const data = JSON.stringify({ title: T('اتجاه القبلة'), bearing: q.bearing, text: `${I.num(deg)}°${point ? `${I.sep}${point}` : ''}`,
       place: A.snapshot(Date.now()).place.name, hint: T('من الشمال مع عقارب الساعة. اضغط للبوصلة.'), north: I.compass[0] });
     if (data === qiblaSig) return;
     qiblaSig = data;
@@ -324,14 +324,16 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) take(); });
   }
 
-  // Ask for notifications once, on the first launch, since prayer alerts are the point.
+  // Ask for notifications once, since prayer alerts are the point: when «Allow» is tapped on the
+  // welcome card, or else when the welcome steps are over, never on top of them by itself.
+  async function askOnce() {
+    let due = false;
+    try { due = localStorage.getItem('noon-native-asked') !== '1' && localStorage.getItem('noon-onboarded') === '1'; } catch (_) {}
+    if (due) await permit(true);
+  }
+  window.addEventListener('noon-onboarded', async () => { await askOnce(); schedulePrayers(true); scheduleSunnah(true); });
   (async () => {
-    let asked = false;
-    try { asked = localStorage.getItem('noon-native-asked') === '1'; } catch (_) {}
-    if (!asked) {
-      try { localStorage.setItem('noon-native-asked', '1'); } catch (_) {}
-      await permit(true);
-    }
+    await askOnce();
     schedulePrayers(true);
     // js/sunnah.js loads after this file.
     setTimeout(() => scheduleSunnah(true), 1500);

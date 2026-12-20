@@ -41,7 +41,7 @@
     const snap = window.noonAstro && window.noonAstro.snapshot(Date.now());
     const box = el('section', 'pr-box');
     const head = el('div', 'view-head');
-    head.append(el('h2', '', T('صلواتي')), el('span', 'view-sub', `${I.num(sc.onTime)} / ${I.num(5)} ${T('في وقتها')} · ${I.num(sc.rak)} / ${I.num(12)} ${T('من الرواتب')}`));
+    head.append(el('h2', '', T('صلواتي')), el('span', 'view-sub', `${I.num(sc.onTime)} / ${I.num(5)} ${T('في وقتها')}${I.sep}${I.num(sc.rak)} / ${I.num(12)} ${T('من الرواتب')}`));
     box.append(head);
     const list = el('div', 'pr-list');
     PRAYERS.forEach(([p, name]) => {
@@ -56,6 +56,8 @@
         b.setAttribute('aria-label', `${T(name)}: ${T(t)}`);
         seg.append(b);
       });
+      const sky = { fajr: 'fajr', dhuhr: 'noon', asr: 'asr', maghrib: 'dusk', isha: 'night' }[p];
+      if (window.noonDayScene && matchMedia('(max-width: 860px)').matches) { const art = el('span', 'day-n-art'); art.innerHTML = window.noonDayScene.niche(sky); row.append(art); }
       row.append(label, seg);
       list.append(row);
     });

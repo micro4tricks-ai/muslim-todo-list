@@ -391,7 +391,7 @@
       p.textContent = text;
       dates.append(p);
     };
-    line(`${s.place.name}${I.rtl ? '، ' : ', '}${s.place.country} · ${T('الساعة الآن')} ${s.timeHere}`, 'pp-here');
+    line(`${s.place.name}${I.rtl ? '، ' : ', '}${s.place.country}${I.sep}${T('الساعة الآن')} ${s.timeHere}`, 'pp-here');
     line(s.hijriFull, 'pp-date');
     if (I.isAr) line(s.dateArFull, 'pp-date');
     line(s.dateEnFull, 'pp-date pp-en', 'ltr');
@@ -409,8 +409,8 @@
     $('ppTimes').replaceChildren(...rows);
     const dl = s.dayLen;
     const dlText = Number.isFinite(dl) ? I.dur(Math.floor(dl), Math.round((dl % 1) * 60)) : '—';
-    $('ppSun').textContent = `${T('الشروق')} ${fmtHM(s.today.sunrise)} · ${T('الغروب')} ${fmtHM(s.today.sunset)} · ${T('طول النهار')} ${dlText}`;
-    $('ppMoon').textContent = `${T('القمر:')} ${s.moon.name} · ${T('الإضاءة')} ${I.pct(Math.round(s.moon.illum * 100))} · ${T('عمره')} ${I.days(Math.floor(s.moon.age))}`;
+    $('ppSun').textContent = `${T('الشروق')} ${fmtHM(s.today.sunrise)}${I.sep}${T('الغروب')} ${fmtHM(s.today.sunset)}${I.sep}${T('طول النهار')} ${dlText}`;
+    $('ppMoon').textContent = `${T('القمر:')} ${s.moon.name}${I.sep}${T('الإضاءة')} ${I.pct(Math.round(s.moon.illum * 100))}${I.sep}${T('عمره')} ${I.days(Math.floor(s.moon.age))}`;
     $('ppMethod').textContent = `${T('طريقة الحساب:')} ${methodName(s.method.ar)}`;
   }
   function openPanel() {

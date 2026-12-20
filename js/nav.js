@@ -1,5 +1,5 @@
 // ---------- Phones and narrow windows: the bottom navigation and the "More" sheet ----------
-// Five places at the thumb (home, Mushaf, Listen, adhkar, more) instead of the grid of ten tabs;
+// Four places at the thumb (my day, Mushaf, Listen, every section) instead of the grid of ten tabs;
 // "More" holds the other sections and tools. The sound bar appears only while a sound plays or
 // when opened from here. Wide screens keep the tabs and show none of this (CSS).
 (() => {
@@ -31,7 +31,7 @@
   const nav = el('nav', 'bnav');
   nav.setAttribute('aria-label', T('التنقل'));
   nav.dir = I.dir;
-  const ITEMS = [['home', 'الرئيسية'], ['quran', 'المصحف'], ['listen', 'استماع'], ['adhkar', 'الأذكار'], ['more', 'المزيد']];
+  const ITEMS = [['home', 'يومي'], ['quran', 'المصحف'], ['listen', 'استماع'], ['more', 'كل الأقسام']];
   ITEMS.forEach(([id, label]) => {
     const b = button('bnav-item', '', () => pick(id));
     b.dataset.to = id;
@@ -59,8 +59,8 @@
   // The bar shows where you are: a section from «المزيد» lights «المزيد», and the sheet marks it too.
   const markCurrent = () => {
     const v = current();
-    mark(['quran', 'listen', 'adhkar'].includes(v) ? v : v === 'tasks' ? 'home' : 'more');
-    grid.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.view === v)));
+    mark(['quran', 'listen'].includes(v) ? v : v === 'tasks' ? 'home' : 'more');
+    grid.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.view === (v === 'todo' ? 'tasks' : v))));
   };
   window.addEventListener('noon-view', markCurrent);
 
@@ -69,24 +69,38 @@
   const sheet = el('div', 'more'); sheet.hidden = true;
   sheet.dir = I.dir;
   sheet.setAttribute('role', 'dialog');
-  sheet.setAttribute('aria-label', T('المزيد'));
-  const grid = el('div', 'more-grid');
-  const SECTIONS = [['tasks', 'المهام'], ['library', 'المكتبة'], ['tools', 'الأدوات'], ['calendar', 'التقويم'], ['habits', 'عادات وصلواتي'], ['notes', 'ملاحظات'], ['cards', 'كروت'], ['report', 'تقرير']];
-  SECTIONS.forEach(([view, label]) => {
-    const b = button('more-item', '', () => { closeSheet(); go(view); });
-    b.dataset.view = view;
-    b.append(tabIcon(view) || svg('more'), el('span', '', T(label)));
-    grid.append(b);
+  sheet.setAttribute('aria-label', T('كل الأقسام'));
+  const grid = el('div', 'more-groups');
+  SVG.full = '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>';
+  // Every section and tool, by what it is for. A name with «!» is a tool opened from here, not a section.
+  const GROUPS = [
+    ['العبادة', [['adhkar', 'الأذكار'], ['habits', 'عادات وصلواتي'], ['!qibla', 'القبلة'], ['calendar', 'التقويم'], ['tools', 'الأدوات'], ['!group', 'تحدٍّ جماعي']]],
+    ['القراءة والحفظ', [['library', 'المكتبة'], ['cards', 'كروت'], ['notes', 'ملاحظات']]],
+    ['المهام والتركيز', [['tasks', 'المهام'], ['!focus', 'الساعة والتركيز'], ['!sounds', 'أصوات التركيز'], ['!full', 'وضع التركيز'], ['!bell', 'تذكيراتي'], ['report', 'تقرير']]],
+    ['التطبيق', [['!gear', 'الإعدادات']]]
+  ];
+  const RUN = {
+    qibla: () => window.noonQibla && window.noonQibla.open(),
+    group: () => window.noonChallenge && window.noonChallenge.open(),
+    focus: () => go('clock'),
+    sounds: () => openSounds(),
+    full: () => window.noonFocusMode && window.noonFocusMode.open(),
+    bell: () => window.noonReminders && window.noonReminders.open(),
+    gear: () => window.noonSettings && window.noonSettings.open()
+  };
+  GROUPS.forEach(([name, items]) => {
+    const g = el('div', 'more-grid');
+    items.forEach(([id, label]) => {
+      const own = id[0] === '!' ? id.slice(1) : '';
+      const b = button('more-item', '', () => { closeSheet(); if (own) RUN[own](); else go(id === 'tasks' ? 'todo' : id); });
+      if (!own) b.dataset.view = id;
+      b.append(own ? svg(own) : tabIcon(id) || svg('more'), el('span', '', T(label)));
+      g.append(b);
+    });
+    grid.append(el('h3', 'more-name', T(name)), g);
   });
-  const tool = (icon, label, run) => { const b = button('more-item', '', () => { closeSheet(); run(); }); b.append(svg(icon), el('span', '', T(label))); grid.append(b); };
-  tool('qibla', 'القبلة', () => { const q = document.getElementById('qiblaBtn'); if (q) q.click(); });
-  tool('group', 'تحدٍّ جماعي', () => window.noonChallenge && window.noonChallenge.open());
-  tool('sounds', 'أصوات التركيز', () => openSounds());
-  tool('focus', 'وضع التركيز', () => window.noonFocusMode && window.noonFocusMode.open());
-  tool('bell', 'تذكيراتي', () => window.noonReminders && window.noonReminders.open());
-  tool('gear', 'الإعدادات', () => window.noonSettings && window.noonSettings.open());
   const grab = el('span', 'more-grab');
-  sheet.append(grab, el('h2', 'more-title', T('المزيد')), grid);
+  sheet.append(grab, el('h2', 'more-title', T('كل الأقسام')), grid);
   document.body.append(veil, sheet);
   markCurrent();
   let sheetOpen = false;
@@ -116,7 +130,7 @@
   mini.append(miniTime, miniNext);
   mini.hidden = true;
   document.body.append(mini);
-  const pane = document.getElementById('clockPane');
+  const pane = document.querySelector('.day-hero') || document.getElementById('clockPane');
   const PHONE = matchMedia('(max-width: 860px)');
   let clockSeen = true, miniTimer = 0;
   function paintMini() {

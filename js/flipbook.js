@@ -117,7 +117,7 @@
       // Several editions of one language: number them (1, 2, …) so the cards are told apart.
       const sameLang = {};
       for (const b of books) (sameLang[b.lang] = sameLang[b.lang] || []).push(b.id);
-      const editionOf = (b) => (kind === 'tr' && sameLang[b.lang].length > 1 ? ` · ${I.num(sameLang[b.lang].indexOf(b.id) + 1)}` : '');
+      const editionOf = (b) => (kind === 'tr' && sameLang[b.lang].length > 1 ? `${I.sep}${I.num(sameLang[b.lang].indexOf(b.id) + 1)}` : '');
       const sec = el('section', 'fb-shelf');
       const shelfCards = [];
       const grid1 = el('div', 'fb-grid');
@@ -498,10 +498,10 @@
       const note = el('input', 'fb-mk-note');
       note.type = 'text'; note.maxLength = 200; note.value = m.note || ''; note.dir = 'auto';
       note.placeholder = T('ملاحظة (اختياري)');
-      note.setAttribute('aria-label', `${T('ملاحظة (اختياري)')} · ${T('صفحة')} ${I.num(m.p)}`);
+      note.setAttribute('aria-label', `${T('ملاحظة (اختياري)')}${I.sep}${T('صفحة')} ${I.num(m.p)}`);
       note.dataset.note = String(m.p);
       note.addEventListener('change', () => { m.note = note.value.trim(); keepMarks(); });
-      const del = button('fb-mk-x', '×', () => { dropMark(B.id, m); keepMarks(); paintMark(); fillPanel(); }, `${T('حذف العلامة')} · ${T('صفحة')} ${I.num(m.p)}`);
+      const del = button('fb-mk-x', '×', () => { dropMark(B.id, m); keepMarks(); paintMark(); fillPanel(); }, `${T('حذف العلامة')}${I.sep}${T('صفحة')} ${I.num(m.p)}`);
       row.append(go, note, del);
       panel.append(row);
     }
@@ -510,7 +510,7 @@
       const ix = quranIndex(Q);
       panel.append(el('h3', '', T('الأجزاء')));
       const jg = el('div', 'fb-ix fb-ix-juz');
-      ix.juz.forEach(({ j, p }) => jg.append(button('fb-ix-j', I.num(j), () => jump(p), `${T('الجزء')} ${I.num(j)} · ${T('صفحة')} ${I.num(p)}`)));
+      ix.juz.forEach(({ j, p }) => jg.append(button('fb-ix-j', I.num(j), () => jump(p), `${T('الجزء')} ${I.num(j)}${I.sep}${T('صفحة')} ${I.num(p)}`)));
       panel.append(jg, el('h3', '', T('السور')));
       const sg = el('div', 'fb-ix');
       ix.surahs.forEach(({ k, p }) => {

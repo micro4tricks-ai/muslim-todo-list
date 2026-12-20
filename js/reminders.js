@@ -44,7 +44,7 @@
   function badge(kind, ref) {
     const r = forRef(kind, ref);
     if (!r) return null;
-    const b = el('span', 'rm-badge', `⏰ ${when(R.nextAt(r, Date.now()))}${r.repeat !== 'none' ? ` · ${repeatText(r)}` : ''}`);
+    const b = el('span', 'rm-badge', `⏰ ${when(R.nextAt(r, Date.now()))}${r.repeat !== 'none' ? `${I.sep}${repeatText(r)}` : ''}`);
     b.title = T('تذكير');
     return b;
   }
@@ -216,7 +216,7 @@
       list.forEach(({ r, t }) => {
         const row = el('div', 'hz-row');
         const txt = el('div', 'hz-text');
-        txt.append(el('b', '', r.title || T(KINDS[r.kind])), el('small', '', [T(KINDS[r.kind]), when(t), repeatText(r)].filter(Boolean).join(' · ')));
+        txt.append(el('b', '', r.title || T(KINDS[r.kind])), el('small', '', [T(KINDS[r.kind]), when(t), repeatText(r)].filter(Boolean).join(I.sep)));
         const acts = el('div', 'rm-row-acts');
         if (r.kind !== 'note') acts.append(button('link-btn', T('افتح'), () => { history.back(); setTimeout(() => openItem(r), 150); }));
         acts.append(button('link-btn', T('تعديل'), () => ask({ id: r.id })), button('link-btn danger', T('حذف'), () => remove(r.id)));
@@ -235,7 +235,7 @@
   function openItem(r) {
     const go = window.noonUI.go;
     if (r.kind === 'task') {
-      go('tasks');
+      go('todo');
       setTimeout(() => flash(document.querySelector(`#list li[data-id="${CSS.escape(r.ref)}"]`)), 250);
     } else if (r.kind === 'card') {
       if (window.noonCards && window.noonCards.open) window.noonCards.open(r.ref); else go('cards');
@@ -285,7 +285,7 @@
     const actions = [];
     if (r.kind !== 'note') actions.push({ label: T('افتح'), primary: true, run: () => openItem(r) });
     if (t !== null) actions.push({ label: T('بعد ١٠ دقائق'), run: () => snoozeIt(r.id) }, { label: T('تم'), primary: r.kind === 'note', run: () => doneIt(r.id) });
-    const kicker = `⏰ ${T(KINDS[r.kind])}${r.repeat !== 'none' ? ` · ${repeatText(r)}` : ''}`;
+    const kicker = `⏰ ${T(KINDS[r.kind])}${r.repeat !== 'none' ? `${I.sep}${repeatText(r)}` : ''}`;
     if (window.noonCard) window.noonCard.show({ kicker, title: r.title || T('تذكير'), body: '', actions });
     else toast(`⏰ ${r.title}`, r.kind !== 'note' ? { label: T('افتح'), run: () => openItem(r) } : null);
   }
@@ -331,7 +331,7 @@
   function plan(from, to) {
     const out = [];
     for (const r of S.items) {
-      for (const t of R.occurrences(r, from, to)) out.push({ rid: r.id, t, kind: r.kind, title: r.title || T('تذكير'), body: `⏰ ${T(KINDS[r.kind])}${r.repeat !== 'none' ? ` · ${repeatText(r)}` : ''}` });
+      for (const t of R.occurrences(r, from, to)) out.push({ rid: r.id, t, kind: r.kind, title: r.title || T('تذكير'), body: `⏰ ${T(KINDS[r.kind])}${r.repeat !== 'none' ? `${I.sep}${repeatText(r)}` : ''}` });
     }
     return out.sort((a, b) => a.t - b.t);
   }

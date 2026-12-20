@@ -5,6 +5,17 @@
   'use strict';
   const { T, I, el, button, load, store, toast } = window.noonUI;
   const X = window.NOON_EXTRAS || { texts: {}, umrah: [], hajj: [], names: [] };
+  // Line drawings for the tools on a phone; wide screens keep the small signs of LIST.
+  const DRAW = {
+    zakat: '<ellipse cx="12" cy="6.5" rx="6.5" ry="2.8"/><path d="M5.5 6.5v5c0 1.5 2.9 2.8 6.5 2.8s6.5-1.3 6.5-2.8v-5M5.5 11.5v5c0 1.5 2.9 2.8 6.5 2.8s6.5-1.3 6.5-2.8v-5"/>',
+    umrah: '<path d="M5 7l7-2.5L19 7v12l-7 1.5L5 19zM5 10.5l7-1.8 7 1.8M12 4.5v4.2M14 20v-5h3v4.5"/>',
+    hajj: '<path d="M2.5 19L9 7l4 7 2.5-4L21.5 19zM9 7V3.5M7.4 10l1.6 1.4 1.8-1.2"/>',
+    names: '<path d="M12 3l2.2 3.6 4.2-1-1 4.2L21 12l-3.6 2.2 1 4.2-4.2-1L12 21l-2.2-3.6-4.2 1 1-4.2L3 12l3.6-2.2-1-4.2 4.2 1z"/><circle cx="12" cy="12" r="3"/>',
+    istikhara: '<path d="M11 20c-4-1-6.500-4-6.500-8V8.500c0-1.600 2.200-1.600 2.200 0V12M6.700 11V5.500c0-1.600 2.200-1.600 2.200 0V11l2.100 3M13 20c4-1 6.500-4 6.500-8V8.500c0-1.600-2.200-1.600-2.200 0V12M17.300 11V5.500c0-1.600-2.200-1.600-2.200 0V11L13 14"/>',
+    mosques: '<path d="M4 20v-7h12v7M5 13c0-3.500 3-4.500 5-6.500 2 2 5 3 5 6.500M10 6.500V4M8.500 20v-3a1.500 1.500 0 0 1 3 0v3M19 20V9.500l1-2.500 1 2.500V20M3 20h19"/>',
+    convert: '<rect x="4" y="5.500" width="16" height="14" rx="2"/><path d="M4 9.500h16M8 3.500v4M16 3.500v4M8.500 14.500h6.500l-2-2M15.500 16.500H9l2 2"/>',
+    backup: '<path d="M7 18a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 8.500 4.800 4.800 0 0 1 17.500 18M12 20v-8M9 14.500l3-3 3 3"/>'
+  };
   const LIST = [
     ['zakat', '٪', 'حاسبة الزكاة', 'Zakat calculator'],
     ['umrah', '🕋', 'دليل العمرة', 'Umrah guide'],
@@ -87,7 +98,7 @@
       out.replaceChildren();
       if (!nisab) { out.append(el('p', 'hint', T('اكتب سعر جرام الذهب (أو الفضة) ليُحسب النصاب.'))); }
       else {
-        out.append(el('p', '', `${T('النصاب')}: ${money(nisab)} · ${T('المجموع الخاضع للزكاة')}: ${money(Math.max(0, total))}`));
+        out.append(el('p', '', `${T('النصاب')}: ${money(nisab)}${I.sep}${T('المجموع الخاضع للزكاة')}: ${money(Math.max(0, total))}`));
         if (total >= nisab) out.append(el('p', 'zk-due', `${T('الزكاة الواجبة')}: ${money(total * 0.025)}`), el('p', 'hint', T('إن مرّ على بلوغ المال النصاب حولٌ قمري كامل.')));
         else out.append(el('p', 'zk-none', T('المال لم يبلغ النصاب، فلا زكاة فيه.')));
       }
@@ -338,7 +349,9 @@
     const grid = el('div', 'tool-grid');
     LIST.forEach(([k, icon, ar, en]) => {
       const b = button('tool-btn', '', () => open(k));
-      b.append(el('span', 'tool-icon', icon), el('span', '', I.pair(ar, en)));
+      const pic = el('span', 'tool-icon', icon);
+      if (DRAW[k] && matchMedia('(max-width: 860px)').matches) pic.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${DRAW[k]}</svg>`;
+      b.append(pic, el('span', '', I.pair(ar, en)));
       grid.append(b);
     });
     view.append(h, grid);

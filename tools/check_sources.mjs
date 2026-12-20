@@ -26,7 +26,16 @@ async function check(name, feeds, fallback, run, minor = false) {
   results.push({ name, feeds, fallback, ok: !!r.ok, minor, note: r.note || '' });
   console.log(`${r.ok ? 'OK  ' : minor ? 'WARN' : 'DOWN'} ${name} — ${r.note || ''}`);
 }
-const playlist = async (url) => { const r = await get(url, { text: true }); return r.ok && String(r.body).trimStart().startsWith('#EXTM3U'); };
+// A playlist that answers may still have nothing behind it: follow it to its newest piece and ask for that.
+const playlist = async (url, depth = 0) => {
+  const r = await get(url, { text: true });
+  const text = String(r.body || '');
+  if (!r.ok || !text.trimStart().startsWith('#EXTM3U')) return false;
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  if (!lines.length) return false;
+  if (/#EXT-X-STREAM-INF/.test(text)) return depth < 2 && playlist(new URL(lines[0], url).href, depth + 1);
+  return audio(new URL(lines[lines.length - 1], url).href);
+};
 const audio = async (url) => (await get(url, { range: true })).ok;
 const firstOk = async (urls, test) => { for (const u of urls) if (await test(u)) return u; return null; };
 

@@ -156,8 +156,9 @@
     const q = Q();
     const first = C.pageRange(M.pages, TOTAL, pages[0])[0];
     B.title.textContent = I.surah(q.surahOf(first)) || (I.latin ? M.surahs[q.surahOf(first)][1] : M.surahs[q.surahOf(first)][0].replace(/^سُورَةُ\s*/, ''));
-    B.meta.textContent = `${T('الجزء')} ${I.num(q.juzOf(first))} · ${T('صفحة')} ${I.num(pages[0])}${pages[1] && pages[1] !== pages[0] ? `–${I.num(pages[1])}` : ''}`;
+    B.meta.textContent = `${T('الجزء')} ${I.num(q.juzOf(first))}${I.sep}${T('صفحة')} ${I.num(pages[0])}${pages[1] && pages[1] !== pages[0] ? `–${I.num(pages[1])}` : ''}`;
     paint();
+    if (B.ui.isOn()) B.ui.sync();
     placeSides(w, h);
     B.prev.disabled = page <= 1;
     B.next.disabled = two ? C.spread(page, PAGES)[1] >= PAGES : page >= PAGES;
@@ -358,6 +359,7 @@
     if (!drag.on) {
       if (Math.abs(dx) < 8 || Math.abs(dy) > Math.abs(dx)) { if (Math.abs(dy) > 12) drag = null; return; }
       drag.on = true;
+      if (B.ui.isOn()) B.ui.show(false);
       try { B.stage.setPointerCapture(ev.pointerId); } catch (_) {}
     }
     drag.dx = dx;
@@ -420,6 +422,16 @@
     // Two pages: the outer edge of each page; one page: a quarter of the screen.
     const r = (two ? B.book : B.stage).getBoundingClientRect(), edge = two ? 0.1 : 0.25;
     const x = (ev.clientX - r.left) / r.width;
+    // On a phone, with the buttons showing: a verse opens; anywhere else puts them away. Hidden: the
+    // edges turn the page and the middle shows them.
+    if (B.ui.phone()) {
+      const v = ev.target.closest && ev.target.closest('.ay');
+      if (!B.sheet.hidden) closeVerse();
+      else if (B.ui.isOn()) { B.ui.show(false); if (v && x >= edge && x <= 1 - edge) openVerse(Number(v.dataset.i)); } else if (x < edge) turn(1);
+      else if (x > 1 - edge) turn(-1);
+      else B.ui.show(true);
+      return;
+    }
     if (x < edge) turn(1);
     else if (x > 1 - edge) turn(-1);
     else {
@@ -578,6 +590,16 @@
     box.append(top, tools, legend, go, stage, cap, bar, sheet, measure);
     document.body.append(box);
 
+    const ui = window.noonMushafUI.dress(box, {
+      tools, back: () => close.click(),
+      page: () => page, title: () => [title.textContent, meta.textContent],
+      go: (i) => show(Q().pageOf(i)), listen: () => listenClick(), playing: () => Q().playing() >= 0,
+      theme: () => Q().theme(), setTheme: (k) => { Q().setTheme(k); box.dataset.theme = k; syncTools(); },
+      closeVerse: () => { if (sheet.hidden) return false; closeVerse(); return true; },
+      other: ['القراءة بالتمرير', () => { const i = C.pageRange(M.pages, TOTAL, page)[0]; hide(true); Q().openAt(i); }]
+    });
+    if (ui.phone()) tools.append(legend); // the key to the colours, with the switch that shows them
+
     stage.addEventListener('pointerdown', onDown);
     stage.addEventListener('pointermove', onMove);
     stage.addEventListener('pointerup', onUp);
@@ -595,9 +617,16 @@
       else if (ev.key === 'Escape' && !sheet.hidden) closeVerse();
       else if (ev.key === 'Escape') { if (!go.hidden) { go.hidden = true; goBtn.setAttribute('aria-pressed', 'false'); } else close.click(); }
     });
+    // A font that arrives later (a slow first visit) changes the width of the words: measure again.
+    if (document.fonts && document.fonts.addEventListener) {
+      document.fonts.addEventListener('loadingdone', (ev) => {
+        if (B.box.hidden || busy || drag || !B.book.querySelector('.mb-page') || !(ev.fontfaces || []).some((f) => /Amiri/.test(f.family))) return;
+        made.clear(); show(page);
+      });
+    }
     let rz = 0;
     addEventListener('resize', () => { if (B.box.hidden) return; clearTimeout(rz); rz = setTimeout(() => { made.clear(); show(page); }, 150); });
-    B = { box, stage, book, measure, title, meta, go, prev, next, listen, muallim, tajweed, themeBtn, legend, goBtn, tSel, cap, sheet, sideL, sideR, rSel, sTaf, sTr };
+    B = { box, stage, book, measure, title, meta, go, prev, next, listen, muallim, tajweed, themeBtn, legend, goBtn, tSel, cap, sheet, sideL, sideR, rSel, sTaf, sTr, ui };
   }
 
   // ---- the toolbar ----
@@ -801,12 +830,15 @@
     syncTools();
     made.clear();
     show(p || Q().page());
+    B.ui.show(true, 4000);
+    B.ui.hint();
     B.box.tabIndex = -1;
     B.box.focus({ preventScroll: true });
     try { if ('wakeLock' in navigator && !lock) lock = await navigator.wakeLock.request('screen'); } catch (_) {}
   }
   function hide(keepBody) {
     if (!B || B.box.hidden) return;
+    B.ui.show(false);
     B.box.hidden = true;
     if (Q().playing() >= 0) Q().pause(); // the recitation follows the pages, so it stops with them
     reciting = -1;

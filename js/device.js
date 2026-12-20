@@ -60,6 +60,8 @@
   const NUDGE = 'noon-device-nudge';
   refresh().then((s) => {
     if (!s || ok()) return;
+    // Not over the first-run steps: the adhan step there has this same setting.
+    try { if (localStorage.getItem('noon-onboarded') !== '1') return; } catch (_) {}
     let last = 0;
     try { last = Number(localStorage.getItem(NUDGE)) || 0; } catch (_) {}
     if (Date.now() - last < 3 * 864e5) return;

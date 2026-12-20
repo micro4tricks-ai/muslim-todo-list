@@ -68,7 +68,7 @@
     const intro = el('div', 'lib-about');
     intro.append(el('p', '', T('كتب المتقدّمين من المكتبة الشاملة: لمؤلفين توفّوا قبل سنة ١٣٥٠هـ، بنص المؤلف وحده دون حواشي المحققين ومقدماتهم. حمِّل القسم الذي تريده مرة واحدة، ثم اقرأ كتبه وابحث فيها دون إنترنت.')));
     const total = shelves.reduce((a, s) => a + s.size, 0);
-    if (shelves.length) intro.append(el('p', 'hint', `${I.num(shelves.length)} ${T('قسماً')} · ${I.num(shelves.reduce((a, s) => a + s.books, 0))} ${T('كتاباً')} · ${sizeText(total)}`));
+    if (shelves.length) intro.append(el('p', 'hint', `${I.num(shelves.length)} ${T('قسماً')}${I.sep}${I.num(shelves.reduce((a, s) => a + s.books, 0))} ${T('كتاباً')}${I.sep}${sizeText(total)}`));
     root.append(intro);
     const box = el('div', 'sh-list');
     root.append(box);
@@ -120,9 +120,9 @@
         const d = box.querySelector(`[data-shelf="${b.cat}"]`);
         if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
       });
-      c.append(el('b', '', b.ar), el('span', '', [b.author, deathText(b.death)].filter(Boolean).join(' · ')));
+      c.append(el('b', '', b.ar), el('span', '', [b.author, deathText(b.death)].filter(Boolean).join(I.sep)));
       if (b.edition) c.append(el('span', 'lib-edition', editionText(b.edition)));
-      c.append(el('small', '', b.away ? `${I.num(b.pages)} ${T('صفحة')} · ${T('يحتاج تحميل القسم')}` : `${I.num(b.pages)} ${T('صفحة')}`));
+      c.append(el('small', '', b.away ? `${I.num(b.pages)} ${T('صفحة')}${I.sep}${T('يحتاج تحميل القسم')}` : `${I.num(b.pages)} ${T('صفحة')}`));
       return c;
     }
     function shelf(s) {
@@ -130,7 +130,7 @@
       const d = el('details', 'lib-shelf');
       d.dataset.shelf = String(s.id);
       const sum = el('summary');
-      sum.append(el('b', '', s.name), el('span', 'hint', `${I.num(s.books)} ${T('كتاباً')} · ${sizeText(s.size)}${has ? ` · ${T('على جهازك')}` : ''}`));
+      sum.append(el('b', '', s.name), el('span', 'hint', `${I.num(s.books)} ${T('كتاباً')}${I.sep}${sizeText(s.size)}${has ? `${I.sep}${T('على جهازك')}` : ''}`));
       d.append(sum);
       const acts = el('div', 'hadith-acts');
       const prog = el('p', 'hint sh-prog');

@@ -156,7 +156,7 @@
 
   function renderHome() {
     const head = el('div', 'view-head');
-    head.append(el('h2', '', T('المكتبة')), el('span', 'view-sub', SHELF.books.length ? `${T('الكتب الستة وموطأ مالك')} · ${I.num(SHELF.books.length)} ${T('كتاباً كاملاً')}` : T('الكتب الستة وموطأ مالك')));
+    head.append(el('h2', '', T('المكتبة')), el('span', 'view-sub', SHELF.books.length ? `${T('الكتب الستة وموطأ مالك')}${I.sep}${I.num(SHELF.books.length)} ${T('كتاباً كاملاً')}` : T('الكتب الستة وموطأ مالك')));
     root.append(head);
     renderFinder();
     const salah = button('lib-salah', '', () => go({ name: 'salah' }));
@@ -184,7 +184,7 @@
       const c = button('lib-book', '', () => go({ name: 'book', book: b.id }));
       c.dataset.book = b.id;
       c.append(el('b', '', bookName(b)), el('span', '', I.ref(b, 'authorAr', 'authorEn')),
-        el('small', '', `${b.count.toLocaleString(I.locale)} ${T('حديث')} · ${I.num(b.sections.length)} ${T(b.id === 'ahmad' ? 'مسنداً' : 'كتاباً')}`));
+        el('small', '', `${b.count.toLocaleString(I.locale)} ${T('حديث')}${I.sep}${I.num(b.sections.length)} ${T(b.id === 'ahmad' ? 'مسنداً' : 'كتاباً')}`));
       const place = S.books && S.books[`h:${b.id}`];
       if (place && place.label) c.append(el('small', 'lib-at', `${T('وقفت عند')} ${place.label}`));
       grid.append(c);
@@ -217,7 +217,7 @@
       const place = S.books && S.books[`h:${b.id}`];
       const about = el('div', 'lib-about');
       about.append(el('p', '', `${T('المؤلف')}: ${I.ref(b, 'authorAr', 'authorEn')}`),
-        el('p', 'hint', `${b.count.toLocaleString(I.locale)} ${T('حديث')} · ${I.num(b.sections.length)} ${T(b.id === 'ahmad' ? 'مسنداً' : 'كتاباً')}${place && place.label ? ` · ${T('وقفت عند')} ${place.label}` : ''}`));
+        el('p', 'hint', `${b.count.toLocaleString(I.locale)} ${T('حديث')}${I.sep}${I.num(b.sections.length)} ${T(b.id === 'ahmad' ? 'مسنداً' : 'كتاباً')}${place && place.label ? `${I.sep}${T('وقفت عند')} ${place.label}` : ''}`));
       const acts = el('div', 'hadith-acts');
       acts.append(button('btn btn-primary', T(place ? 'تابع القراءة' : 'ابدأ القراءة'), () => window.noonBookReader.open(`h:${b.id}`, place ? { resume: true } : { f: 0 })));
       about.append(acts);
@@ -434,7 +434,7 @@
         out.push(acts);
         return out;
       },
-      plain: (pg) => { const g = (pg[4] && pg[4].g) || []; return g.length ? g.map((x) => `${SCHOLARS[x.name] || x.name}: ${gradeText(x.grade)}`).join(' · ') : ''; },
+      plain: (pg) => { const g = (pg[4] && pg[4].g) || []; return g.length ? g.map((x) => `${SCHOLARS[x.name] || x.name}: ${gradeText(x.grade)}`).join(I.sep) : ''; },
       urls(f) {
         const sec = b.sections[parts[f].k][0];
         if (b.src === 'ab') return [`${AB}${b.path}.json`];
@@ -586,10 +586,10 @@
     // In «تابع القراءة» a book opens where it was left; elsewhere on its page (contents, search).
     const c = button('lib-book lib-full', '', () => (withPlace && S.books && S.books[b.slug] ? read({ slug: b.slug, resume: true }) : go({ name: 'shelf', slug: b.slug })));
     c.dataset.cat = b.cat;
-    const by = [I.ref(b, 'author', 'authorEn'), deathText(b.death)].filter(Boolean).join(' · ');
+    const by = [I.ref(b, 'author', 'authorEn'), deathText(b.death)].filter(Boolean).join(I.sep);
     c.append(el('b', '', I.pick(b)), el('span', '', by));
     const place = S.books && S.books[b.slug];
-    c.append(el('small', '', withPlace && place && place.label ? place.label : b.pages ? `${I.num(b.pages)} ${T('صفحة')} · ${sizeText(b.size)}` : bookShelfName(b)));
+    c.append(el('small', '', withPlace && place && place.label ? place.label : b.pages ? `${I.num(b.pages)} ${T('صفحة')}${I.sep}${sizeText(b.size)}` : bookShelfName(b)));
     return c;
   }
   // The shelf a book sits on: Shamela's on this device, or the website's own.
@@ -620,7 +620,7 @@
       p.append(`${T('القسم')}: `, button('link-btn', shelfName, () => go(b.shamela && window.noonShamela ? { name: 'shamela', shelf: b.cat } : { name: 'home' })));
       card.append(p);
     }
-    card.append(el('p', 'hint', `${T('من المكتبة الشاملة، بنص المؤلف دون حواشي المحقق.')} ${I.num(b.pages)} ${T('صفحة')} · ${sizeText(b.size)}`));
+    card.append(el('p', 'hint', `${T('من المكتبة الشاملة، بنص المؤلف دون حواشي المحقق.')} ${I.num(b.pages)} ${T('صفحة')}${I.sep}${sizeText(b.size)}`));
     const place = S.books && S.books[b.slug];
     const acts = el('div', 'hadith-acts');
     acts.append(button('btn btn-primary', T(place ? 'تابع القراءة' : 'ابدأ القراءة'), () => read(place ? { slug: b.slug, resume: true } : { slug: b.slug, f: 0 })));
@@ -697,7 +697,7 @@
       tocBox.append(d);
     });
   }
-  const pageLabel = (pg) => (pg[2] ? `${pg[1] ? `${I.tp('page', 'ج')} ${I.num(pg[1])} · ` : ''}${I.tp('page', 'ص')} ${I.num(pg[2])}` : '');
+  const pageLabel = (pg) => (pg[2] ? `${pg[1] ? `${I.tp('page', 'ج')} ${I.num(pg[1])}${I.sep}` : ''}${I.tp('page', 'ص')} ${I.num(pg[2])}` : '');
 
   // A part of a book: its pages, with headings, and the way to the next part.
   async function renderRead() {
@@ -751,7 +751,7 @@
       if (!at) return;
       const pg = pages.find((x) => String(x[0]) === at.dataset.page);
       S.books = S.books || {};
-      S.books[b.slug] = { f, p: pg[0], at: Date.now(), label: `${T('الجزء')} ${I.num(f + 1)}${pageLabel(pg) ? ` · ${pageLabel(pg)}` : ''}` };
+      S.books[b.slug] = { f, p: pg[0], at: Date.now(), label: `${T('الجزء')} ${I.num(f + 1)}${pageLabel(pg) ? `${I.sep}${pageLabel(pg)}` : ''}` };
       save();
     };
     let t = 0;

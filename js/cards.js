@@ -60,7 +60,7 @@
       const card = el('div', 'deck');
       card.dataset.look = lookOf(d);
       const title = button('deck-open', '', () => { screen = { name: 'deck', id: d.id }; render(); });
-      title.append(el('span', 'deck-name', d.name), el('span', 'deck-meta', `${I.num(all.length)} ${T('كارت')} · ${I.num(learned)} ${T('محفوظ')}`));
+      title.append(el('span', 'deck-name', d.name), el('span', 'deck-meta', `${I.num(all.length)} ${T('كارت')}${I.sep}${I.num(learned)} ${T('محفوظ')}`));
       const bar = el('div', 'deck-bar');
       const fill = el('span');
       fill.style.width = all.length ? `${Math.round((learned / all.length) * 100)}%` : '0';
@@ -162,7 +162,7 @@
       const RM = window.noonReminders;
       const rmBadge = RM && RM.badge('card', c.id);
       if (rmBadge) txt.append(rmBadge);
-      const meta = el('span', 'card-box', `${T('صندوق')} ${I.num(c.box)} · ${c.due <= today() ? T('للمراجعة اليوم') : `${T('المراجعة')} ${dateLabel(c.due)}`}`);
+      const meta = el('span', 'card-box', `${T('صندوق')} ${I.num(c.box)}${I.sep}${c.due <= today() ? T('للمراجعة اليوم') : `${T('المراجعة')} ${dateLabel(c.due)}`}`);
       let armed = null;
       const del = button('link-btn danger', T('حذف'), () => {
         if (!armed) { del.textContent = T('تأكيد الحذف'); armed = setTimeout(() => { armed = null; del.textContent = T('حذف'); }, 3000); return; }
