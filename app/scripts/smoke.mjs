@@ -200,7 +200,7 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
     await js('window.noonUI.home(); true'); await sleep(900); await js('scrollTo(0, 0); true'); await sleep(500);
     const tab = await at('.day .day-adhkar');
     if (tab) { tap(tab); await sleep(2000); }
-    t.adhkarTop = await js("(() => { const b = document.querySelector('.screen-bar'); return Math.round(document.getElementById('view-adhkar').getBoundingClientRect().top - (b && b.offsetParent ? b.getBoundingClientRect().bottom : 0)); })()");
+    t.adhkarTop = await js("(() => { const b = document.querySelector('.screen-bar'); return Math.round(document.getElementById('view-adhkar').getBoundingClientRect().top - (b && b.offsetParent ? b.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(b, '::after').height) || 0) : 0)); })()");
     // 2.6.0: a section opens as a screen of its own; the phone's back key returns home, and the app stays open.
     t.screenBack = await js("document.body.dataset.screen");
     adb('shell input keyevent BACK'); await sleep(1500);
@@ -226,7 +226,7 @@ console.log('page-turning Mushaf:', JSON.stringify(report.mushafBook));
     if (document.querySelector('.qb:not([hidden])')) open.push('qibla');
     if (document.querySelector('.kh:not([hidden])')) open.push('khatma');
     if (document.querySelector('.br:not([hidden])')) open.push('bookReader');
-    const bar = document.querySelector('.screen-bar'), under = bar && bar.offsetParent ? bar.getBoundingClientRect().bottom : 0;
+    const bar = document.querySelector('.screen-bar'), under = bar && bar.offsetParent ? bar.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(bar, '::after').height) || 0) : 0; // the bar ends with its row of arches
     return { view: v ? v.dataset.view : null, top: v ? Math.round(v.getBoundingClientRect().top - under) : null, open, screen: document.body.dataset.screen };
   })()`);
   const c = { taps: {} };
