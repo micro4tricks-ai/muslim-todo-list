@@ -1,4 +1,4 @@
-# Builds the desktop app (desktop/, Tauri) for Windows and macOS. Run it by hand to get the
+# Builds the desktop app (desktop/, Tauri) for Windows, macOS and Linux. Run it by hand to get the
 # installers as artifacts; a desktop-v* tag also publishes them in a release of their own, never
 # marked "latest" (the website reads the latest release for the Android app and its version).
 name: Desktop app
@@ -21,6 +21,9 @@ jobs:
             args: ''
           - os: macos-15
             args: '--target universal-apple-darwin'
+          # The oldest Ubuntu with WebKitGTK 4.1: what is built there also runs on every later system.
+          - os: ubuntu-22.04
+            args: ''
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -38,6 +41,14 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
           if [ "$RUNNER_OS" = macOS ]; then rustup target add aarch64-apple-darwin x86_64-apple-darwin; fi
+
+      - name: System packages (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libunwind-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf file xdg-utils \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-tools libgstreamer-plugins-base1.0-dev \
+            squashfs-tools binutils xvfb dbus-x11 openbox imagemagick fonts-noto-core
 
       - name: Icons (desktop/icon.svg)
         run: |
@@ -68,6 +79,11 @@ jobs:
           case "$GITHUB_REF" in refs/tags/desktop-v*) ver="${GITHUB_REF_NAME#desktop-v}" ;; esac
           npx tauri build ${{ matrix.args }} -c "{\"version\":\"$ver\",\"bundle\":{\"createUpdaterArtifacts\":false}}"
 
+      # Before signing: what it carries that stops it on newer systems (reasons in the script).
+      - name: Clean the AppImage (Linux)
+        if: runner.os == 'Linux'
+        run: bash ./appimage-clean.sh src-tauri/target/release/bundle/appimage/*.AppImage
+
       # Signed for the app's own updates (key in muslim-todo-keystore): the Windows installer, and on macOS
       # the .app packed as tauri build packs it for the updater (the .app at the archive's top).
       - name: Sign the updates
@@ -77,6 +93,8 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
             for f in src-tauri/target/release/bundle/nsis/*.exe; do npx tauri signer sign "$f"; done
+          elif [ "$RUNNER_OS" = Linux ]; then
+            for f in src-tauri/target/release/bundle/appimage/*.AppImage src-tauri/target/release/bundle/deb/*.deb; do npx tauri signer sign "$f"; done
           else
             b=src-tauri/target/universal-apple-darwin/release/bundle/macos
             app=$(cd "$b" && ls -d *.app)
@@ -164,7 +182,45 @@ jobs:
           Write-Host "tv: $r"
           if ($r -ne 'tv-ok') { Write-Warning "The ad-free live TV stream did not answer from GitHub's servers: $r" }
 
+      # The .deb installs and the program opens; the AppImage, the file for every other system, opens the
+      # website, plays the adhan without a click, keeps time while hidden, and reaches the library.
+      - name: Open it and check it (Linux)
+        if: runner.os == 'Linux'
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          sudo apt-get install -y -q ./src-tauri/target/release/bundle/deb/*.deb
+          dpkg -L muslim-activity | grep -E 'bin/|desktop$'
+          img=$(ls "$PWD"/src-tauri/target/release/bundle/appimage/*.AppImage); chmod +x "$img"
+          printf 'pcm.!default { type null }\nctl.!default { type null }\n' > ~/.asoundrc # no sound card here
+          cat > "$RUNNER_TEMP/check.sh" <<'SH'
+          openbox & sleep 2
+          muslim-todo & p=$!
+          sleep 25
+          import -window root "$GITHUB_WORKSPACE/desktop-linux.png"
+          kill -0 $p || { echo "The app closed by itself"; exit 1; }
+          echo "still running: true"; kill $p; sleep 3
+          bad=0
+          probe() { # kind, seconds, what is right
+            out="$RUNNER_TEMP/probe-$1.txt"; rm -f "$out"
+            MUSLIM_PROBE=$1 MUSLIM_PROBE_OUT="$out" "$IMG" > "$RUNNER_TEMP/log-$1.txt" 2>&1 & q=$!
+            for _ in $(seq "$2"); do [ -s "$out" ] && break; sleep 1; done
+            pkill -x muslim-todo || true; kill $q 2>/dev/null; sleep 3
+            r=$(cat "$out" 2>/dev/null || echo 'no answer'); echo "$1: $r"
+            echo "$r" | grep -qE "$3" || { bad=1; echo "::$4::$1 answered: $r"; tail -5 "$RUNNER_TEMP/log-$1.txt"; }
+          }
+          probe shamela 60 '^cmd-ok.*\|file-ok$' error
+          probe install 240 '^installed-[0-9]+\|true\|bytes-[1-9]' error
+          probe media 60 '^media-ok$' error
+          probe hidden 240 '^hidden-[1-9][0-9]{0,3}$|^visible-[1-9][0-9]{0,3}$' error
+          soft=$bad; probe tv 60 '^tv-ok$' warning; bad=$soft
+          exit $bad
+          SH
+          IMG="$img" dbus-run-session -- xvfb-run -a -s '-screen 0 1366x900x24' bash "$RUNNER_TEMP/check.sh"
+
       - name: Collect the installers
+        if: always()
         run: |
           mkdir -p ../out
           if [ "$RUNNER_OS" = Windows ]; then
@@ -172,6 +228,13 @@ jobs:
             cp src-tauri/target/release/bundle/nsis/*.exe.sig ../out/Muslim-Activity-Windows-setup.exe.sig
             cp src-tauri/target/release/bundle/msi/*.msi ../out/Muslim-Activity-Windows.msi
             cp ../desktop-windows.png ../out/ || true
+          elif [ "$RUNNER_OS" = Linux ]; then
+            for k in appimage/*.AppImage deb/*.deb; do
+              f=$(ls src-tauri/target/release/bundle/$k)
+              cp "$f" "../out/Muslim-Activity-Linux.${f##*.}"
+              cp "$f.sig" "../out/Muslim-Activity-Linux.${f##*.}.sig"
+            done
+            cp ../desktop-linux.png ../out/ || true
           else
             cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg ../out/Muslim-Activity-macOS.dmg
             cp src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz ../out/Muslim-Activity-macOS.app.tar.gz
@@ -179,7 +242,8 @@ jobs:
           fi
           ls -la ../out
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-${{ runner.os }}
           path: out/
@@ -198,8 +262,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          rm -f desktop-windows.png
-          notes="محراب للكمبيوتر — Windows: Muslim-Activity-Windows-setup.exe · macOS: Muslim-Activity-macOS.dmg"
+          rm -f desktop-windows.png desktop-linux.png
+          notes="محراب للكمبيوتر — Windows: Muslim-Activity-Windows-setup.exe · macOS: Muslim-Activity-macOS.dmg · Linux: Muslim-Activity-Linux.AppImage / .deb"
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" Muslim-Activity-* --clobber
           else
@@ -213,12 +277,14 @@ jobs:
         run: |
           ver="${GITHUB_REF_NAME#desktop-v}"
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
-          jq -n --arg v "$ver" --arg d "$(date -u +%Y-%m-%dT%H:%M:%SZ)"             --rawfile ws Muslim-Activity-Windows-setup.exe.sig --rawfile ms Muslim-Activity-macOS.app.tar.gz.sig             --arg wu "$base/Muslim-Activity-Windows-setup.exe" --arg mu "$base/Muslim-Activity-macOS.app.tar.gz"             '{version: $v, notes: "محراب للكمبيوتر \($v)", pub_date: $d, platforms: {
+          jq -n --arg v "$ver" --arg d "$(date -u +%Y-%m-%dT%H:%M:%SZ)"             --rawfile ws Muslim-Activity-Windows-setup.exe.sig --rawfile ms Muslim-Activity-macOS.app.tar.gz.sig --rawfile ls Muslim-Activity-Linux.AppImage.sig --rawfile ds Muslim-Activity-Linux.deb.sig --arg lu "$base/Muslim-Activity-Linux.AppImage" --arg du "$base/Muslim-Activity-Linux.deb"             --arg wu "$base/Muslim-Activity-Windows-setup.exe" --arg mu "$base/Muslim-Activity-macOS.app.tar.gz"             '{version: $v, notes: "محراب للكمبيوتر \($v)", pub_date: $d, platforms: {
               "windows-x86_64": {signature: $ws, url: $wu},
               "darwin-aarch64": {signature: $ms, url: $mu},
-              "darwin-x86_64": {signature: $ms, url: $mu}}}' > latest.json
+              "darwin-x86_64": {signature: $ms, url: $mu},
+              "linux-x86_64": {signature: $ls, url: $lu},
+              "linux-x86_64-deb": {signature: $ds, url: $du}}}' > latest.json
           cat latest.json
           gh release view desktop-updates --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||             gh release create desktop-updates --repo "$GITHUB_REPOSITORY" --title "Desktop app updates" --notes "latest.json for the desktop app's updater; the installers are in the desktop-v* releases." --latest=false
           gh release upload desktop-updates --repo "$GITHUB_REPOSITORY" latest.json --clobber
           # The same installers under fixed names there: the install page links to them.
-          gh release upload desktop-updates --repo "$GITHUB_REPOSITORY" Muslim-Activity-Windows-setup.exe Muslim-Activity-Windows.msi Muslim-Activity-macOS.dmg --clobber
+          gh release upload desktop-updates --repo "$GITHUB_REPOSITORY" Muslim-Activity-Windows-setup.exe Muslim-Activity-Windows.msi Muslim-Activity-macOS.dmg Muslim-Activity-Linux.AppImage Muslim-Activity-Linux.deb --clobber

@@ -6,15 +6,15 @@
 
 Formerly Muslim Activity · كان اسمه «مهام المسلم»
 
-**Plan your day around the prayers — the Quran, hadith, Quran radio and live TV from Makkah and Madinah, adhkar, tasks and focus, in Arabic and English.**
+**Plan your day around the prayers: the Quran, hadith, Quran radio and live TV from Makkah and Madinah, adhkar, tasks and focus. In six languages, on phones, Windows, Mac and Linux.**
 
-**نظّم يومك حول الصلاة: المصحف، والحديث، وإذاعات القرآن، والبث المباشر من الحرمين، والأذكار، والمهام والتركيز.**
+**نظّم يومك حول الصلاة: المصحف، والحديث، وإذاعات القرآن، والبث المباشر من الحرمين، والأذكار، والمهام والتركيز. بست لغات، على الهاتف وويندوز والماك ولينكس.**
 
-[![Open the app](https://img.shields.io/badge/Open%20the%20app-→-c4502b?style=for-the-badge)](https://micro4tricks-ai.github.io/muslim-todo-list/)
+[![Open the app](https://img.shields.io/badge/Open%20the%20app-→-14594B?style=for-the-badge)](https://micro4tricks-ai.github.io/muslim-todo-list/)
 &nbsp;
 [![Android APK](https://img.shields.io/github/v/release/micro4tricks-ai/muslim-todo-list?style=for-the-badge&logo=android&logoColor=white&label=Android%20APK&color=3DDC84)](https://micro4tricks-ai.github.io/muslim-todo-list/muslim-todo-list.apk)
 &nbsp;
-![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)
+[![Windows, Mac, Linux](https://img.shields.io/badge/Windows%20·%20Mac%20·%20Linux-download-A8772A?style=for-the-badge)](https://micro4tricks-ai.github.io/muslim-todo-list/install.html)
 &nbsp;
 ![Free, no ads](https://img.shields.io/badge/Free-no%20ads-2E8B6E?style=for-the-badge)
 
@@ -22,31 +22,32 @@ Formerly Muslim Activity · كان اسمه «مهام المسلم»
 [![Android build](https://img.shields.io/github/actions/workflow/status/micro4tricks-ai/muslim-todo-list/android.yml?style=flat-square&label=Android%20build%20%2B%20emulator%20test)](https://github.com/micro4tricks-ai/muslim-todo-list/actions/workflows/android.yml)
 [![Sources check](https://img.shields.io/github/actions/workflow/status/micro4tricks-ai/muslim-todo-list/sources.yml?style=flat-square&label=daily%20sources%20check)](https://github.com/micro4tricks-ai/muslim-todo-list/actions/workflows/sources.yml)
 ![Last commit](https://img.shields.io/github/last-commit/micro4tricks-ai/muslim-todo-list?style=flat-square)
-[![Downloads](https://img.shields.io/github/downloads/micro4tricks-ai/muslim-todo-list/total?style=flat-square&label=APK%20downloads)](https://github.com/micro4tricks-ai/muslim-todo-list/releases)
+[![Downloads](https://img.shields.io/github/downloads/micro4tricks-ai/muslim-todo-list/total?style=flat-square&label=downloads)](https://github.com/micro4tricks-ai/muslim-todo-list/releases)
 
-<a href="https://micro4tricks-ai.github.io/muslim-todo-list/"><img src="docs/screenshot.png" alt="Mihrab: the prayer-times clock, the quick bar and the Listen tab with Quran radio" width="860"></a>
+<a href="https://micro4tricks-ai.github.io/muslim-todo-list/"><img src="docs/screenshot.png" alt="Mihrab on a computer: three arches with the clock, the next prayer and the Mushaf, then the five prayers, the tasks, today's reading and the focus timer" width="860"></a>
 
-[**Open the app**](https://micro4tricks-ai.github.io/muslim-todo-list/) · [English version](https://micro4tricks-ai.github.io/muslim-todo-list/en/) · [**Download for Android**](https://micro4tricks-ai.github.io/muslim-todo-list/muslim-todo-list.apk) · [Install on any device](https://micro4tricks-ai.github.io/muslim-todo-list/install.html) · [Report a problem](https://github.com/micro4tricks-ai/muslim-todo-list/issues/new/choose) · [**بالعربي**](#بالعربي)
+[**Open the app**](https://micro4tricks-ai.github.io/muslim-todo-list/) · [English version](https://micro4tricks-ai.github.io/muslim-todo-list/en/) · [**Download for Android**](https://micro4tricks-ai.github.io/muslim-todo-list/muslim-todo-list.apk) · [Windows, Mac, Linux](https://micro4tricks-ai.github.io/muslim-todo-list/install.html) · [Report a problem](https://github.com/micro4tricks-ai/muslim-todo-list/issues/new/choose) · [**بالعربي**](#بالعربي)
 
 <br>
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screens/home.png" width="190" alt="Home: the next prayer, today's wird, the adhkar and the memorisation review, with the bottom bar"><br><sub>My day · يومي</sub></td>
-    <td align="center"><img src="docs/screens/quran.png" width="190" alt="The Mushaf with tafsir under each verse"><br><sub>The Mushaf · المصحف</sub></td>
-    <td align="center"><img src="docs/screens/hifz.png" width="190" alt="Memorisation: today's reviews and everything memorised"><br><sub>Memorisation · الحفظ</sub></td>
+    <td align="center"><img src="docs/screens/home.png" width="190" alt="Home on a phone: the next prayer in the arch, the five prayers and today's reading"><br><sub>My day · يومي</sub></td>
+    <td align="center"><img src="docs/screens/quran.png" width="190" alt="The Mushaf filling the screen"><br><sub>The Mushaf · المصحف</sub></td>
+    <td align="center"><img src="docs/screens/listen.png" width="190" alt="Quran radio from Saudi Arabia and Cairo, and more stations"><br><sub>Listen · استماع</sub></td>
+    <td align="center"><img src="docs/screens/library.png" width="190" alt="The library: eleven shelves"><br><sub>Library · المكتبة</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screens/listen.png" width="190" alt="Quran radio from Cairo and Saudi Arabia, and 177 stations"><br><sub>Listen · استماع</sub></td>
-    <td align="center"><img src="docs/screens/library.png" width="190" alt="The library: the hadith books"><br><sub>Library · المكتبة</sub></td>
     <td align="center"><img src="docs/screens/adhkar.png" width="190" alt="Adhkar and duas"><br><sub>Adhkar · الأذكار</sub></td>
-  </tr>
-  <tr>
+    <td align="center"><img src="docs/screens/calendar.png" width="190" alt="The Hijri calendar under tonight's moon"><br><sub>Calendar · التقويم</sub></td>
+    <td align="center"><img src="docs/screens/qibla.png" width="190" alt="The qibla compass in its arch"><br><sub>Qibla · القبلة</sub></td>
     <td align="center"><img src="docs/screens/settings.png" width="190" alt="The Settings screen"><br><sub>Settings · الإعدادات</sub></td>
-    <td align="center"><img src="docs/screens/fonts.png" width="190" alt="Choosing the Arabic and English fonts"><br><sub>Fonts · الخطوط</sub></td>
-    <td align="center"><img src="docs/screenshot-en.png" width="190" alt="The English interface on a computer"><br><sub>English · الإنجليزية</sub></td>
   </tr>
 </table>
+
+<img src="docs/screenshot-en.png" alt="The English interface on a computer" width="860">
+
+<sub>The English interface · الواجهة الإنجليزية</sub>
 
 </div>
 
@@ -55,8 +56,7 @@ Formerly Muslim Activity · كان اسمه «مهام المسلم»
 ## Contents
 
 - [About](#about)
-- [What's new in 2.x](#whats-new-in-2x)
-- [What came in 1.7](#what-came-in-17)
+- [What's new](#whats-new)
 - [Features](#features)
 - [Install](#install)
 - [Tech stack](#tech-stack)
@@ -72,11 +72,28 @@ Formerly Muslim Activity · كان اسمه «مهام المسلم»
 
 ## About
 
-A calm daily companion built around the five prayers, made as an ongoing charity (*sadaqa jariya*): **free, with no ads and no tracking**. A watch-face clock shows the next prayer, sunrise and sunset, the moon and the Hijri and Gregorian dates. Around it: the full Mushaf with nine tafsirs, the six hadith books and more, Quran radio and live TV from the Two Holy Mosques, adhkar, a Hijri calendar with Sunnah fasting reminders, and a day of tasks, habits and focus sessions.
+A calm daily companion built around the five prayers, made as an ongoing charity (*sadaqa jariya*): **free, with no ads and no tracking**. Its home is a view from a mihrab, with the sky of the hour; you choose what stands in front: the next prayer, the clock or the Mushaf. Around it: the full Mushaf with nine tafsirs, a library of 171 books (the six hadith books among them), Quran radio and live TV from the Two Holy Mosques, adhkar, a Hijri calendar with Sunnah fasting reminders, and a day of tasks, habits and focus sessions.
 
-It runs in any browser, installs as an app on phones, tablets and computers, works offline after the first visit, and can sync between your devices. It opens in Arabic; one switch turns everything to English.
+It runs in any browser, installs as an app on phones, tablets and computers, works offline after the first visit, and can sync between your devices. It opens in your device's language: Arabic, English, Spanish, Indonesian, Turkish or Urdu.
 
-## What's new in 2.x
+## What's new
+
+| | |
+|---|---|
+| 🐧 **Linux (December 2026)** | The computer program now comes for Linux too, beside Windows and macOS. |
+| 🕌 **A new look (2.23 and 2.24)** | Drawn around the mihrab, on phones and on computers: arches, the sky of the hour with its sun and moon, books with covers, a calendar under tonight's moon. You choose what comes first on the home and the order of the rest. |
+| 🏷️ **A new name (2.22)** | The app is now called **Mihrab**, with a logo of its own: a prayer niche with a clock's hands. |
+| ⚡ **Faster** | The site's first opening went from 16.9 to 4.9 seconds in our tests, and the Quran section from 2.6 to 0.7. |
+| 🎯 **Focus sessions (2.22)** | Start on a task with one press; on Android the running session shows in the notifications and its sounds go on with the screen off. |
+| 💻 **A computer program** | In the tray beside the clock: the adhan and reminders come with its window closed, and thousands of books of al-Maktaba al-Shamela download to read offline. On Windows it can block ads while you watch. |
+| 📖 **48 Mushafs that turn like paper (2.11 to 2.20)** | Scanned and translated Mushafs in many languages as flip-books, with bookmarks and notes that sync. |
+| 🎓 **The teaching Mushaf (2.18)** | On a wide screen the tafsir stands beside each page, and the verse being recited is lit. |
+| 🔎 **Search (2.15, 2.16)** | The whole Quran, in any word order and form; the library by title or author. |
+| 📺 **Android TV (2.19)** | On the TV's home screen, driven by the remote. |
+| 🌍 **Six languages (2.9)** | Arabic, English, Spanish, Indonesian, Turkish and Urdu. |
+
+<details>
+<summary><b>Earlier: 2.0 to 2.8</b></summary>
 
 | | |
 |---|---|
@@ -92,7 +109,10 @@ It runs in any browser, installs as an app on phones, tablets and computers, wor
 | 🛠️ **2.8: Tools, radios, adhans** | A Tools tab (zakat, date converter and the rest) apart from the Library; Holy Quran radios from 12 more countries; six more adhan voices; the adhan stops only when you act (flip, volume, power, a double tap in the app), never on a screen timeout; Fajr and Isha in the far north; a second full review. |
 | 🔒 **Security** | A full review of the app and the site; a sign-in link sent by someone else no longer syncs your data to their account (2.1.1). Dependabot alerts and security updates are on. |
 
-## What came in 1.7
+</details>
+
+<details>
+<summary><b>Earlier: 1.7</b></summary>
 
 | | |
 |---|---|
@@ -103,6 +123,8 @@ It runs in any browser, installs as an app on phones, tablets and computers, wor
 | 📚 **More books** | Sunan ad-Darimi, Musnad Ahmad (the Rightly Guided Caliphs' part) and Shah Waliullah's Forty — 17 books in the library. |
 | ↩️ **Back key** | Steps back (a book, a reciter, focus mode, Settings, the Mushaf) instead of closing the app; at the start it sends the app to the background, so the radio and the adhan carry on. |
 
+</details>
+
 ## Features
 
 | | Feature | Details |
@@ -112,14 +134,14 @@ It runs in any browser, installs as an app on phones, tablets and computers, wor
 | 📻 | **Listen** | Downloads to listen offline. **177 Quran radio stations** (reciters, mixed and adhkar, tafsir and lessons, translations of the meanings) plus Quran Radio from Cairo; **241 reciters** in every riwayah (Hafs, Warsh, Qalun, ad-Duri…), whole surahs one after another; **audio tafsir** (at-Tabari's summary, by surah and verses); favourites, "continue listening" from the same minute, and a sleep timer. |
 | 📺 | **Live TV** | Live from al-Masjid al-Haram and the Prophet's Mosque — the official broadcast of the Quran and Sunnah channels, in the app without ads. |
 | 📅 | **Hijri calendar and Sunnah reminders** | Umm al-Qura month view with a day shift for local moon sighting; reminders for Monday and Thursday fasts, the White Days, Arafah, Ashura, six of Shawwal, Ramadan and its last ten nights, and the ten days of Dhul-Hijjah, each with its hadith, reference and grading; no-fasting days marked; Friday and adhkar reminders. |
-| 📚 | **Library** | The six hadith books and al-Muwatta (Arabic with English and the gradings of al-Albani, Shu‘ayb al-Arna’ut, Ahmad Shakir and others; a "sahih and hasan only" filter), plus Sunan ad-Darimi, Musnad Ahmad (the Caliphs' part), an-Nawawi's Forty, the Forty Qudsi, Shah Waliullah's Forty, Riyad as-Salihin, Bulugh al-Maram, al-Adab al-Mufrad, ash-Shama’il and Mishkat al-Masabih. Search, hadith numbers, saved hadiths; chapters stay offline once read. |
+| 📚 | **Library** | **171 full books** on eleven shelves: creed, tafsir, hadith and its commentaries, fiqh, seerah, Arabic and more. The six hadith books and al-Muwatta (Arabic with English and the gradings of al-Albani, Shu‘ayb al-Arna’ut, Ahmad Shakir and others; a "sahih and hasan only" filter), plus Sunan ad-Darimi, Musnad Ahmad (the Caliphs' part), an-Nawawi's Forty, the Forty Qudsi, Shah Waliullah's Forty, Riyad as-Salihin, Bulugh al-Maram, al-Adab al-Mufrad, ash-Shama’il and Mishkat al-Masabih. Search, hadith numbers, saved hadiths; chapters stay offline once read. |
 | 🕌 | **The Prophet's prayer ﷺ** | The prayer from the takbir to the taslim in the order of al-Albani's *Sifat Salat an-Nabi*, each step with its authentic hadith (the book itself is linked on al-Maktaba al-Shamela, not copied). |
 | 🕋 | **My prayers** | Log each prayer (in congregation, on time, late, missed), the sunnah rak‘ahs, witr, duha and qiyam; a week at a glance and a count of prayers to make up. |
 | 🌙 | **Ramadan** | Imsak and iftar countdowns, the iftar and Laylat al-Qadr supplications, a fasting tracker, a shareable imsakiya and a suhoor reminder. |
 | 🧰 | **Tools** | A section of its own (under More on phones): zakat calculator, Umrah and Hajj guides with their hadiths, the 99 Names, istikhara, nearby mosques (OpenStreetMap), Hijri ⇄ Gregorian converter, and a backup file. |
 | 🧭 | **Qibla** | Direction and distance to the Kaaba, with a live compass on phones. |
 | 📿 | **Adhkar and duas** | Morning and evening, after prayer, for students, ease, worry, ruqyah, sleep and istighfar — with a counter, audio and a tasbih. |
-| 🔔 | **Adhan and alerts** | Four adhan recordings plus a separate Fajr adhan, played by the phone's alarm clock even when the app is closed (and, if you wish, on silent mode); an iqamah reminder; reminders as designed cards you can share. |
+| 🔔 | **Adhan and alerts** | Twenty adhan recordings and a separate choice for Fajr, played by the phone's alarm clock even when the app is closed (and, if you wish, on silent mode); an iqamah reminder; reminders as designed cards you can share. |
 | 📲 | **Widgets and shortcuts** | The next prayer with a live countdown, the verse of the day, a tasbih; long-press shortcuts; Android Auto. |
 | 🧠 | **Memorisation** | What you know by heart, with spaced reviews on "My day". |
 | 👥 | **Group khatma** | Share a khatma and split the 30 juz' between family and friends. |
@@ -127,7 +149,7 @@ It runs in any browser, installs as an app on phones, tablets and computers, wor
 | ✅ | **Tasks and focus** | Tasks with subtasks and time tracking, the day split by prayer; a Pomodoro timer, full-screen focus mode, useful breaks, sticky notes, review cards with spaced repetition, habits with streaks, and a report with charts. |
 | 🎧 | **Focus sounds** | 32 recordings (rain, nature, places, noise…) to mix, plus your own audio folder; fetched once and kept on the phone. |
 | ⚙️ | **Settings, fonts, dark mode** | One Settings screen; 9 Arabic and 5 English interface fonts; light, dark or following the device; four text sizes. |
-| 🌐 | **Arabic ⇄ English** | Full RTL/LTR switch. Direct English link: `/en/` or `?lang=en`. |
+| 🌐 | **Six languages** | Arabic, English, Spanish, Indonesian, Turkish and Urdu, right to left and left to right. Direct English link: `/en/` or `?lang=en`. |
 | 🔄 | **Sync** | Email and password sign-in; tasks and settings sync across devices through Supabase. |
 
 ## Install
@@ -138,7 +160,12 @@ Step-by-step page for every device: **[install.html](https://micro4tricks-ai.git
 |---|---|
 | **Android** | Download the [APK from the site](https://micro4tricks-ai.github.io/muslim-todo-list/muslim-todo-list.apk) (also on the [releases page](https://github.com/micro4tricks-ai/muslim-todo-list/releases/latest)). Updates arrive inside the app (Settings → About). |
 | **iPhone / iPad** | In Safari: Share → "Add to Home Screen". |
-| **Computer** | The "Install the app" button above the task list, or the install icon in the address bar. |
+| **Windows** | [Setup file](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-Windows-setup.exe) (or the [.msi](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-Windows.msi)). If Windows warns, choose "More info", then "Run anyway". |
+| **Mac** | [.dmg](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-macOS.dmg), for Apple and Intel chips. The first time, right-click the app and choose "Open". |
+| **Linux** | [.deb](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-Linux.deb) for Ubuntu, Mint and Debian; [AppImage](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-Linux.AppImage) for other systems (allow it to run as a program, then open it). |
+| **Any browser** | The "Install the app" button in the top bar, or the install icon in the address bar. |
+
+The computer programs are not signed with a paid certificate, which is why Windows and macOS warn; new versions are offered from the icon beside the clock.
 
 After the first visit the app works offline (`sw.js`); the radio, live TV and recitations need the internet.
 
@@ -152,6 +179,7 @@ After the first visit the app works offline (`sw.js`); the radio, live TV and re
 | Offline / install | Service worker (`sw.js`) + Web App Manifest |
 | Sync | [Supabase](https://supabase.com) (Postgres with row-level security) |
 | Android | [Capacitor](https://capacitorjs.com) 8; native Java for the adhan (alarm clock + foreground service), the widget, the back key and the Listen player ([Media3 ExoPlayer](https://developer.android.com/media/media3) with a media session) |
+| Computer program | [Tauri](https://tauri.app) 2 (Rust) around the same website, for Windows, macOS and Linux |
 | Live TV | [hls.js](https://github.com/video-dev/hls.js) (local copy) and the YouTube IFrame API |
 | CI/CD | GitHub Actions: signed APK on every `v*` tag, a full test on an Android emulator before the release is published, GitHub Pages deploy, and a daily check of every outside source |
 | Data tools | Python and Node scripts that build the adhkar, Mushaf, hadith and font data from their sources, so no religious text is typed by hand |
@@ -180,7 +208,8 @@ The account (Settings → Account & sync) signs in with an email and password an
 1. Push a version tag: `git tag v2.1.2 && git push origin v2.1.2`.
 2. GitHub Actions builds a signed APK, installs the debug build on an **Android emulator** and goes through the app like a person would: every tab, the Mushaf, the library, both Quran radios on the native player, live TV, every Settings page, a font change, the back key, the adhan, the widget, and a renderer crash it must recover from. It measures memory and freezes, and **the release is published only if nothing is wrong**.
 3. The site is redeployed with the new APK next to it and `version.json`, which the app reads to offer the update.
-4. Optionally, [`devices.yml`](.github/workflows/devices.yml) runs the release on real Samsung and Xiaomi phones in Firebase Test Lab.
+4. A `desktop-v*` tag builds the computer program for the three systems ([`desktop.yml`](.github/workflows/desktop.yml)); on Windows and Linux it is opened and checked before the release.
+5. Optionally, [`devices.yml`](.github/workflows/devices.yml) runs the release on real Samsung and Xiaomi phones in Firebase Test Lab.
 
 Every day, [`sources.yml`](.github/workflows/sources.yml) checks every outside service the app reads from (radio, TV, recitations, tafsir, hadith, adhkar audio) and turns red when one is down. Live links live in [`live.json`](live.json) on the site, so a dead link is fixed there **without an app update**.
 
@@ -195,7 +224,7 @@ The signing key lives in the repository secrets, and its original copy is kept o
 | `js/clock.js`, `js/astro.js` | The clock; location, prayer times, moon and dates |
 | `js/look.js`, `fonts/` | Colours, backgrounds, text size and the interface fonts (`fonts/extra.css` from `tools/build_fonts.py`) |
 | `js/settings.js`, `js/device.js` | The Settings screen; the adhan reliability card |
-| `js/nav.js`, `js/today.js` | The bottom bar and "My day" |
+| `js/day.js`, `js/day-scene.js`, `js/nav.js`, `js/today.js` | The home: the arches and their sky, the bottom bar, the day's cards |
 | `js/reminders.js`, `js/reminders-core.js` | Your own reminders; when each rings (tested by `tools/test_reminders.mjs`) |
 | `js/hifz.js`, `js/khatma.js`, `supabase/khatma.sql` | Memorisation reviews; the group khatma and its row-level security |
 | `js/views.js` | Tabs, shared helpers and the back-key handler |
@@ -209,11 +238,12 @@ The signing key lives in the repository secrets, and its original copy is kept o
 | `js/tools.js`, `js/qibla.js`, `js/remind-card.js` | Tools, Qibla, reminder cards |
 | `js/sync*.js`, `js/config.js`, `supabase/schema.sql` | Sync |
 | `app/` | The Android app (Capacitor); Java in `app/android/app/src/main/java/…/muslimtodo/` (`PlayerService`, `PlayerPlugin`, `DevicePlugin`, `Adhan*`, `*Widget`, `MainActivity`) |
+| `desktop/` | The computer program (Tauri); `appimage-clean.sh` prepares the Linux AppImage |
 | `app/scripts/smoke.mjs` | The emulator test |
 | `tools/build_*.py` | Build the Quran, adhkar, hadith, salah, extras and font data from their sources |
 | `tools/check_sources.mjs`, `tools/refresh_live.mjs` | The daily sources check and the live-video refresher |
 | `tools/supabase_migrate.py`, `tools/test_khatma.py` | Apply the SQL and test the khatma rules (in a transaction that is rolled back) |
-| `.github/workflows/` | `android.yml` (build, test, release), `pages.yml` (site), `sources.yml` (daily check), `devices.yml` (real phones, see [docs/DEVICE_TESTING.md](docs/DEVICE_TESTING.md)) |
+| `.github/workflows/` | `android.yml` (build, test, release), `pages.yml` (site), `desktop.yml` (Windows, macOS, Linux), `sources.yml` (daily check), `devices.yml` (real phones, see [docs/DEVICE_TESTING.md](docs/DEVICE_TESTING.md)) |
 | `fastlane/metadata/android/`, `docs/PUBLISHING.md` | Store texts and how to list the app in other stores |
 
 ## Contributing
@@ -222,7 +252,7 @@ Bug reports and ideas are welcome: [open an issue](https://github.com/micro4tric
 
 ## Privacy
 
-Without sync, everything stays on your device. With sync, tasks and settings are stored in the project's Supabase database behind row-level security, so each account reads only its own data. **No ads, no analytics, no tracking.** Your music folder is played from your device and never uploaded.
+Without sync, everything stays on your device. With sync, tasks and settings are stored in the project's Supabase database behind row-level security, so each account reads only its own data. **No ads, no analytics, no tracking.** Your audio folder is played from your device and never uploaded.
 
 ## Sources and credits
 
@@ -232,7 +262,7 @@ Without sync, everything stays on your device. With sync, tasks and settings are
 - **Live TV:** the Quran and Sunnah channels of the Saudi Broadcasting Authority — their own platform [Aloula](https://aloula.sba.sa), their official YouTube channels, and Globecast.
 - **Adhkar:** [Hisn al-Muslim](https://www.hisnmuslim.com). **Adhan recordings:** Wikimedia Commons (see `sounds/adhan/CREDITS.md`).
 - **Fonts:** IBM Plex Sans Arabic, Amiri, Cairo, Tajawal, Almarai, Noto Kufi/Naskh Arabic, Readex Pro, El Messiri, Inter, Roboto, Nunito, Lato and Poppins — SIL Open Font License, from Google Fonts.
-- **Libraries:** Capacitor, Media3 (Apache 2.0), hls.js (Apache 2.0), Supabase JS (MIT).
+- **Libraries:** Capacitor, Media3 (Apache 2.0), hls.js (Apache 2.0), Supabase JS (MIT), Tauri (MIT / Apache 2.0).
 - **Sounds:** [Moodist](https://github.com/remvze/moodist) (CC0 and the Pixabay licence); the page-turn sound from Kenney's [RPG Audio](https://kenney.nl/assets/rpg-audio) (CC0, `sounds/page-turn/CREDITS.md`). **Prayer times:** the [PrayTimes.org](http://praytimes.org) algorithm.
 
 ## License
@@ -245,12 +275,26 @@ The code is released under the [MIT License](LICENSE). Texts, recordings, broadc
 
 <div dir="rtl">
 
-**محراب** رفيق يومي هادئ مبني حول الصلوات الخمس، معمول **صدقة جارية: مجاني بالكامل، بلا إعلانات وبلا تتبّع**. ساعة عقارب تعرض الصلاة القادمة، والشروق والغروب، والقمر، والتاريخ الهجري والميلادي، وحولها كل ما يحتاجه المسلم في يومه.
+**محراب** رفيق يومي هادئ مبني حول الصلوات الخمس، أُعدّ **صدقة جارية: مجاني بالكامل، بلا إعلانات وبلا تتبّع**. صفحته الرئيسية مشهد من داخل المحراب بسماء الساعة التي أنت فيها، وتختار ما يكون في المقدمة: الصلاة القادمة، أو الساعة، أو المصحف. وحولها ما يحتاجه المسلم في يومه، بالعربية والإنجليزية والإسبانية والإندونيسية والتركية والأردية.
 
-### الجديد في الإصدار ٢
+### الجديد
+
+- **برنامج لينكس (ديسمبر ٢٠٢٦):** صار برنامج الكمبيوتر متاحاً للينكس مع ويندوز والماك.
+- **شكل جديد (٢٫٢٣ و٢٫٢٤):** مرسوم حول المحراب، على الهاتف والكمبيوتر: أقواس، وسماء الساعة بشمسها وقمرها، وكتب لها أغلفة، وتقويم تحت قمر الليلة. وتختار ما يظهر أولاً وترتيب ما بعده.
+- **اسم جديد (٢٫٢٢):** صار اسم التطبيق **محراب**، بشعار خاص به.
+- **أسرع:** أول فتح للموقع نزل من ١٦٫٩ إلى ٤٫٩ ثانية في قياسنا، وقسم المصحف من ٢٫٦ إلى ٠٫٧.
+- **جلسات التركيز (٢٫٢٢):** تبدأ على المهمة بضغطة واحدة، وعلى أندرويد تظهر الجلسة في الإشعارات وتستمر أصواتها والشاشة مقفولة.
+- **برنامج الكمبيوتر:** بجانب الساعة، فيصلك الأذان والتذكيرات والنافذة مغلقة، ويحمّل آلاف الكتب من المكتبة الشاملة للقراءة دون إنترنت، ويمنع الإعلانات أثناء المشاهدة على ويندوز.
+- **٤٨ مصحفاً تتقلّب صفحاته كالورق (٢٫١١ إلى ٢٫٢٠):** مصاحف مصوّرة ومترجمة بلغات كثيرة، بعلامات وملاحظات تتزامن.
+- **المصحف المعلّم (٢٫١٨):** على الشاشة العريضة يظهر التفسير بجانب كل صفحة، وتُضاء الآية المتلوّة.
+- **البحث (٢٫١٥ و٢٫١٦):** في القرآن كله بأي ترتيب للكلمات، وفي المكتبة بالعنوان أو المؤلف.
+- **أندرويد TV (٢٫١٩)، وست لغات (٢٫٩).**
+
+<details>
+<summary><b>ما قبله: من ٢٫٠ إلى ٢٫٨</b></summary>
 
 - **«ذكّرني» على أي شيء (٢٫٢):** على أي مهمة أو كارت مراجعة أو فكرة مشتتة، أو تذكير مستقل: بعد نصف ساعة، الليلة، غداً صباحاً، بعد دخول وقت الصلاة القادمة، أو أي وقت، مرة أو كل يوم أو كل أسبوع. في تطبيق أندرويد يصل إشعاراً والتطبيق مغلق، بزرّي «تم» و«بعد ١٠ دقائق»، وعلى الموقع ما دام مفتوحاً.
-- **«يومي» وشريط سفلي:** على الموبايل يفتح التطبيق على الصلاة القادمة، وورد اليوم، والأذكار، ومراجعة الحفظ؛ وشريط سفلي للتنقل (الرئيسية، المصحف، استماع، الأذكار، المزيد)، وخطوات ترحيب للمستخدم الجديد.
+- **«يومي» وشريط سفلي:** على الهاتف يفتح التطبيق على الصلاة القادمة، وورد اليوم، والأذكار، ومراجعة الحفظ؛ وشريط سفلي للتنقل (الرئيسية، المصحف، استماع، الأذكار، المزيد)، وخطوات ترحيب للمستخدم الجديد.
 - **متابعة الحفظ:** أضف ما تحفظه، ويرجع لك للمراجعة على فترات تزداد كلما أتقنت (يوم، يومان، ٤، ٧، ١٥، ٣٠، ٦٠ يوماً).
 - **ختمة جماعية:** ابدأ ختمة وشارك رابطها، وكل واحد من الأهل والأصحاب يأخذ جزءاً حتى تكتمل الثلاثون.
 - **الأذان في وقته على كل الهواتف:** بطاقة تفحص توفير البطارية والإشعارات والمنبّهات الدقيقة والتشغيل التلقائي في شاومي وأوبو وفيفو وهواوي وغيرها، وتعديل كل صلاة بدقائق لتوافق مسجدك.
@@ -260,7 +304,10 @@ The code is released under the [MIT License](LICENSE). Texts, recordings, broadc
 - **الإصدار ٢٫٨:** تبويب «الأدوات» مستقل عن المكتبة، وإذاعات القرآن الكريم من ١٢ دولة أخرى، وستة أصوات أذان جديدة، وإيقاف الأذان بفعلك فقط (قلب الهاتف، زر الصوت، زر التشغيل، الضغط مرتين) لا بانطفاء الشاشة، ومواقيت الفجر والعشاء في البلاد الشمالية، ومراجعة ثانية شاملة.
 - **الأمان:** فحص كامل للتطبيق والموقع، وإغلاق ثغرة رابط الدخول المرسَل من شخص آخر (٢٫١٫١).
 
-### ما جاء في الإصدار ١٫٧
+</details>
+
+<details>
+<summary><b>ما قبله: الإصدار ١٫٧</b></summary>
 
 - **إذاعات القرآن تعمل والشاشة مقفولة:** في تطبيق أندرويد صار الاستماع بمشغّل أندرويد أصلي، مع التحكم من الإشعارات وشاشة القفل، ويقف وقت المكالمات والأذان ويرجع بعدها. وإذاعة القرآن الكريم من **القاهرة** ومن **السعودية** تعملان الآن.
 - **البث المباشر بلا إعلانات:** قناة القرآن الكريم من المسجد الحرام وقناة السنة النبوية من المسجد النبوي، من البث الرسمي للهيئة بجودة حتى 1080p، ولو تعطّل يتحوّل وحده لمصدر آخر.
@@ -269,22 +316,27 @@ The code is released under the [MIT License](LICENSE). Texts, recordings, broadc
 - **كتب جديدة:** سنن الدارمي، ومسند الإمام أحمد (مسانيد الخلفاء الراشدين)، والأربعون لولي الله الدهلوي — ١٧ كتاباً في المكتبة.
 - **زر الرجوع:** يرجع خطوة بدل إغلاق التطبيق.
 
+</details>
+
 ### الأقسام
 
 - **المصحف الشريف:** الرسم العثماني، و٩ تفاسير معتمدة تظهر تحت كل آية إن شئت، والتلاوة آية بآية لـ٩ قرّاء، ومصحف التجويد الملوّن، والمصحف المعلّم، واختبار الحفظ، ومعاني الكلمات، وخطة الختمة والورد اليومي.
 - **استماع:** ١٧٧ إذاعة، و٢٤١ قارئاً بكل الروايات، والتفسير الصوتي، والبث المباشر من الحرمين، والمفضلة، ومؤقت النوم.
-- **المكتبة:** الكتب الستة والموطأ بأحكام الألباني والأرناؤوط وغيرهما، ورياض الصالحين، وبلوغ المرام، والأدب المفرد، والشمائل، والمشكاة، والأربعينات، والدارمي، ومسند أحمد؛ وصفة صلاة النبي ﷺ على ترتيب كتاب الألباني بأدلتها.
+- **المكتبة:** ١٧١ كتاباً كاملاً في أحد عشر قسماً، منها الكتب الستة والموطأ بأحكام الألباني والأرناؤوط وغيرهما، ورياض الصالحين، وبلوغ المرام، والأدب المفرد، والشمائل، والمشكاة، والأربعينات، والدارمي، ومسند أحمد؛ وصفة صلاة النبي ﷺ على ترتيب كتاب الألباني بأدلتها.
 - **التقويم الهجري وتنبيهات السنن:** صيام الاثنين والخميس والأيام البيض وعرفة وعاشوراء والست من شوال، ورمضان والعشر، بالدليل والتخريج.
-- **صلواتي ورمضان والأدوات:** سجل الصلوات والسنن والقضاء، والإمساكية، وقسم «الأدوات» (في «المزيد» على الموبايل): حاسبة الزكاة، ودليل الحج والعمرة، والأسماء الحسنى، والاستخارة، والمساجد القريبة، ومحوّل التاريخ؛ والقبلة.
+- **صلواتي ورمضان والأدوات:** سجل الصلوات والسنن والقضاء، والإمساكية، وقسم «الأدوات» (في «المزيد» على الهاتف): حاسبة الزكاة، ودليل الحج والعمرة، والأسماء الحسنى، والاستخارة، والمساجد القريبة، ومحوّل التاريخ؛ والقبلة.
 - **الأذكار والأدعية:** الصباح والمساء وبعد الصلاة وغيرها، مع العدّاد والتلاوة الصوتية والمسبحة.
-- **الأذان والتنبيهات:** أربعة أصوات أذان وأذان مستقل للفجر، يعمل والتطبيق مغلق، وتذكير الإقامة، وكروت تذكير تُشارَك صوراً، وويدجت للصلاة وآية اليوم والمسبحة.
+- **الأذان والتنبيهات:** عشرون تسجيلاً للأذان واختيار مستقل للفجر، يعمل والتطبيق مغلق، وتذكير الإقامة، وكروت تذكير تُشارَك صوراً، وويدجت للصلاة وآية اليوم والمسبحة.
 - **المهام والتركيز:** مهام فرعية وتتبع الوقت وتقسيم اليوم حسب الصلاة، ومؤقت تركيز، وملاحظات، وكروت مراجعة، وعادات، وتقرير، ومكتبة أصوات للتركيز.
 
 ### التثبيت (مجاناً)
 
 - **أندرويد:** [حمّل التطبيق من الموقع مباشرة](https://micro4tricks-ai.github.io/muslim-todo-list/muslim-todo-list.apk). والتحديثات تصلك من داخل التطبيق (الإعدادات ← حول التطبيق).
 - **آيفون وآيباد:** من Safari ← مشاركة ← «إضافة إلى الشاشة الرئيسية».
-- **الكمبيوتر:** زر «ثبّت التطبيق» أعلى قائمة المهام.
+- **ويندوز:** [ملف التثبيت](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-Windows-setup.exe). إذا ظهر تحذير فاختر «More info» ثم «Run anyway».
+- **الماك:** [ملف ‎.dmg](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-macOS.dmg). في المرة الأولى انقر التطبيق بالزر الأيمن واختر «فتح».
+- **لينكس:** [ملف ‎.deb](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-Linux.deb) لأوبنتو ومنت وديبيان، و[AppImage](https://github.com/micro4tricks-ai/muslim-todo-list/releases/download/desktop-updates/Muslim-Activity-Linux.AppImage) لغيرها (اسمح بتشغيله كبرنامج ثم افتحه).
+- **من أي متصفح:** زر «ثبّت التطبيق» في الشريط الأعلى.
 
 ### الجودة والأمان
 
