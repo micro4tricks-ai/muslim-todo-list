@@ -4,8 +4,6 @@
 
 # Mihrab · مِحراب
 
-Formerly Muslim Activity · كان اسمه «مهام المسلم»
-
 **Plan your day around the prayers: the Quran, hadith, Quran radio and live TV from Makkah and Madinah, adhkar, tasks and focus. In six languages, on phones, Windows, Mac and Linux.**
 
 **نظّم يومك حول الصلاة: المصحف، والحديث، وإذاعات القرآن، والبث المباشر من الحرمين، والأذكار، والمهام والتركيز. بست لغات، على الهاتف وويندوز والماك ولينكس.**
@@ -82,7 +80,6 @@ It runs in any browser, installs as an app on phones, tablets and computers, wor
 |---|---|
 | 🐧 **Linux (December 2026)** | The computer program now comes for Linux too, beside Windows and macOS. |
 | 🕌 **A new look (2.23 and 2.24)** | Drawn around the mihrab, on phones and on computers: arches, the sky of the hour with its sun and moon, books with covers, a calendar under tonight's moon. You choose what comes first on the home and the order of the rest. |
-| 🏷️ **A new name (2.22)** | The app is now called **Mihrab**, with a logo of its own: a prayer niche with a clock's hands. |
 | ⚡ **Faster** | The site's first opening went from 16.9 to 4.9 seconds in our tests, and the Quran section from 2.6 to 0.7. |
 | 🎯 **Focus sessions (2.22)** | Start on a task with one press; on Android the running session shows in the notifications and its sounds go on with the screen off. |
 | 💻 **A computer program** | In the tray beside the clock: the adhan and reminders come with its window closed, and thousands of books of al-Maktaba al-Shamela download to read offline. On Windows it can block ads while you watch. |
@@ -281,7 +278,6 @@ The code is released under the [MIT License](LICENSE). Texts, recordings, broadc
 
 - **برنامج لينكس (ديسمبر ٢٠٢٦):** صار برنامج الكمبيوتر متاحاً للينكس مع ويندوز والماك.
 - **شكل جديد (٢٫٢٣ و٢٫٢٤):** مرسوم حول المحراب، على الهاتف والكمبيوتر: أقواس، وسماء الساعة بشمسها وقمرها، وكتب لها أغلفة، وتقويم تحت قمر الليلة. وتختار ما يظهر أولاً وترتيب ما بعده.
-- **اسم جديد (٢٫٢٢):** صار اسم التطبيق **محراب**، بشعار خاص به.
 - **أسرع:** أول فتح للموقع نزل من ١٦٫٩ إلى ٤٫٩ ثانية في قياسنا، وقسم المصحف من ٢٫٦ إلى ٠٫٧.
 - **جلسات التركيز (٢٫٢٢):** تبدأ على المهمة بضغطة واحدة، وعلى أندرويد تظهر الجلسة في الإشعارات وتستمر أصواتها والشاشة مقفولة.
 - **برنامج الكمبيوتر:** بجانب الساعة، فيصلك الأذان والتذكيرات والنافذة مغلقة، ويحمّل آلاف الكتب من المكتبة الشاملة للقراءة دون إنترنت، ويمنع الإعلانات أثناء المشاهدة على ويندوز.

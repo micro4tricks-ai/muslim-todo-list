@@ -1,4 +1,4 @@
--- Muslim To-Do List: storage for syncing across devices.
+-- Mihrab: storage for syncing across devices.
 -- Run once in the Supabase dashboard: SQL Editor → New query → paste → Run.
 
 -- One row per account holding its tasks and settings.
