@@ -214,7 +214,7 @@
     closeMenu();
     const cards = [];
     // On phones the day's line (js/day.js) already holds these four.
-    const onLine = matchMedia('(max-width: 860px)').matches ? ['prayer', 'qibla', 'quran', 'adhkar'] : [];
+    const onLine = matchMedia('(max-width: 860px)').matches || document.body.classList.contains('wide-home') ? ['prayer', 'qibla', 'quran', 'adhkar'] : [];
     for (const id of C.visible(cfg)) {
       if (onLine.includes(id)) continue;
       let c = null;

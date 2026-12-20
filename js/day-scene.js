@@ -80,7 +80,7 @@
       + `<linearGradient id="dsGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6DC9B"/><stop offset=".45" stop-color="#C9963B"/><stop offset=".7" stop-color="#F2D08A"/><stop offset="1" stop-color="#A97722"/></linearGradient>`
       + `<linearGradient id="dsWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F4A3E"/><stop offset="1" stop-color="#0B352D"/></linearGradient>`
       + `<clipPath id="dsArch"><path d="${ARCH}"/></clipPath></defs>`
-      + `<rect width="${W}" height="${H + 20}" fill="url(#dsWall)"/><path d="${LATTICE}" fill="none" stroke="#E7C479" stroke-opacity=".2" stroke-width="1"/>`
+      + (o && o.bare ? '' : `<rect width="${W}" height="${H + 20}" fill="url(#dsWall)"/><path d="${LATTICE}" fill="none" stroke="#E7C479" stroke-opacity=".2" stroke-width="1"/>`)
       + `<g clip-path="url(#dsArch)">${inside}`
       + `</g><path d="${ARCH}" fill="none" stroke="#072720" stroke-opacity=".55" stroke-width="11"/><path d="${ARCH}" fill="none" stroke="url(#dsGold)" stroke-width="3.2"/>`
       + `<path d="M33 470V217C33 137 113 85 195 35C277 85 357 137 357 217V470" fill="none" stroke="#F6DC9B" stroke-opacity=".38" stroke-width="1"/></svg>`;

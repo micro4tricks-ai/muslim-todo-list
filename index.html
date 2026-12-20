@@ -1725,7 +1725,9 @@
     body[data-screen="todo"] .todo-head #syncBtn, body[data-screen="todo"] .todo-head #remindersBtn, body[data-screen="todo"] .todo-head #settingsBtn { display: none; }
     body[data-screen="todo"] .todo-head { padding-top: 12px; }
     body[data-screen="todo"] .todo-head h1 { font-family: var(--disp); color: var(--day-ink); }
-    .day button { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
+  }
+    /* The home's own parts, for the phone and the wide home alike. */
+    .day button:not(:where(.day-top, .is-tasks, .is-focus) *) { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
     .day-i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; width: 24px; height: 24px; }
     /* The head */
     .day-hero { position: relative; aspect-ratio: 390 / 452; max-height: 560px; width: 100%; overflow: hidden; background: #0B352D; }
@@ -1826,6 +1828,7 @@
     .day-done { width: 100%; min-height: 52px; border-radius: 26px; font-size: 18px; margin-top: 12px; }
     .day button:focus-visible, .day-sheet button:focus-visible { outline: 3px solid #D99A2B; outline-offset: 2px; }
     /* The bar at the foot: the place you are in stands in a niche. */
+  @media (max-width: 860px) {
     .bnav { grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--day-bg); border-top: none; box-shadow: 0 -10px 26px -14px rgba(20, 50, 42, 0.4); }
     .bnav-item { font-size: 13.5px; color: var(--day-soft); }
     .bnav-item svg { width: 24px; height: 24px; padding: 8px 12px 3px; border-radius: 0; }
@@ -2510,6 +2513,66 @@
     .qb-info { font-size: 16px; font-weight: 500; color: #F6E9CB; text-shadow: 0 1px 8px rgba(8, 20, 40, 0.7); } .qb-state { background: rgba(8, 24, 22, 0.6); color: #F6DC9B; } .qb-card .credit { margin-top: auto; font-size: 14px; color: #EADFC2; text-align: center; background: rgba(8, 24, 22, 0.86); border-radius: 18px; padding: 8px 14px; }
   }
   /* ---- end of the look ---- */
+  /* ---- The home on a wide screen: an arcade of three arches on one wall (js/day.js) ---- */
+  .wide-home { display: block; --wall-ink: #F6E3B4; }
+  .wide-home .left-pane, .wide-home .todo-head, .wide-home .screen-bar, .wide-home .sunnah-strip, .is-wide .day-slim, .is-wide .day-hero[data-hero="clock"] .day-date { display: none !important; }
+  .wide-home .todo-pane { height: 100%; box-sizing: border-box; padding: 0; border: none; background: var(--day-bg) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .wide-home .todo { max-width: none; gap: 18px; padding-bottom: 28px; }
+  .day.is-wide { display: block; color: var(--day-ink); }
+  .day-wall { position: relative; padding: 0 clamp(16px, 2.4vw, 44px); color: var(--wall-ink); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Cg fill='none' stroke='%23E7C479' stroke-opacity='.17'%3E%3Cpath d='M26.0 4.0L32.4 10.5L41.6 10.4L41.5 19.6L48.0 26.0L41.5 32.4L41.6 41.6L32.4 41.5L26.0 48.0L19.6 41.5L10.4 41.6L10.5 32.4L4.0 26.0L10.5 19.6L10.4 10.4L19.6 10.5Z'/%3E%3Cpath d='M48 26H52M0 26H4M26 48V52M26 0V4'/%3E%3C/g%3E%3C/svg%3E") 50% 0 / 52px 52px, linear-gradient(#0F4A3E, #0B352D); }
+  .day-top { display: flex; align-items: center; gap: 10px clamp(10px, 1.6vw, 28px); padding: 10px 0; }
+  .day-brand { display: flex; align-items: center; gap: 10px; font-family: var(--disp); font-size: 25px; } .day-brand img { border-radius: 10px; }
+  .wide-home .views { flex: 1; display: flex; justify-content: center; gap: 2px; padding: 0; border: none; background: none; overflow: visible; }
+  .wide-home .views button { flex: 0 1 84px; min-height: 54px; padding: 6px 4px; border-radius: 27px 27px 10px 10px; font-size: 14px; font-weight: 500; color: var(--wall-ink); }
+  .wide-home .views button:hover { background: rgba(246, 227, 180, 0.12); color: #FFF6DC; }
+  .wide-home .views button[aria-selected="true"] { background: #F6E3B4; color: #0F4A3E; font-weight: 700; box-shadow: none; }
+  .wide-home .views svg { width: 21px; height: 21px; opacity: 1; } .wide-home .views button[aria-selected="true"] svg { color: inherit; }
+  .day-acts { display: flex; gap: 6px; }
+  .day .day-acts .btn { min-width: 42px; min-height: 42px; padding: 0 11px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 21px; color: var(--wall-ink); font-size: 14px; box-shadow: inset 0 0 0 1px rgba(246, 227, 180, 0.4); }
+  .day .day-acts .btn:hover { background: rgba(246, 227, 180, 0.14); } .day .day-acts .btn[hidden] { display: none; }
+  .day-arcade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) minmax(0, 1fr); align-items: end; gap: clamp(14px, 3vw, 60px); width: min(100%, 1480px); margin: 0 auto; --hh: clamp(350px, 60vh, 580px); }
+  .is-wide .day-hero { aspect-ratio: auto; max-height: none; height: var(--hh); background: none; overflow: visible; container-type: size; }
+  .is-wide .day-side { height: calc(var(--hh) * 0.86); }
+  .is-wide .day-art .ds { width: 100%; height: 100%; }
+  .is-wide .day-art, .is-wide .day-clock, .is-wide .day-face { inset-inline: auto; left: 50%; right: auto; transform: translateX(-50%); width: min(100cqw, calc(100cqh * 390 / 452)); }
+  .is-wide .day-art { top: auto; bottom: 0; height: auto; aspect-ratio: 390 / 452; }
+  .is-wide .day-face { height: 100%; box-sizing: border-box; padding: calc(min(100cqw, 86cqh) * 0.25) 12% 0; }
+  .is-wide .day-side .day-face { padding-top: calc(min(100cqw, 86cqh) * 0.3); }
+  .is-wide .day-left { font-size: clamp(34px, 12.4cqh, 62px); } .is-wide .day-side .day-left { font-size: clamp(28px, 11cqh, 44px); }
+  .is-wide .day-side .day-next-name { font-size: 20px; }
+  .is-wide .day-side .day-page { margin-top: 6px; } .is-wide .day-side .day-page-name { font-size: 30px; line-height: 1.95; }
+  .is-wide .day-clock .clock-pane { width: 108%; margin-inline: -4%; }
+  .is-wide .day-side .day-clock { top: 17%; height: 72%; }
+  .is-wide .day-round.is-start, .is-wide .day-round.is-end { display: none; }
+  .is-wide .day-round.is-low-start, .is-wide .day-round.is-low-end { bottom: 14px; }
+  .is-wide .day-round.is-low-start { inset-inline-start: calc(50% - min(50cqw, 43cqh) + 34px); } .is-wide .day-round.is-low-end { inset-inline-end: calc(50% - min(50cqw, 43cqh) + 34px); }
+  .is-wide .day-hero[data-hero="quran"] .day-date { max-width: 150px; line-height: 1.4; } .is-wide .day-hero[data-hero="quran"]:not(.day-side) .day-page { margin-top: 4px; }
+  .day-five { width: min(100% - 48px, 1240px); margin: 0 auto; padding: 18px 0 20px; }
+  .day-five .day-n-art { width: 46px; } .day-five .day-n.is-next .day-n-art { width: 56px; }
+  .day-five .day-n { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 14px; text-align: start; }
+  .day-five .day-n-art { grid-row: span 2; } .day-five .day-n b { align-self: end; margin: 0; font-size: 19px; } .day-five .day-n time { align-self: start; font-size: 17px; }
+  .day-five .day-states { width: min(100%, 620px); margin-inline: auto; }
+  .day-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.95fr); gap: clamp(20px, 2.6vw, 44px); align-items: start; width: min(100% - 48px, 1480px); margin: 0 auto; }
+  .is-wide .day-body { margin: 0; padding: 0; border-radius: 0; background: none; }
+  .wide-home .list-head { border: none; gap: 10px; flex-wrap: wrap; } .wide-home .list-head h2 { font-family: var(--disp); font-size: 25px; font-weight: 600; margin-inline-end: auto; }
+  .day .list-head .btn-primary { padding: 8px 18px; border-radius: 22px; background: #14594B; color: #FBF4E2; font-weight: 600; }
+  .day .filter button { padding: 6px 12px; } .day .filter button[aria-pressed="true"] { background: var(--paper); }
+  .wide-home .task-list { display: block; border-top: 1px solid color-mix(in srgb, var(--day-gold) 45%, transparent); }
+  .day .task-form .btn-primary, .day .focus .btn-primary { background: #14594B; color: #FBF4E2; }
+  .day .task-form .btn, .day .focus .btn { padding: 8px 16px; border-radius: 22px; font-size: 14.5px; } .day .focus .btn-quiet, .day .task-form .btn-quiet { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--day-gold) 45%, transparent); }
+  .wide-home .focus { margin: 0; border: none; border-radius: 28px; box-shadow: none; background: color-mix(in srgb, var(--day-gold) 11%, var(--day-bg)) !important; grid-template-columns: minmax(0, 1fr); grid-template-areas: "modes" "dial" "info"; justify-items: center; padding: 18px; }
+  .day .focus .modes button { padding: 6px 12px; } .day .focus .modes button[aria-selected="true"] { background: var(--paper); border-radius: 8px; }
+  .wide-home .focus .dial-wrap { width: 200px; } .wide-home .focus-info { text-align: center; } .wide-home .focus-controls, .wide-home .focus-presets, .wide-home .focus-label { justify-content: center; }
+  .wide-home .focus-task { text-align: center; }
+  .is-wide .day-extra .today { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } .is-wide .day-extra .td-card { padding: 14px 18px; }
+  @media (max-width: 1280px) {
+    .day-top { flex-wrap: wrap; justify-content: space-between; } .wide-home .views { order: 3; flex: 1 0 100%; }
+    .day-cols { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .day-cols .is-focus { grid-column: 1; } .day-cols .day-body { grid-row: span 2; }
+  }
+  @media (min-width: 861px) {
+    .day-sheet { inset-inline: 0; margin: auto; top: 0; height: fit-content; width: min(560px, 92vw); border-radius: 30px; padding: 18px 26px 24px; }
+  }
+  /* ---- end of the wide home ---- */
 </style>
 </head>
 <body>
