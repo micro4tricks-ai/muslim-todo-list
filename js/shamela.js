@@ -66,7 +66,7 @@
     head.append(back('المكتبة', { name: 'home' }), el('h2', '', T('المكتبة الشاملة')));
     root.append(head);
     const intro = el('div', 'lib-about');
-    intro.append(el('p', '', T('كتب المتقدّمين من المكتبة الشاملة: لمؤلفين توفّوا قبل سنة ١٣٥٠هـ، بنص المؤلف وحده دون حواشي المحققين ومقدماتهم. حمِّل القسم الذي تريده مرة واحدة، ثم اقرأ كتبه وابحث فيها دون إنترنت.')));
+    intro.append(el('p', '', T('كتب المتقدّمين بنص المؤلف وحده دون حواشي المحققين ومقدماتهم. حمِّل القسم الذي تريده مرة واحدة، ثم اقرأ كتبه وابحث فيها دون إنترنت.')));
     const total = shelves.reduce((a, s) => a + s.size, 0);
     if (shelves.length) intro.append(el('p', 'hint', `${I.num(shelves.length)} ${T('قسماً')}${I.sep}${I.num(shelves.reduce((a, s) => a + s.books, 0))} ${T('كتاباً')}${I.sep}${sizeText(total)}`));
     root.append(intro);

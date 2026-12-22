@@ -82,6 +82,7 @@
     today: { title: 'كروت يومي', icon: 'cards', sub: () => (window.noonToday ? `${I.num(window.noonToday.cards().length)} ${T('كروت ظاهرة')}` : ''), build: (box) => window.noonToday && window.noonToday.buildSettings(box) },
     account: { title: 'الحساب والمزامنة', icon: 'cloud', sub: () => $('syncLabel').textContent, node: () => $('syncPanel') },
     about: { title: 'حول التطبيق', icon: 'info', sub: () => $('appVersion').textContent, build: buildAbout },
+    credits: { title: 'المصادر والتراخيص', icon: 'info', sub: () => '', build: buildCredits },
     welcome: { title: 'أهلاً بك', icon: 'info', sub: () => '', build: buildWelcome }
   };
   const GROUPS = [['عام', ['lang', 'place', 'adhan', 'focus']], ['المظهر', ['look', 'today', 'fonts', 'a11y']], ['الحساب', ['account']], ['', ['about']]];
@@ -293,8 +294,62 @@
       a.append(txt, icon('chevron', 'st-chev'));
       links.append(a);
     });
-    box.append(links);
+    // The sources and their licences: a page of its own, one step further in.
+    const more = el('div', 'st-list');
+    const cr = button('st-row', '', () => go('credits'));
+    const crText = el('span', 'st-row-text');
+    crText.append(el('b', '', T('المصادر والتراخيص')), el('small', '', T('من أين جاءت النصوص والتسجيلات والخطوط والمكتبات')));
+    cr.append(crText, icon('chevron', 'st-chev'));
+    cr.dataset.page = 'credits';
+    more.append(cr);
+    box.append(links, more);
     if (shortcuts && !matchMedia('(pointer: coarse)').matches) { shortcuts.hidden = false; box.append(shortcuts); }
+  }
+  // ---- sources and licences: the list is in js/credits.js, fetched the first time the page opens ----
+  let creditsFile = null;
+  const loadCredits = () => window.noonCredits ? Promise.resolve(window.noonCredits) : (creditsFile = creditsFile || new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'js/credits.js';
+    s.onload = () => ok(window.noonCredits);
+    s.onerror = () => { creditsFile = null; s.remove(); no(); };
+    document.head.append(s);
+  }));
+  const outside = (label, href, cls) => {
+    const a = el('a', cls, label); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.dir = 'ltr';
+    return a;
+  };
+  function buildCredits(box) {
+    const wait = el('p', 'st-note', T('جارٍ التحميل…'));
+    box.append(wait);
+    loadCredits().then((C) => {
+      if (page !== 'credits' || !wait.isConnected) return;
+      wait.remove();
+      box.append(el('p', 'st-note', C.intro));
+      C.groups.forEach((G) => {
+        const g = el('section', 'st-group st-credits');
+        g.append(el('h3', 'st-group-name', G.name));
+        if (G.note) g.append(el('p', 'st-note', G.note));
+        const list = el('div', 'st-list');
+        G.rows.forEach((r) => {
+          const row = el('div', 'st-row');
+          const txt = el('span', 'st-row-text');
+          // Titles and notices kept in their own words read left to right, on the page's side.
+          const asIs = (s) => { const x = el('small'), t = el('bdi', '', s); t.dir = 'ltr'; t.lang = 'en'; x.append(t); return x; };
+          txt.append(el('b', '', r.n));
+          if (r.work) txt.append(asIs(r.work));
+          txt.append(r.ltr ? asIs(r.c) : el('small', '', r.c));
+          if (r.note) txt.append(asIs(r.note));
+          const meta = el('span', 'st-cr-meta');
+          if (r.lic) meta.append(r.lic[1] ? outside(r.lic[0], r.lic[1], 'st-cr-lic') : el('span', 'st-cr-lic', r.lic[0]));
+          (r.links || []).forEach(([label, href]) => meta.append(outside(label, href, 'st-cr-link')));
+          if (meta.firstChild) txt.append(meta);
+          row.append(txt);
+          list.append(row);
+        });
+        g.append(list);
+        box.append(g);
+      });
+    }).catch(() => { wait.textContent = T('تعذّر التحميل. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.'); });
   }
   // ---- the welcome steps, the first time the app opens ----
   // The same pages as Settings, one after another, with "Next" at the bottom.

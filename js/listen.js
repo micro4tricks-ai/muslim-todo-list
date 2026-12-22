@@ -536,7 +536,7 @@
     });
     root.append(tabs);
     const body = el('div', 'ls-body');
-    root.append(body, el('p', 'credit', T('الإذاعات والتلاوات والتفسير الصوتي من موقع mp3quran.net (موقع الإذاعات الإسلامية)، تُبث مباشرة من خوادمه.')));
+    root.append(body);
     const views = { radio: renderRadios, tv: renderTv, recite: renderReciters, tafsir: renderTafsir, fav: renderFav, dl: renderDownloads };
     (views[S.tab] || renderRadios)(body);
     paint();
@@ -915,8 +915,8 @@
         chips.append(b);
       });
       box.append(chips, frame, note, swap, official, el('p', 'hint', T(HTTP
-        ? 'البث الرسمي لقناتي القرآن الكريم والسنة النبوية من منصة «الأولى» (هيئة الإذاعة والتلفزيون السعودية)، بجودة تصل إلى 1080p ودون إعلانات. للشاشة الكاملة استخدم زر التكبير في الفيديو.'
-        : 'البث الرسمي لقناتي القرآن الكريم والسنة النبوية (هيئة الإذاعة والتلفزيون السعودية) بجودة تصل إلى 1080p. للشاشة الكاملة استخدم زر التكبير في الفيديو.')));
+        ? 'بجودة تصل إلى 1080p ودون إعلانات. للشاشة الكاملة استخدم زر التكبير في الفيديو.'
+        : 'بجودة تصل إلى 1080p. للشاشة الكاملة استخدم زر التكبير في الفيديو.')));
       loadHls().catch(() => {}); // ready for the HLS sources
     });
   }

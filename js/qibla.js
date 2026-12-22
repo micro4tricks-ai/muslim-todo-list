@@ -65,7 +65,7 @@
     state.setAttribute('role', 'status');
     art = el('div', 'qb-art');
     card.append(head, dial, hint, state, enableBtn, info,
-      el('p', 'credit', T('الاتجاه محسوب من موقعك المختار إلى الكعبة المشرفة. أبعد الهاتف عن المعادن والمغناطيس، وحرّكه على شكل رقم ٨ لمعايرة البوصلة.')));
+      el('p', 'credit', T('أبعد الهاتف عن المعادن، وحرّكه على شكل رقم ٨ لمعايرة البوصلة.')));
     box.append(art, card);
     box.addEventListener('click', (ev) => { if (ev.target === box) close(); });
     box.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });

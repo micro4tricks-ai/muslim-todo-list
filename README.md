@@ -253,14 +253,19 @@ Without sync, everything stays on your device. With sync, tasks and settings are
 
 ## Sources and credits
 
-- **Quran:** Tanzil text through [api.alquran.cloud](https://alquran.cloud); recitations from [cdn.islamic.network](https://islamic.network) and [everyayah.com](https://everyayah.com); word by word from [quran.com](https://quran.com); tafsirs from [spa5k/tafsir_api](https://github.com/spa5k/tafsir_api) and alquran.cloud.
-- **Hadith:** [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api) and [AhmedBaset/hadith-json](https://github.com/AhmedBaset/hadith-json).
-- **Radio, recitations and audio tafsir:** [mp3quran.net](https://www.mp3quran.net) (its open API); Quran Radio from Cairo through radiojar.
-- **Live TV:** the Quran and Sunnah channels of the Saudi Broadcasting Authority — their own platform [Aloula](https://aloula.sba.sa), their official YouTube channels, and Globecast.
-- **Adhkar:** [Hisn al-Muslim](https://www.hisnmuslim.com). **Adhan recordings:** Wikimedia Commons (see `sounds/adhan/CREDITS.md`).
-- **Fonts:** IBM Plex Sans Arabic, Amiri, Cairo, Tajawal, Almarai, Noto Kufi/Naskh Arabic, Readex Pro, El Messiri, Inter, Roboto, Nunito, Lato and Poppins — SIL Open Font License, from Google Fonts.
-- **Libraries:** Capacitor, Media3 (Apache 2.0), hls.js (Apache 2.0), Supabase JS (MIT), Tauri (MIT / Apache 2.0).
-- **Sounds:** [Moodist](https://github.com/remvze/moodist) (CC0 and the Pixabay licence); the page-turn sound from Kenney's [RPG Audio](https://kenney.nl/assets/rpg-audio) (CC0, `sounds/page-turn/CREDITS.md`). **Prayer times:** the [PrayTimes.org](http://praytimes.org) algorithm.
+The app shows the same list, with each licence and link, in **Settings › About › Sources and licences** (`js/credits.js`). A source without a licence below states none that we could find; it is credited by name.
+
+- **Quran text:** [Tanzil](https://tanzil.net) (Tanzil Quran Text, Copyright (C) 2007-2021 Tanzil Project, [CC BY 3.0](https://tanzil.net/docs/text_license), unchanged), fetched through [alquran.cloud](https://alquran.cloud). **Translations of the meanings:** the [Tanzil translations](https://tanzil.net/trans/) (non-commercial use; each belongs to its translator, named in the app).
+- **Recitations:** [Islamic Network](https://alquran.cloud/credits) and [EveryAyah](https://everyayah.com), including al-Husary's teaching Mushaf; each belongs to its reciter. **Word by word:** [Quran.com](https://quran.com) ([Quran Foundation](https://api-docs.quran.foundation/legal/developer-terms)).
+- **Tafsirs:** al-Muyassar (King Fahd Complex), al-Qurtubi and al-Jalalayn through alquran.cloud; as-Sa'di, Ibn Kathir, at-Tabari, al-Baghawi, al-Wasit and al-Mukhtasar from [spa5k/tafsir_api](https://github.com/spa5k/tafsir_api). **Scanned Mushafs and translations:** the publications of the [King Fahd Complex for the Printing of the Holy Quran](https://qurancomplex.gov.sa).
+- **Hadith:** [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api) (Unlicense) and [AhmedBaset/hadith-json](https://github.com/AhmedBaset/hadith-json); English translations as on [sunnah.com](https://sunnah.com). **Books:** [al-Maktaba al-Shamela](https://shamela.ws) (authors who died before 1350 AH, the author's text only).
+- **Adhkar:** [Hisn al-Muslim](https://www.hisnmuslim.com) by Sa'id ibn Ali ibn Wahf al-Qahtani, with its audio; translations of the adhkar hadiths from [HadeethEnc](https://hadeethenc.com). **Names of Allah:** [AlAdhan](https://aladhan.com).
+- **Radio, recitations and audio tafsir:** [MP3Quran.net](https://www.mp3quran.net); the national Quran radio stations from their own servers. **Live TV:** the Quran and Sunnah channels of the Saudi Broadcasting Authority ([Aloula](https://aloula.sba.sa) and their official YouTube channels), Qatar TV's Holy Quran channel.
+- **Adhan recordings:** Wikimedia Commons, Freesound and the Internet Archive, one by one in [`sounds/adhan/CREDITS.md`](sounds/adhan/CREDITS.md). Four need a credit: "Call to prayer from the Prophet's Mosque" by ejaz215 and "Eid al-Fitr Fajr azan at Malmö Mosque" by Islamic Center Malmö ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)); "The Adhan – Muslim Call to Prayer – Aaqib Azeez" by Atcovi and "Adhan in Shalqar mosque" by Esetok ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), the adapted copies under the same licence). All were trimmed, levelled and re-encoded.
+- **Sounds:** [Moodist](https://github.com/remvze/moodist) (CC0 and the [Pixabay Content License](https://pixabay.com/service/license-summary/)); the page-turn sound from Kenney's [RPG Audio](https://kenney.nl/assets/rpg-audio) (CC0, `sounds/page-turn/CREDITS.md`).
+- **Fonts:** IBM Plex Sans Arabic, Amiri, Amiri Quran, Cairo, Tajawal, Almarai, Noto Kufi/Naskh Arabic, Readex Pro, El Messiri, Inter, Roboto, Nunito, Lato and Poppins, from Google Fonts under the [SIL Open Font License 1.1](https://openfontlicense.org).
+- **Libraries:** [hls.js](https://github.com/video-dev/hls.js) (Apache-2.0), [Supabase JS](https://github.com/supabase/supabase-js) (MIT), [StPageFlip](https://github.com/Nodlik/StPageFlip) (MIT), Capacitor (MIT), AndroidX and Media3 (Apache-2.0), Tauri and the Rust crates (MIT / Apache-2.0). The Windows build ships [uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home) unchanged (GPL-3.0).
+- **Data:** nearby mosques © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL); the compass declination from the [World Magnetic Model WMM-2025](https://www.ncei.noaa.gov/products/world-magnetic-model) (NOAA and BGS, public domain); prayer times follow the [PrayTimes.org](https://praytimes.org) algorithm.
 
 ## License
 
@@ -337,6 +342,18 @@ The code is released under the [MIT License](LICENSE). Texts, recordings, broadc
 ### الجودة والأمان
 
 كل إصدار يُجرَّب آلياً على محاكي أندرويد قبل نشره (كل الأقسام، والإذاعات، والبث، والإعدادات، وزر الرجوع، والأذان، والويدجت)، ولا يُنشر إلا إذا لم تظهر أي مشكلة. وكل يوم يُفحص كل مصدر خارجي يعتمد عليه التطبيق، وروابط البث في ملف `live.json` على الموقع تُصلَح دون تحديث التطبيق. لا تُكتب نصوص القرآن والحديث والأذكار يدوياً أبداً، بل تُولَّد آلياً من مصادرها.
+
+
+### المصادر والتراخيص
+
+القائمة كاملة داخل التطبيق: **الإعدادات ← حول التطبيق ← المصادر والتراخيص**، وبالإنجليزية في [Sources and credits](#sources-and-credits) أعلاه.
+
+- **القرآن والتفسير:** نص المصحف من [مشروع تنزيل](https://tanzil.net) (CC BY 3.0، دون تعديل) و[ترجمات المعاني](https://tanzil.net/trans/) منه، والتلاوات من Islamic Network و[EveryAyah](https://everyayah.com)، ومعاني الكلمات من [Quran.com](https://quran.com)، والتفاسير عبر alquran.cloud ومشروع tafsir_api، وصور المصاحف من إصدارات [مجمع الملك فهد لطباعة المصحف الشريف](https://qurancomplex.gov.sa).
+- **الحديث والكتب:** مشروعا hadith-api وhadith-json، و«حصن المسلم» عن [hisnmuslim.com](https://www.hisnmuslim.com)، وموسوعة HadeethEnc، و[المكتبة الشاملة](https://shamela.ws)، وAlAdhan.
+- **الصوت والبث:** [MP3Quran.net](https://www.mp3quran.net)، وإذاعات القرآن الكريم الوطنية، وقناتا القرآن الكريم والسنة النبوية من هيئة الإذاعة والتلفزيون السعودية، وتسجيلات الأذان (تفصيلها في [`sounds/adhan/CREDITS.md`](sounds/adhan/CREDITS.md)، ومنها أربعة برخصتي CC BY 3.0 وCC BY-SA 4.0)، وأصوات التركيز من Moodist، وصوت تقليب الصفحات من Kenney.
+- **الخطوط:** من Google Fonts برخصة SIL للخطوط المفتوحة 1.1.
+- **المكتبات البرمجية:** hls.js وAndroidX وMedia3 (Apache-2.0)، وSupabase JS وStPageFlip وCapacitor (MIT)، وTauri (MIT / Apache-2.0)، وuBlock Origin Lite في نسخة ويندوز (GPL-3.0).
+- **البيانات والخرائط:** المساجد القريبة © مساهمو [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL)، والنموذج المغناطيسي العالمي WMM-2025، وخوارزمية PrayTimes.org.
 
 </div>
 
