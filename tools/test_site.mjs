@@ -16,7 +16,7 @@ const files = (sw) => [...sw.matchAll(/'([^'\n]+\.(?:js|css|woff2|html|png|webma
 
 function site() {
   const dir = mkdtempSync(path.join(tmpdir(), 'mtl-site-'));
-  for (const f of ['index.html', 'sw.js', 'js', 'fonts']) cpSync(path.join(root, f), path.join(dir, f), { recursive: true });
+  for (const f of ['index.html', 'sw.js', 'js', 'fonts', 'css']) cpSync(path.join(root, f), path.join(dir, f), { recursive: true });
   return dir;
 }
 // Runs sw.js with just enough of a service worker around it to call isStamped().
@@ -66,4 +66,17 @@ test('the published copy: each file by its own contents, and sw.js knows the sam
     assert.equal(isStamped('js/nav.js?v=0000000000'), false);
     assert.equal(isStamped('js/nav.js'), false);
   } finally { rmSync(a, { recursive: true, force: true }); rmSync(b, { recursive: true, force: true }); }
+});
+
+test('the page has no style block of its own: its styles are the files of css/, all in the offline copy and all stamped', () => {
+  const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"?]+)\?v=([^"]+)">/g)].map((m) => ({ file: m[1], v: m[2] }));
+  assert.equal([...html.matchAll(/<style\b/g)].length, 0, 'a <style> block is back in index.html: put the rules in css/');
+  const css = sheets.filter((s) => s.file.startsWith('css/')).map((s) => s.file);
+  assert.deepEqual(css, ['tokens', 'base', 'home', 'sections', 'readers', 'listen', 'settings'].map((n) => `css/${n}.css`), 'the order of the files is the order of the cascade');
+  assert.equal(new Set(sheets.map((s) => s.v)).size, 1);
+  assert.equal(sheets[0].v, scripts[0].v, 'styles and scripts carry one version');
+  const list = files(readFileSync(path.join(root, 'sw.js'), 'utf8'));
+  for (const s of sheets) assert.ok(list.includes(s.file) && existsSync(path.join(root, s.file)), `${s.file} is missing from FILES in sw.js or from the repository`);
+  const dir = site();
+  try { const x = stampSite(dir); for (const s of sheets) assert.match(x[s.file] || '', /^[0-9a-f]{10}$/, `${s.file} got no stamp`); } finally { rmSync(dir, { recursive: true, force: true }); }
 });

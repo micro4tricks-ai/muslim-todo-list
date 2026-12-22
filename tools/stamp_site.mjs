@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-const LINK = /(src|href)="((?:js|fonts)\/[^"?]+\.(?:js|css))\?v=[^"]*"/g;
+const LINK = /(src|href)="((?:js|fonts|css)\/[^"?]+\.(?:js|css))\?v=[^"]*"/g;
 const byI18n = (dir) => [...readdirSync(path.join(dir, 'js/lang')).sort().map((l) => `js/lang/${l}`), 'js/adhkar-i18n.js'];
 const short = (hash) => hash.digest('hex').slice(0, 10);
 

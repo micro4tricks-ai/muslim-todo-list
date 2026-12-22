@@ -1,0 +1,30 @@
+/* The colours, type and measures every other file draws on. Light first, then the dark mode and the stronger-contrast setting.
+   The files are read in this order: tokens, base, home, sections, readers, listen, settings. A rule further down wins over an equal one above it,
+   so a part's rules stay in the order they have here. */
+:root {
+  /* Calm palette: parchment, deep emerald and a little gold. The accent stays quiet; red is only for errors. */
+  --accent: #1D7A66;
+  --accent-deep: #14594B;
+  --accent-wash: #E2F0EA;
+  --accent-ink: #FFFFFF;
+  --gold: #B58A2E;
+  --gold-wash: #F6EDD3;
+  --danger: #B3402A;
+  --done: #3F7D5A;
+  --done-wash: #E1EDE5;
+  --glass: rgba(250, 248, 242, 0.88);
+  --dock-h: 58px;
+  --font: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+}
+/* ---- «يومي», the phone's home (js/day.js, js/day-scene.js) ---- */
+:root { --fs-note: 14.5px; --tap: 48px; --disp: "El Messiri", var(--font); --day-bg: #F8F3E6; --day-ink: #1F2F2A; --day-soft: #5C6A62; --day-gold: #A8772A; }
+html[data-mode="dark"] { --day-bg: #0E1815; --day-ink: #F1EBDB; --day-soft: #AEB9B1; --day-gold: #E3B45A; }
+/* Ease of use (js/a11y.js): stronger contrast, and no motion. */
+html[data-contrast] { --ink: #111317; --ink-soft: #2E3238; --ink-faint: #4A4F57; --line: #9A9D99; }
+/* ---- The look of every screen: the mihrab's wall over parchment ----
+   The bar of a phone's screen is a piece of the wall that ends in a row of small arches; what follows sits
+   on parchment without boxes, and each section takes a shape from what it holds: books have covers,
+   the calendar has tonight's moon, the stations stand in niches. Colours come from the tokens below. */
+:root { --ground: #F8F3E6; --surface: #F1E8D3; --paper: #FFFCF3; --line: #E6DABD; --ink: #1F2F2A; --ink-soft: #55635B; --ink-faint: #78826F; --wall: #0F4A3E; --goldline: #C9963B;
+  --lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Cg fill='none' stroke='%23E7C479' stroke-opacity='.17'%3E%3Cpath d='M26.0 4.0L32.4 10.5L41.6 10.4L41.5 19.6L48.0 26.0L41.5 32.4L41.6 41.6L32.4 41.5L26.0 48.0L19.6 41.5L10.4 41.6L10.5 32.4L4.0 26.0L10.5 19.6L10.4 10.4L19.6 10.5Z'/%3E%3Cpath d='M48 26H52M0 26H4M26 48V52M26 0V4'/%3E%3C/g%3E%3C/svg%3E"); --arcade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 17' width='30' height='17'%3E%3Cpath d='M0 0H30V17C30 10 22 6 15 1.5C8 6 0 10 0 17Z' fill='%230B3B31'/%3E%3Cpath d='M0 17C0 10 8 6 15 1.5C22 6 30 10 30 17' fill='none' stroke='%23C9963B' stroke-width='1.6'/%3E%3C/svg%3E"); --rosette: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23C9963B'%3E%3Cpath d='M60.0 4.0L76.4 20.4L99.6 20.4L99.6 43.6L116.0 60.0L99.6 76.4L99.6 99.6L76.4 99.6L60.0 116.0L43.6 99.6L20.4 99.6L20.4 76.4L4.0 60.0L20.4 43.6L20.4 20.4L43.6 20.4Z' stroke-width='1.4'/%3E%3Cpath d='M60.0 15.0L73.2 28.2L91.8 28.2L91.8 46.8L105.0 60.0L91.8 73.2L91.8 91.8L73.2 91.8L60.0 105.0L46.8 91.8L28.2 91.8L28.2 73.2L15.0 60.0L28.2 46.8L28.2 28.2L46.8 28.2Z' stroke-opacity='.7'/%3E%3Ccircle cx='60' cy='60' r='31' stroke-width='1.4'/%3E%3Cpath d='M60.0 31.0L68.5 39.5L80.5 39.5L80.5 51.5L89.0 60.0L80.5 68.5L80.5 80.5L68.5 80.5L60.0 89.0L51.5 80.5L39.5 80.5L39.5 68.5L31.0 60.0L39.5 51.5L39.5 39.5L51.5 39.5Z' stroke-opacity='.7'/%3E%3Ccircle cx='60' cy='60' r='12' stroke-opacity='.7'/%3E%3C/g%3E%3C/svg%3E"); --soft-rosette: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23C9963B' opacity='.3'%3E%3Cpath d='M60.0 4.0L76.4 20.4L99.6 20.4L99.6 43.6L116.0 60.0L99.6 76.4L99.6 99.6L76.4 99.6L60.0 116.0L43.6 99.6L20.4 99.6L20.4 76.4L4.0 60.0L20.4 43.6L20.4 20.4L43.6 20.4Z' stroke-width='1.4'/%3E%3Cpath d='M60.0 15.0L73.2 28.2L91.8 28.2L91.8 46.8L105.0 60.0L91.8 73.2L91.8 91.8L73.2 91.8L60.0 105.0L46.8 91.8L28.2 91.8L28.2 73.2L15.0 60.0L28.2 46.8L28.2 28.2L46.8 28.2Z' stroke-opacity='.7'/%3E%3Ccircle cx='60' cy='60' r='31' stroke-width='1.4'/%3E%3Cpath d='M60.0 31.0L68.5 39.5L80.5 39.5L80.5 51.5L89.0 60.0L80.5 68.5L80.5 80.5L68.5 80.5L60.0 89.0L51.5 80.5L39.5 80.5L39.5 68.5L31.0 60.0L39.5 51.5L39.5 39.5L51.5 39.5Z' stroke-opacity='.7'/%3E%3Ccircle cx='60' cy='60' r='12' stroke-opacity='.7'/%3E%3C/g%3E%3C/svg%3E"); --arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V42C0 26 24 12 50 0C76 12 100 26 100 42V100Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+html[data-mode="dark"] { --ground: #0E1815; --surface: #192722; --paper: #15221D; --line: #2C3D36; --ink: #F1EBDB; --ink-soft: #B6C0B7; --ink-faint: #909C93; --wall: #0B352D; }
