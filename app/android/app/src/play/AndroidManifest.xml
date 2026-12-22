@@ -8,5 +8,7 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" tools:node="remove" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- "replace": the main manifest asks for it up to Android 12L only (maxSdkVersion 32), and merging
+         would carry that limit over to this one. Here it is needed on every version. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="replace" />
 </manifest>

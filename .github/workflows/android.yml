@@ -87,6 +87,21 @@ jobs:
           done
           grep -qa "android.permission.SCHEDULE_EXACT_ALARM" play-manifest.pb || { echo "::error::The Play bundle lacks SCHEDULE_EXACT_ALARM"; exit 1; }
           echo "Play bundle permissions are as expected"
+          # Exact alarms for the adhan. The website's APK: USE_EXACT_ALARM (Android 13 and later) and
+          # SCHEDULE_EXACT_ALARM up to Android 12L. Google Play: SCHEDULE_EXACT_ALARM on every version.
+          grep -a "EXACT_ALARM" badging.txt || true
+          grep -qa "name='android.permission.USE_EXACT_ALARM'" badging.txt || { echo "::error::The APK lacks USE_EXACT_ALARM"; exit 1; }
+          grep -qa "name='android.permission.SCHEDULE_EXACT_ALARM'.*maxSdkVersion='32'" badging.txt || { echo "::error::The APK lacks SCHEDULE_EXACT_ALARM up to API 32 (Android 12 and 12L get no exact alarms)"; exit 1; }
+          # The bundle's manifest is binary: the limit is read from the merged manifest the build left behind.
+          play_merged="$(grep -rl --include=AndroidManifest.xml "android.permission.SCHEDULE_EXACT_ALARM" "$GITHUB_WORKSPACE"/app/android/app/build/intermediates/merged_manifest*/playRelease 2>/dev/null | head -1 || true)"
+          if [ -z "$play_merged" ]; then
+            echo "::warning::The Play build's merged manifest was not found: the maxSdkVersion of SCHEDULE_EXACT_ALARM was not checked"
+          else
+            around="$(grep -B2 -A2 "android.permission.SCHEDULE_EXACT_ALARM" "$play_merged" || true)"
+            echo "$around"
+            case "$around" in *maxSdkVersion*) echo "::error::The Play bundle limits SCHEDULE_EXACT_ALARM with maxSdkVersion"; exit 1 ;; esac
+            echo "Play: SCHEDULE_EXACT_ALARM has no maxSdkVersion"
+          fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

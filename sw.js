@@ -22,7 +22,7 @@ const FILES = [
   'js/i18n.js', 'js/lang/en.js', 'js/lang/ur.js', 'js/lang/id.js', 'js/lang/tr.js', 'js/lang/es.js', 'js/lang/surah-names.js', 'js/clock.js', 'js/astro.js', 'js/look.js', 'js/sounds.js', 'js/tasks.js', 'js/views.js',
   'js/notes.js', 'js/cards.js', 'js/adhkar-data.js', 'js/adhkar-i18n.js', 'js/adhkar.js', 'js/habits.js', 'js/focus-plus.js',
   'js/prayer-alerts.js', 'js/report.js', 'js/focus-mode.js', 'js/config.js', 'js/vendor/supabase.js',
-  'js/sync-core.js', 'js/sync.js', 'js/native.js', 'js/app.js',
+  'js/sync-core.js', 'js/sync.js', 'js/native-plan-core.js', 'js/native.js', 'js/app.js',
   'js/quran-meta.js', 'js/quran.js', 'js/sunnah-data.js', 'js/sunnah.js', 'js/qibla.js',
   'js/remind-card.js', 'js/library-meta.js', 'js/salah-data.js', 'js/library.js', 'js/book-reader.js',
   'js/extras-data.js', 'js/tools.js', 'js/prayers.js', 'js/listen.js', 'js/settings.js', 'js/device.js', 'js/today.js', 'js/day-scene.js', 'js/day.js', 'js/nav.js', 'js/hifz.js', 'js/khatma.js', 'js/challenge.js', 'js/a11y.js', 'js/clock-core.js', 'js/reminders-core.js', 'js/reminders.js',
