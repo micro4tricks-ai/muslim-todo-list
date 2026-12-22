@@ -23,8 +23,13 @@
   const KEY = 'noon-home';
   const HEROES = [['prayer', 'الصلاة'], ['clock', 'الساعة'], ['quran', 'المصحف']];
   const PARTS = [['prayers', 'الصلوات الخمس'], ['quran', 'القرآن'], ['adhkar', 'الأذكار'], ['tasks', 'المهام'], ['cards', 'كروت يومي']];
-  const H = Object.assign({ hero: 'prayer', order: [], off: [] }, load(KEY, {}));
-  if (!HEROES.some(([k]) => k === H.hero)) H.hero = 'prayer';
+  // H.hero is the person's own choice and nothing else: while it is empty the head follows the screen
+  // (a computer shows the clock in the middle, a phone the next prayer) and nothing is written for it.
+  const H = Object.assign({ order: [], off: [] }, load(KEY, {}));
+  if (!HEROES.some(([k]) => k === H.hero)) delete H.hero;
+  const heroNow = () => H.hero || (PHONE.matches ? 'prayer' : 'clock');
+  // A tablet held upright keeps the phone's order, with the arch whole in the middle of its wall (CSS draws the wall).
+  const TABLET = matchMedia('(min-width: 484px) and (max-width: 860px)');
   const order = () => (H.order || []).filter((k) => PARTS.some((p) => p[0] === k)).concat(PARTS.map((p) => p[0]).filter((k) => !(H.order || []).includes(k)));
   const save = () => store(KEY, H);
 
@@ -91,7 +96,7 @@
     return { box, art: a, clockAt: at, face: f, for: '' };
   });
   function drawSides(snap, n) {
-    const rest = HEROES.map(([k]) => k).filter((k) => k !== H.hero);
+    const rest = HEROES.map(([k]) => k).filter((k) => k !== heroNow());
     const pane = CLOCK;
     sides.forEach((s, i) => {
       const kind = rest[i], r = kind === 'quran' ? lastRead() : null;
@@ -122,32 +127,33 @@
     // The clock itself moves here from its own screen while it is the chosen face.
     const pane = CLOCK, left = LEFT;
     if (pane && left) {
-      const here = H.hero === 'clock' && document.body.dataset.screen === 'home';
+      const here = heroNow() === 'clock' && document.body.dataset.screen === 'home';
       if (here && pane.parentNode !== clockAt) clockAt.append(pane);
       else if (!here && !isWide() && pane.parentNode !== left) left.prepend(pane); // hidden there, so it rests
     }
     const n = nextLine(snap);
     if (isWide()) drawSides(snap, n);
-    const key = `${laid}|${H.hero}|${Scene.part(snap)}|${Math.round(Scene.place(snap).x / 3)}`;
+    const key = `${laid}|${TABLET.matches}|${heroNow()}|${Scene.part(snap)}|${Math.round(Scene.place(snap).x / 3)}`;
     if (key !== artFor) {
       artFor = key;
-      hero.dataset.hero = H.hero;
-      art.innerHTML = Scene.draw(snap, { hero: H.hero, bare: !!laid }); // shapes and numbers only
+      hero.dataset.hero = heroNow();
+      art.innerHTML = Scene.draw(snap, { hero: heroNow(), bare: !!laid || TABLET.matches }); // shapes and numbers only
     }
-    const r = H.hero === 'quran' ? lastRead() : null;
+    const r = heroNow() === 'quran' ? lastRead() : null;
     const date = String(snap.hijriFull || '').replace(/[،,]?\s*[\d٠-٩۰-۹]{4}\s*\D{0,3}$/, '');
-    const sig = JSON.stringify([H.hero, n, date, snap.place.name, r && [r.s, r.p, !!r.last]]);
+    const sig = JSON.stringify([heroNow(), n, date, snap.place.name, r && [r.s, r.p, !!r.last]]);
     if (sig === faceFor) return;
     faceFor = sig;
+    fitSoon();
     const dateB = button('day-date', `${date}${I.sep}${snap.place.name}`, () => go('calendar'));
     const slim = () => {
       const t = button('day-slim', n ? `${n.name}${n.time ? ` ${n.time}` : ''}${I.sep}${n.left}` : '', () => openTimes(n));
       t.dataset.day = 'prayer';
       return t;
     };
-    if (H.hero === 'prayer' && n) {
+    if (heroNow() === 'prayer' && n) {
       face.replaceChildren(dateB, nextFace(n));
-    } else if (H.hero === 'quran') {
+    } else if (heroNow() === 'quran') {
       face.replaceChildren(dateB, pageFace(r), slim());
     } else face.replaceChildren(dateB, slim());
   }
@@ -272,7 +278,7 @@
     const log = window.noonPrayers ? window.noonPrayers.get(window.noonUI.dayKey()) : {};
     let cur = 'isha';
     PRAYERS.forEach(([k]) => { if (snap.nowH >= snap.today[k]) cur = k; });
-    const MAKE = { prayers: () => prayers(snap, log), quran: () => (H.hero === 'quran' ? null : quran()), adhkar, tasks: () => tasks(cur), cards: () => extra };
+    const MAKE = { prayers: () => prayers(snap, log), quran: () => (heroNow() === 'quran' ? null : quran()), adhkar, tasks: () => tasks(cur), cards: () => extra };
     if (isWide()) { MAKE.quran = quran; MAKE.tasks = () => null; } // the whole list stands beside it
     const parts = [isWide() ? null : focusNow()].concat(order().filter((k) => !(H.off || []).includes(k)).map((k) => MAKE[k]())).filter(Boolean);
     const now = parts.map((x) => (x === extra ? 'cards' : x.outerHTML)).join('');
@@ -286,7 +292,40 @@
       body.replaceChildren(...parts.filter((x) => !five.includes(x)));
     } else body.replaceChildren(...parts);
     if (at >= 0) { const b = all()[at]; if (b) b.focus({ preventScroll: true }); }
+    fit();
   }
+  // ---- names that fit their places ----
+  // A phone's large text enlarges the letters and not their places: the five names share one row, and
+  // the slim line stands between two round buttons. Each is brought down to the width it has.
+  function fit() {
+    root.querySelectorAll('.day-niches').forEach((row) => {
+      row.style.removeProperty('--fit-b'); row.style.removeProperty('--fit-t');
+      if (!row.offsetWidth) return;
+      [['b', '--fit-b'], ['time', '--fit-t']].forEach(([tag, name]) => {
+        let k = 1;
+        row.querySelectorAll(`.day-n > ${tag}`).forEach((t) => {
+          const cell = t.parentNode, own = cell.querySelector('.day-n-art');
+          // On a wide screen the name stands beside its niche; on a phone, under it.
+          const room = cell.clientWidth - (getComputedStyle(cell).display === 'grid' && own ? own.offsetWidth + 14 : 0) - 5, w = t.getBoundingClientRect().width;
+          if (w > room && w > 0) k = Math.min(k, room / w);
+        });
+        if (k < 1) row.style.setProperty(name, Math.max(0.5, k).toFixed(3));
+      });
+    });
+    const slim = face.querySelector('.day-slim');
+    if (slim && slim.offsetWidth) {
+      slim.style.removeProperty('--fit');
+      const a = hero.querySelector('.day-round.is-low-start').getBoundingClientRect(), b = hero.querySelector('.day-round.is-low-end').getBoundingClientRect();
+      const line = document.createRange(); line.selectNodeContents(slim);
+      const s = slim.getBoundingClientRect(), text = line.getBoundingClientRect().width, beside = s.bottom > a.top && s.top < a.bottom;
+      const room = (beside ? Math.abs(b.left + b.right - a.left - a.right) / 2 - a.width - 12 : face.clientWidth * 0.9), cs = getComputedStyle(slim), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      if (text + pad > room && room > pad) slim.style.setProperty('--fit', Math.max(0.45, (room - pad) / text).toFixed(3));
+    }
+  }
+  let fitTimer = 0;
+  const fitSoon = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fit, 30); };
+  addEventListener('resize', fitSoon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
 
   // ---- «شكل واجهتك»: what comes first, and the order of the rest ----
   let sheet = null;
@@ -303,7 +342,7 @@
       const pick = el('div', 'day-picks');
       HEROES.forEach(([k, label]) => {
         const b = button('day-pick', '', () => { H.hero = k; artFor = faceFor = ''; again(); paint(); if (window.noonBuzz) window.noonBuzz(10); });
-        b.setAttribute('aria-pressed', String(H.hero === k));
+        b.setAttribute('aria-pressed', String(heroNow() === k));
         const a = el('span', 'day-pick-art');
         a.innerHTML = Scene.draw(snap, { hero: k, id: `dp${k}`, sample: true });
         b.append(a, el('span', '', T(label)));
@@ -400,6 +439,7 @@
   setTimeout(askOnce, 1200);
   window.addEventListener('noon-onboarded', () => setTimeout(askOnce, 900));
   PHONE.addEventListener('change', settle);
+  TABLET.addEventListener('change', () => { artFor = ''; render(); });
   let timer = 0;
   const later = () => { clearTimeout(timer); timer = setTimeout(render, 40); };
   ['noon-place', 'noon-storage', 'noon-adhkar-done', 'noon-prayers', 'noon-habit', 'noon-reminders'].forEach((e) => window.addEventListener(e, later));

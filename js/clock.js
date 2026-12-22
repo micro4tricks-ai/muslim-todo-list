@@ -661,14 +661,19 @@
     g.fill('evenodd');
     g.restore();
   }
-  // Shrinks the font until the text fits (never below `min` px), then cuts what still does not
-  // fit with "…" (reminder and station titles can be any length). Returns the text to draw.
+  // Shrinks the font until the text fits (never below `min` px). `text` may be a list, the fullest
+  // wording first and shorter ones after it: the first that fits is drawn, so a small dial shows a
+  // shorter date rather than a cut one. Only what has no shorter form (reminder and station titles
+  // can be any length) is cut with "…". Returns the text to draw.
   function fitText(g, text, maxW, k, w, min = 9) {
-    text = String(text || '');
-    let size = k;
-    g.font = cfont(size, w, min);
-    while (g.measureText(text).width > maxW && size > 0.03) { size -= 0.003; g.font = cfont(size, w, min); }
-    return window.noonClockCore.ellipsize(text, maxW, (t) => g.measureText(t).width);
+    const list = (Array.isArray(text) ? text : [text]).map((t) => String(t || ''));
+    for (const t of list) {
+      let size = k;
+      g.font = cfont(size, w, min);
+      while (g.measureText(t).width > maxW && size > 0.03) { size -= 0.003; g.font = cfont(size, w, min); }
+      if (g.measureText(t).width <= maxW) return t;
+    }
+    return window.noonClockCore.ellipsize(list[list.length - 1], maxW, (t) => g.measureText(t).width);
   }
 
   // ---------- Slots: what each one shows, and what a tap does ----------
@@ -684,6 +689,8 @@
     const gap = (snap.next.h >= prev ? snap.next.h - prev : snap.next.h + 24 - prev) || 1;
     return Math.min(1, Math.max(0, 1 - snap.next.inH / gap));
   }
+  // «بعد ١س ٣٣د» without its first word, for a window too narrow for the whole of it.
+  const leftShort = (inH) => { const m = Math.max(0, Math.round(inH * 60)); return I18 && Number.isFinite(inH) && m >= 1 ? I18.dur(Math.floor(m / 60), m % 60) : ''; };
   function slotData(id, snap, round) {
     const C = window.noonClockCore;
     switch (id) {
@@ -739,7 +746,7 @@
       }
       default:
         if (round) return { kicker: snap.next.name, main: snap.next.time, sub: snap.next.inText, key: `p${snap.next.key}${snap.next.inText}`, prog: prayerProgress(snap) };
-        return { kicker: snap.place.name, main: `${snap.next.name} ${snap.next.time}`, sub: snap.next.inText, key: `p${snap.next.key}${snap.next.inText}` };
+        return { kicker: snap.place.name, main: `${snap.next.name} ${snap.next.time}`, short: [`${snap.next.name} ${snap.fmtHM(snap.next.h, false)}`, snap.next.name], subShort: leftShort(snap.next.inH), sub: snap.next.inText, key: `p${snap.next.key}${snap.next.inText}` };
     }
   }
   function runSlot(id) {
@@ -769,12 +776,12 @@
     const fmt = (loc, o) => { try { return new Intl.DateTimeFormat(loc, Object.assign({}, tz, o)).format(Date.now()); } catch (_) { return new Intl.DateTimeFormat(loc, o).format(Date.now()); } };
     g.direction = TEXT_DIR;
     g.fillStyle = D.ink;
-    g.fillText(fitText(g, fmt(I18 ? I18.locale : 'ar', { weekday: 'long' }), R * 0.7, 0.11, 700, 13), CX, CY - R * 0.5);
+    g.fillText(fitText(g, [fmt(I18 ? I18.locale : 'ar', { weekday: 'long' }), fmt(I18 ? I18.locale : 'ar', { weekday: 'short' })], R * 0.7, 0.11, 700, 13), CX, CY - R * 0.5);
     g.fillStyle = D.accent;
     g.fillText(fitText(g, snap.hijri, R * 0.86, 0.058, 600, 10), CX, CY - R * 0.375);
     g.direction = 'ltr';
     g.fillStyle = D.soft;
-    g.fillText(fitText(g, fmt('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), R * 0.8, 0.054, 600, 10), CX, CY - R * 0.27);
+    g.fillText(fitText(g, [fmt('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), fmt('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), fmt('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })], R * 0.8, 0.054, 600, 10), CX, CY - R * 0.27);
     g.direction = TEXT_DIR;
   }
   // Classic: the slot (the next prayer unless another was chosen) in the framed window right of the centre.
@@ -792,9 +799,9 @@
     insetShadow(g, box, 0.22);
     g.direction = TEXT_DIR;
     g.fillStyle = '#23272E';
-    g.fillText(fitText(g, d.main || d.kicker || '', w * 0.9, 0.06, 700), rect.cx, y + h * 0.34);
+    g.fillText(fitText(g, [d.main || d.kicker || ''].concat(d.main && d.short ? d.short : []), w * 0.9, 0.06, 700), rect.cx, y + h * 0.34);
     g.fillStyle = '#2F6E4E';
-    g.fillText(fitText(g, d.main ? d.sub || '' : '', w * 0.9, 0.054, 600), rect.cx, y + h * 0.72);
+    g.fillText(fitText(g, [d.main ? d.sub || '' : ''].concat(d.main && d.sub && d.subShort ? [d.subShort] : []), w * 0.9, 0.054, 600), rect.cx, y + h * 0.72);
   }
   // Classic: the fourth place on the dial, right under the moon (where the dial is wide): today's sunrise and sunset.
   function drawSunTimes(g, snap) {
@@ -808,7 +815,8 @@
     g.direction = TEXT_DIR;
     const text = `${tr('شروق')} ${snap.fmtHM(sr, false)}  ·  ${tr('غروب')} ${snap.fmtHM(ss, false)}`; // morning and evening go without saying
     g.fillStyle = D.ink;
-    g.fillText(fitText(g, text, w * 0.9, 0.048, 600, 9), CX, y + h * 0.54);
+    const brief = `↑ ${snap.fmtHM(sr, false)}  ·  ↓ ${snap.fmtHM(ss, false)}`; // a small dial: the sun's own arrows
+    g.fillText(fitText(g, [text, brief], w * 0.9, 0.048, 600, 9), CX, y + h * 0.54);
   }
 
   // A day arc from sunrise (one end) to sunset (the other), the sun on it, and how long until the next one.
@@ -855,7 +863,11 @@
       g.direction = TEXT_DIR;
       g.fillStyle = D.soft;
       const until = tr(c.kind === 'sunrise' ? 'حتى الشروق' : 'حتى الغروب');
-      g.fillText(fitText(g, until, R * 0.42, 0.048, 600, 11), sx, sy + rs + R * 0.06);
+      // Between the 9 and the 8 the dial leaves a little more than the sub-dial's own width; a long word goes one size down.
+      const names = [until, tr(c.kind === 'sunrise' ? 'الشروق' : 'الغروب')];
+      let under = fitText(g, names, R * 0.56, 0.048, 600, 11);
+      if (under.endsWith('…')) under = fitText(g, names, R * 0.56, 0.048, 600, 9);
+      g.fillText(under, sx, sy + rs + R * 0.06);
     }
   }
 
@@ -905,7 +917,7 @@
     if (at && !at.nameY) return; // a round slot's moon: no name under it
     g.direction = TEXT_DIR;
     g.fillStyle = T.dial.soft;
-    g.fillText(fitText(g, snap.moon.name, R * 0.5, 0.048, 600), mx, at && at.nameY ? at.nameY : my + rm * 1.25 + R * 0.05);
+    g.fillText(fitText(g, snap.moon.name, at && at.nameY ? R * 0.8 : R * 0.5, 0.048, 600), mx, at && at.nameY ? at.nameY : my + rm * 1.25 + R * 0.05);
   }
 
   function currentSlots() {

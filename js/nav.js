@@ -108,6 +108,7 @@
     sheetOpen = true;
     veil.hidden = sheet.hidden = false;
     document.body.classList.add('more-open');
+    fit();
     mark('more');
   }
   function closeSheet() {
@@ -122,6 +123,54 @@
   // The phone's back key closes the sheet first.
   const before = window.noonBack;
   window.noonBack = () => { if (sheetOpen) { closeSheet(); return true; } return before ? before() : false; };
+
+  // ---- names that fit ----
+  // A phone's own text size (Android's font scale) enlarges every letter and no box, so the page is told
+  // what the text needs: --tz, the scale itself; --bnav-fit, which brings the bar's names down to the
+  // width of their places; --bnav-h, the bar's real height, for everything that stands above it; and
+  // --tile-min, the widest word of a grid of tiles, so the grid takes fewer columns and never cuts a name.
+  const root = document.documentElement;
+  const tzProbe = el('span', 'tz-probe', '0'); tzProbe.setAttribute('aria-hidden', 'true');
+  document.body.append(tzProbe);
+  // The widest single word among these names, as they are drawn now.
+  function widest(spans) {
+    const probes = spans.map((s) => { const p = el('span', 'fit-probe', s.textContent); p.setAttribute('aria-hidden', 'true'); p.style.overflowWrap = 'normal'; p.style.maxWidth = 'none'; s.after(p); return p; });
+    const w = Math.max(0, ...probes.map((p) => p.offsetWidth));
+    probes.forEach((p) => p.remove());
+    return w + 1;
+  }
+  function fit() {
+    const tz = Math.round(tzProbe.offsetHeight) / 100 || 1;
+    root.style.setProperty('--tz', String(tz));
+    root.classList.toggle('tz-big', tz >= 1.6);
+    if (nav.offsetHeight) {
+      const items = [...nav.children], now = parseFloat(nav.style.getPropertyValue('--bnav-fit')) || 1;
+      const pad = (b) => { const c = getComputedStyle(b); return parseFloat(c.paddingLeft) + parseFloat(c.paddingRight); };
+      const have = Math.min(...items.map((b) => b.clientWidth - pad(b))) - 2, need = widest(items.map((b) => b.lastElementChild)) / now;
+      const k = need > have ? Math.max(0.6, have / need) : 1;
+      if (Math.abs(k - now) > 0.004) nav.style.setProperty('--bnav-fit', k.toFixed(3));
+      root.style.setProperty('--bnav-h', `${Math.ceil(nav.offsetHeight - parseFloat(getComputedStyle(nav).paddingBottom) + 6)}px`);
+    }
+    ['.more-grid', '.tool-grid'].forEach((q) => {
+      const grids = [...document.querySelectorAll(q)].filter((g) => g.offsetWidth && g.firstElementChild);
+      if (!grids.length) return;
+      const one = grids[0].firstElementChild, c = getComputedStyle(one), row = c.flexDirection === 'row';
+      const around = parseFloat(c.paddingLeft) + parseFloat(c.paddingRight) + (row ? one.firstElementChild.offsetWidth + parseFloat(c.columnGap) : 0);
+      const w = Math.ceil(widest(grids.flatMap((g) => [...g.children].map((b) => b.lastElementChild))) + around);
+      grids.forEach((g) => { if (g.style.getPropertyValue('--tile-min') !== `${w}px`) g.style.setProperty('--tile-min', `${w}px`); });
+    });
+  }
+  let fitTimer = 0;
+  const fitSoon = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fit, 60); };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  addEventListener('resize', fitSoon);
+  addEventListener('load', fitSoon);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(fitSoon); ro.observe(tzProbe); ro.observe(nav); } // the phone's text size changed, or the bar came back from behind a full screen
+  window.addEventListener('noon-view', fitSoon);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) fitSoon(); });
+  const toolsView = document.getElementById('view-tools'); // the tools draw their own grid (js/tools.js)
+  if (toolsView) new MutationObserver(fitSoon).observe(toolsView, { childList: true });
 
   // ---- home: when the clock scrolls away, a slim bar keeps the time and the next prayer ----
   const mini = button('mini-clock', '', () => scrollTo({ top: 0, behavior: (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-calm')) ? 'auto' : 'smooth' }), T('العودة إلى الساعة'));
