@@ -2,6 +2,9 @@
 # and publishes live.json if one changed, then checks the outside services the site and the app
 # read from (radio, live TV, recitations, tafsir, hadith, adhkar audio…). A dead link turns this
 # red and GitHub sends an email; links are then fixed in live.json, with no app update.
+# The check plays each live source as far as a player would (tools/check_sources.mjs): a whole
+# piece of video or real audio must arrive, not just an answer. It needs Node only (no ffmpeg) and
+# takes about a minute; a defect that still plays is a warning in the run's summary, not a failure.
 name: Sources check
 
 on:

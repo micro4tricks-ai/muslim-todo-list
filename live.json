@@ -1,5 +1,5 @@
 {
-  "about": "Live links read by js/listen.js on every visit. Fix a dead link here and every copy of the site and the app picks it up without an update. tv[].youtube.video is the official channel's live video, refreshed daily by tools/refresh_live.mjs; tv[].urls are the lower-quality HLS fallback. radios[] are the national Quran radios beside Makkah's (which comes from mp3quran.net); a .m3u8 link plays through hls.js on the website. Checked daily by .github/workflows/sources.yml.",
+  "about": "Live links read by js/listen.js on every visit. Fix a dead link here and every copy of the site and the app picks it up without an update. tv[].youtube.video is the official channel's live video, refreshed daily by tools/refresh_live.mjs; tv[].urls are the lower-quality HLS fallback (plain strings only: every released version reads them). tv[].aspect names, per link, the picture shape a stream should be shown at when the stream itself states the wrong one (the Globecast links carry a 16:9 picture labelled 5:4); only \"16:9\" is understood, and versions before 3.0 ignore it. radios[] are the national Quran radios beside Makkah's (which comes from mp3quran.net); a .m3u8 link plays through hls.js on the website. Checked daily by .github/workflows/sources.yml.",
   "tv": [
     {
       "id": "quran",
@@ -9,6 +9,9 @@
         "https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8",
         "https://win.holol.com/live/quran/playlist.m3u8"
       ],
+      "aspect": {
+        "https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8": "16:9"
+      },
       "youtube": {
         "handle": "SaudiQuranTv",
         "video": "IsJTAdC3-Jw"
@@ -24,6 +27,9 @@
         "https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8",
         "https://win.holol.com/live/sunnah/playlist.m3u8"
       ],
+      "aspect": {
+        "https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8": "16:9"
+      },
       "youtube": {
         "handle": "SaudiSunnahTv",
         "video": "lsOqkXH9reI"

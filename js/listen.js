@@ -88,12 +88,16 @@
 
   // live.json from the website, or the copy built in here when it can't be reached.
   const SITE = 'https://micro4tricks-ai.github.io/mihrab/';
+  // Only addresses that stay the same are written here. A YouTube live video gets a new id whenever
+  // the broadcast restarts, so an id kept in the app goes stale within months and then costs every
+  // viewer a failed attempt first: the ids come from live.json alone (refreshed daily).
+  const GLOBECAST = (name) => `https://cdn-globecast.akamaized.net/live/eds/saudi_${name}/hls_roku/index.m3u8`;
   const BUILT_IN = {
     tv: [
       { id: 'quran', ar: 'قناة القرآن الكريم — من المسجد الحرام', en: 'Quran TV — live from al-Masjid al-Haram',
-        urls: ['https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8'], youtube: { video: 'eC4LfEVxvKg' }, official: 'https://aloula.sba.sa/ar/live/quran', aloula: 7 },
+        urls: [GLOBECAST('quran')], aspect: { [GLOBECAST('quran')]: '16:9' }, official: 'https://aloula.sba.sa/ar/live/quran', aloula: 7 },
       { id: 'sunnah', ar: 'قناة السنة النبوية — من المسجد النبوي', en: 'Sunnah TV — live from the Prophet\'s Mosque',
-        urls: ['https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8'], youtube: { video: 'Rs7St51oDDc' }, official: 'https://aloula.sba.sa/ar/live/sunna', aloula: 6 }
+        urls: [GLOBECAST('sunnah')], aspect: { [GLOBECAST('sunnah')]: '16:9' }, official: 'https://aloula.sba.sa/ar/live/sunna', aloula: 6 }
     ],
     radios: []
   };
@@ -189,12 +193,17 @@
     const bad = !!it.failed && state === 'paused';
     bar.dataset.state = bad ? 'failed' : state;
     bRetry.hidden = !bad;
-    // A source that neither plays nor fails is given 30 s, counted once from when it began to load.
+    // A link that neither plays nor fails: 10 s when another link waits behind it (a working stream
+    // starts within a few seconds), 30 s for the last one, which may only be slow. Counted once from
+    // when the link began to load. In the app the native player moves between the links itself, at
+    // the same pace (PlayerService), so its limit covers them all.
     const waits = state === 'loading' ? `${it.key}|${it.tried || 0}` : '';
     if (waits !== limitFor) {
       limitFor = waits;
       clearTimeout(startLimit);
-      if (waits) startLimit = setTimeout(() => { if (state !== 'loading' || Q[at] !== it) return; if (NP) { NP.pause(); failed(); } else { broken(); paint(); } }, 30000);
+      const behind = it.urls.length - 1 - (NP ? 0 : it.tried || 0);
+      const ms = NP ? 30000 + 10000 * behind : behind > 0 ? 10000 : 30000;
+      if (waits) startLimit = setTimeout(() => { if (state !== 'loading' || Q[at] !== it) return; if (NP) { NP.pause(); failed(); } else broken(); }, ms);
     }
     bar.classList.toggle('is-live', !!it.live);
     tTitle.textContent = it.title;
@@ -230,27 +239,39 @@
     save();
     session(it);
   }
-  // Some national stations broadcast only as HLS (.m3u8): hls.js plays them where the browser
-  // can't by itself (Safari and the app's native player can).
-  let aHls = null;
+  // Some national stations broadcast only as HLS (.m3u8). hls.js plays them wherever it can run,
+  // as it does for the TV: Chromium and Edge now say they play HLS by themselves, but their own
+  // player stalls on some stations (Jordan's, which carries an empty picture track). The browser's
+  // own player is for where hls.js can't run (iPhone), and for a station hls.js couldn't begin.
+  let aHls = null, srcRun = 0;
   function clearSrc() {
+    srcRun++;
     if (aHls) { aHls.destroy(); aHls = null; }
     audio.removeAttribute('src'); audio.load();
   }
   function setSrc(url) {
+    const mine = ++srcRun;
     if (aHls) { aHls.destroy(); aHls = null; }
-    if (!/\.m3u8(\?|$)/i.test(url) || audio.canPlayType('application/vnd.apple.mpegurl')) { audio.src = url; return Promise.resolve(); }
-    return loadHls().then((Hls) => {
-      if (!Hls.isSupported()) throw new Error('no HLS');
+    if (!/\.m3u8(\?|$)/i.test(url)) { audio.src = url; return Promise.resolve(); }
+    const own = () => !!audio.canPlayType('application/vnd.apple.mpegurl');
+    return loadHls().catch(() => null).then((Hls) => {
+      if (mine !== srcRun) return;
+      if (!Hls || !Hls.isSupported()) { if (!own()) throw new Error('no HLS'); audio.src = url; return; }
       const h = aHls = new Hls({ maxBufferLength: 20 });
-      h.on(Hls.Events.ERROR, (e, d) => { if (d.fatal && aHls === h) broken(); });
+      let got = false;
+      h.on(Hls.Events.FRAG_BUFFERED, () => { got = true; });
+      h.on(Hls.Events.ERROR, (e, d) => {
+        if (!d.fatal || aHls !== h) return;
+        // Nothing arrived at all (say, a server that won't let another website read it): the browser's own player.
+        if (!got && own()) { h.destroy(); aHls = null; audio.src = url; tryPlay(); } else broken();
+      });
       h.loadSource(url); h.attachMedia(audio);
-    }).catch(() => broken());
+    }).catch(() => { if (mine === srcRun) broken(); });
   }
   // The source failed: the backup link, else the notice.
   function broken() {
     const it = Q[at];
-    if (it && it.tried + 1 < it.urls.length) { setSrc(it.urls[++it.tried]).then(tryPlay); return; }
+    if (it && it.tried + 1 < it.urls.length) { setSrc(it.urls[++it.tried]).then(tryPlay); state = 'loading'; paint(); return; } // paint: the next link's own time limit
     failed();
   }
   // A broken source reports through the 'error' event; here only a play the browser refused.
@@ -614,13 +635,26 @@
   // tv.html on the website, because YouTube's player asks for a real web address and the app's
   // pages come from https://localhost. Backup: the lower-quality HLS links, played by hls.js
   // (js/vendor, Apache-2.0) where the browser can't play HLS by itself.
-  let hls = null, tvVideo = null, tvFrame = null, tvFail = null;
-  // tv.html says when YouTube can't play (removed, ended, blocked on this network).
+  // `tvRun` counts the starts: every channel or source chosen, and every stop, takes the next number,
+  // and whatever an earlier one was still waiting for (a list, a signed address) is dropped on return.
+  let hls = null, tvVideo = null, tvFrame = null, tvFail = null, tvRun = 0, tvOn = false, ytWatch = 0;
+  // tv.html says when YouTube's player is ready, each time its state changes, and when it can't play
+  // (removed, ended, blocked on this network).
   window.addEventListener('message', (ev) => {
     if (!tvFrame || ev.source !== tvFrame.contentWindow || !ev.data) return;
-    if (ev.data.noonTv === 'ready') tvState('');
-    if (ev.data.noonTv === 'error' && tvFail) tvFail();
+    const d = ev.data;
+    if (d.noonTv === 'ready') { tvState(''); ytQuiet(true); }
+    else if (d.noonTv === 'state') ytQuiet(d.code !== 1 && d.code !== 2);
+    else if (d.noonTv === 'playing') ytQuiet(false);
+    else if (d.noonTv === 'error' && tvFail) tvFail();
   });
+  // Once ready, YouTube may show an advertisement for up to a minute before the broadcast, so there
+  // is no short limit here. Only a player that is neither playing nor paused by the viewer, and has
+  // reported nothing at all for 90 s, gives way to the next source.
+  function ytQuiet(watch) {
+    clearTimeout(ytWatch);
+    if (watch) ytWatch = setTimeout(() => { if (tvFrame && tvFail) tvFail(); }, 90000);
+  }
   // Over the picture: loading, a slow connection, or what went wrong with a button to try again,
   // so the frame is never just black. `tvWait` gives a source that long to show something.
   let tvBox = null, tvSlow = 0, tvLimit = 0;
@@ -648,28 +682,48 @@
       document.head.append(s);
     });
   }
-  function stopTv() {
-    clearTimeout(tvSlow); clearTimeout(tvLimit);
+  // Takes the player apart: between two sources, and on every stop.
+  function tvClear() {
+    clearTimeout(tvSlow); clearTimeout(tvLimit); clearTimeout(ytWatch);
     if (hls) { hls.destroy(); hls = null; }
-    if (tvVideo) { tvVideo.pause(); tvVideo.removeAttribute('src'); tvVideo.load(); }
+    if (tvVideo) { tvVideo.pause(); tvVideo.removeAttribute('src'); tvVideo.load(); tvVideo.style.objectFit = tvVideo.style.padding = ''; tvVideo = null; }
     if (tvFrame) { tvFrame.remove(); tvFrame = null; }
   }
-  // A link counts when it answers with a playlist.
-  async function answers(url) {
-    try { const r = await fetch(url, { cache: 'no-store' }); return r.ok && (await r.text()).trimStart().startsWith('#EXTM3U'); } catch (_) { return false; }
+  // The TV is switched off: another sound began, or the viewer left the tab. Nothing that was
+  // still loading may start afterwards.
+  function stopTv() {
+    tvRun++; tvFail = null;
+    tvClear();
+    if (!tvOn) return;
+    tvOn = false;
+    root.querySelectorAll('.tv-chan').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    tvState('idle', T('اختر قناة لبدء المشاهدة'));
   }
-  async function attach(video, url) {
+  // A link counts when it answers with a playlist: true or false, or null when it said nothing in time.
+  async function answers(url, ms) {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), ms);
+    try { const r = await fetch(url, { cache: 'no-store', signal: stop.signal }); return r.ok && (await r.text()).trimStart().startsWith('#EXTM3U'); }
+    catch (_) { return stop.signal.aborted ? null : false; }
+    finally { clearTimeout(timer); }
+  }
+  // Rejects with 'slow' when the list hasn't been read within `ms`, and with 'stale' when another start took over.
+  async function attach(video, url, mine, ms) {
     const Hls = await loadHls().catch(() => null);
+    if (mine !== tvRun) throw new Error('stale');
+    if (hls) { hls.destroy(); hls = null; }
     if (Hls && Hls.isSupported()) {
       // Start with the lightest picture and never load more than the screen shows: Qatar TV sends
       // 20-second pieces (5 MB each at its middle quality), which a phone's connection took 40 s to begin.
       const h = new Hls({ maxBufferLength: 20, startLevel: 0, capLevelToPlayerSize: true });
       hls = h;
       await new Promise((ok, no) => {
-        h.on(Hls.Events.MANIFEST_PARSED, ok);
-        h.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) no(new Error(d.details)); });
+        const timer = setTimeout(() => no(new Error('slow')), ms);
+        h.on(Hls.Events.MANIFEST_PARSED, () => { clearTimeout(timer); ok(); });
+        h.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) { clearTimeout(timer); no(new Error(d.details)); } });
         h.loadSource(url); h.attachMedia(video);
       });
+      if (mine !== tvRun) throw new Error('stale');
       // After it starts: ride out short network and decoding hiccups.
       let retries = 0;
       h.on(Hls.Events.ERROR, (e, d) => {
@@ -680,9 +734,24 @@
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) video.src = url; // Safari, iPhone
     else throw new Error('no HLS');
   }
+  // A stream shown at a corrected shape fills the 16:9 frame (playHls). In full screen the picture
+  // would fill the whole screen instead, whatever its shape, so the 16:9 area is kept there with
+  // padding: black bars above and below, or at the sides.
+  function tvFit() {
+    const v = tvVideo;
+    if (!v) return;
+    let pad = '';
+    if (v.style.objectFit === 'fill' && (document.fullscreenElement || document.webkitFullscreenElement) === v) {
+      const w = window.innerWidth, h = window.innerHeight;
+      pad = w * 9 > h * 16 ? `0 ${Math.round((w - h * 16 / 9) / 2)}px` : `${Math.round((h - w * 9 / 16) / 2)}px 0`;
+    }
+    v.style.padding = pad;
+  }
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((e) => document.addEventListener(e, tvFit));
+  window.addEventListener('resize', tvFit);
   const tvStarted = () => window.dispatchEvent(new CustomEvent('noon-recitation', { detail: { from: 'listen-tv' } }));
   function playYoutube(ch, frame, video, note) {
-    stopTv();
+    tvClear();
     video.hidden = true;
     const f = el('iframe', 'tv-yt');
     f.src = `${window.noonNative ? SITE : ''}tv.html?v=${encodeURIComponent(ch.youtube.video)}&hl=${I.lang}`;
@@ -697,24 +766,47 @@
     tvWait(20000); // tv.html reports when the player is ready
     tvStarted();
   }
-  async function playHls(ch, video, note) {
-    stopTv();
+  // `mine` is this start's number (tvRun): after every wait, a start that is no longer the current
+  // one leaves without touching the player, which by then belongs to another channel.
+  async function playHls(ch, video, note, mine) {
+    tvClear();
     video.hidden = false;
     tvVideo = video;
     note.textContent = '';
-    tvState('loading'); tvWait(45000);
+    // Each link has 8 s to answer and 10 s more to hand over its list; the whole list has 30 s, and
+    // 10 s more for every further link, so a silent server can't use up the time of the others.
+    const until = Date.now() + 20000 + 10000 * ch.urls.length;
+    tvState('loading'); tvWait(until - Date.now() + 2000);
     tvStarted();
-    // Twice over the links: a broadcaster's server sometimes refuses the first call and answers the next.
+    const silent = new Set();
+    // Twice over the links: a broadcaster's server sometimes refuses the first call and answers the
+    // next. One that said nothing at all is not asked again.
     for (const url of ch.urls.concat(null, ch.urls)) {
-      if (tvVideo !== video) return true; // another channel was chosen meanwhile
+      if (mine !== tvRun) return true; // another channel was chosen meanwhile
+      if (until - Date.now() < 1000) break;
       if (!url) { await new Promise((r) => setTimeout(r, 1500)); continue; }
-      if (!(await answers(url))) continue;
+      if (silent.has(url)) continue;
+      // An address Aloula has just signed is good for a few seconds only: it goes straight to the player.
+      if (!ch.signed) {
+        const a = await answers(url, Math.min(8000, until - Date.now()));
+        if (mine !== tvRun) return true;
+        if (a === null) silent.add(url);
+        if (!a) continue;
+      }
       try {
-        await attach(video, url);
+        await attach(video, url, mine, Math.max(1000, Math.min(10000, until - Date.now())));
+        // A stream that states the wrong shape for its picture (live.json: aspect) fills the 16:9 frame instead.
+        video.style.objectFit = ch.aspect && ch.aspect[url] === '16:9' ? 'fill' : '';
+        tvFit();
         tvState('loading'); tvWait(45000); // the list came; the picture clears this (the 'playing' event)
-        video.play().catch((e) => { if (e && e.name === 'NotAllowedError') { tvState(''); note.textContent = T('اضغط على زر التشغيل في الفيديو.'); } });
+        video.play().catch((e) => { if (mine === tvRun && e && e.name === 'NotAllowedError') { tvState(''); note.textContent = T('اضغط على زر التشغيل في الفيديو.'); } });
         return true;
-      } catch (_) { stopTv(); tvVideo = video; }
+      } catch (e) {
+        if (mine !== tvRun) return true;
+        if (hls) { hls.destroy(); hls = null; }
+        video.removeAttribute('src'); video.load();
+        if (e && e.message === 'slow') silent.add(url);
+      }
     }
     return false;
   }
@@ -726,7 +818,7 @@
   const HTTP = NATIVE_HTTP || DESK;
   async function aloulaUrl(id) {
     if (!NATIVE_HTTP) return DESK.invoke('aloula_live', { channel: id });
-    const r = await NATIVE_HTTP.request({ url: `https://aloula.faulio.com/api/v1.1/channels/${id}/player/live`, method: 'GET', headers: { Accept: 'application/json' } });
+    const r = await NATIVE_HTTP.request({ url: `https://aloula.faulio.com/api/v1.1/channels/${id}/player/live`, method: 'GET', headers: { Accept: 'application/json' }, connectTimeout: 8000, readTimeout: 8000 });
     const d = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
     const u = d && d.streams && d.streams.hls;
     if (r.status !== 200 || !/^https:\/\//.test(u || '')) throw new Error('no stream');
@@ -760,7 +852,7 @@
       // The sources, best first: in the app the broadcaster's own stream; then YouTube (HD, with
       // YouTube's ads); then the lower-quality ad-free link. On the website the viewer may put the
       // ad-free link first, and the choice is kept. Each one that fails hands over to the next.
-      let cur = null, order = [], pos = 0, run = 0;
+      let cur = null, order = [], pos = 0;
       const hasYt = (c) => !!(c.youtube && /^[\w-]{11}$/.test(c.youtube.video || ''));
       const sources = (c) => {
         const list = [];
@@ -782,7 +874,8 @@
       official.textContent = T('شاهد بجودة عالية وبدون إعلانات على منصة «الأولى» الرسمية');
       official.hidden = true;
       const playAt = async (k) => {
-        const mine = ++run;
+        const mine = ++tvRun;
+        tvOn = true;
         pos = k;
         const kind = order[k];
         tvFail = null;
@@ -794,20 +887,21 @@
         if (safeOfficial) official.href = I.foreign ? safeOfficial.replace('/ar/', '/en/') : safeOfficial;
         other.dataset.off = order.length < 2 ? '1' : '';
         const next = () => {
-          if (mine !== run) return;
+          if (mine !== tvRun) return;
           if (k + 1 < order.length && navigator.onLine !== false) { playAt(k + 1); if (order[k] !== 'official') toast(T('البث عالي الجودة غير متاح الآن، فشُغّل الرابط البديل.')); return; }
-          tvFail = null; stopTv(); video.hidden = false; note.textContent = '';
+          tvRun++; tvFail = null; tvClear(); video.hidden = false; note.textContent = '';
           tvState('failed', tvTrouble());
         };
         tvFail = next;
         if (kind === 'yt') { playYoutube(cur, frame, video, note); return; }
         let ch = cur;
         if (kind === 'official') {
-          stopTv(); tvState('loading');
-          try { ch = { urls: [await aloulaUrl(cur.aloula)] }; } catch (_) { next(); return; }
-          if (mine !== run) return;
+          // Aloula has 10 s to sign the address; then the next source (`next`, through tvWait).
+          tvClear(); tvState('loading'); tvWait(10000);
+          try { ch = { urls: [await aloulaUrl(cur.aloula)], signed: true }; } catch (_) { next(); return; }
+          if (mine !== tvRun) return;
         }
-        if (!(await playHls(ch, video, note)) && mine === run) next();
+        if (!(await playHls(ch, video, note, mine)) && mine === tvRun) next();
       };
       chans.forEach((c) => {
         const b = button('tv-chan', '', () => {

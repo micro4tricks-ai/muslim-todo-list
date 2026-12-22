@@ -10,7 +10,14 @@ pub async fn aloula_live(channel: u32) -> Result<String, String> {
     if channel == 0 || channel > 999 {
         return Err("no such channel".into());
     }
-    let res = reqwest::Client::new()
+    // Aloula answers within a second. Without limits, a stalled answer would leave the page waiting
+    // for good; with them it moves on to its next source.
+    let client = reqwest::Client::builder()
+        .connect_timeout(std::time::Duration::from_secs(8))
+        .timeout(std::time::Duration::from_secs(12))
+        .build()
+        .map_err(err)?;
+    let res = client
         .get(format!("https://aloula.faulio.com/api/v1.1/channels/{channel}/player/live"))
         .header("Accept", "application/json")
         .send()

@@ -17,12 +17,17 @@
   // (js/listen.js). Served from the website so YouTube sees a real web address, which its
   // player asks for; the app's own pages come from https://localhost.
   // ?v=<video id>. When the video can't play or the broadcast ends, the page that holds this
-  // one is told ({ noonTv: 'error' }) and switches to its backup link.
+  // one is told ({ noonTv: 'error' }) and switches to its backup link. It is also told when the
+  // player is ready, and of every change of the player's state ({ noonTv: 'state', code }: -1 not
+  // started, 3 loading, 1 playing, 2 paused, 5 cued), so it can tell a player that is busy (an
+  // advertisement before the broadcast) from one that has stopped answering. 'playing' is still
+  // sent for the copies of the app released before 'state' was.
   (function () {
     var p = new URLSearchParams(location.search);
     var v = p.get('v') || '';
     var tell = function (what, code) { try { parent.postMessage({ noonTv: what, code: code }, '*'); } catch (e) {} };
     if (!/^[\w-]{11}$/.test(v)) { tell('error'); return; }
+    var retried = 0;
     window.onYouTubeIframeAPIReady = function () {
       new YT.Player('player', {
         videoId: v,
@@ -30,8 +35,16 @@
         playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, hl: ['en', 'ur', 'id', 'tr', 'es'].includes(p.get('hl')) ? p.get('hl') : 'ar' },
         events: {
           onReady: function (e) { e.target.playVideo(); tell('ready'); },
-          onStateChange: function (e) { if (e.data === 1) tell('playing'); if (e.data === 0) tell('error', 'ended'); },
-          onError: function (e) { tell('error', e.data); }
+          onStateChange: function (e) { tell('state', e.data); if (e.data === 1) tell('playing'); if (e.data === 0) tell('error', 'ended'); },
+          onError: function (e) {
+            // 5 is the player's own stumble and often passes: the broadcast is loaded once more
+            // (at most once in five minutes) before the page is told to leave YouTube.
+            if (e.data === 5 && Date.now() - retried > 300000) {
+              retried = Date.now();
+              try { e.target.loadVideoById(v); tell('state', 'retry'); return; } catch (x) {}
+            }
+            tell('error', e.data);
+          }
         }
       });
     };
