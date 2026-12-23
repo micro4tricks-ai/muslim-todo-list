@@ -48,7 +48,7 @@ const FILES = [
   'fonts/IBMPlexSansArabic-700-latin-ext.woff2',
   'fonts/IBMPlexSansArabic-700-latin.woff2',
   'fonts/fonts.css', 'fonts/extra.css',
-  'css/tokens.css', 'css/base.css', 'css/home.css', 'css/sections.css', 'css/readers.css', 'css/listen.css', 'css/settings.css'
+  'css/tokens.css', 'css/base.css', 'css/home.css', 'css/sections.css', 'css/readers.css', 'css/listen.css', 'css/settings.css', 'css/pages.css'
 ];
 
 self.addEventListener('install', (ev) => {
