@@ -903,11 +903,16 @@ html[data-mode="dark"] .lib-read-h { color: #D8B46A; }
 .grade.is-weak { background: #FBE7E1; border-color: #F0C3B6; color: #8E2F16; }
 html[data-mode="dark"] .grade.is-good { color: #9FE0B8; background: #1D3226; border-color: #2E5A3E; }
 html[data-mode="dark"] .grade.is-weak { color: #F2A28E; background: #3A1F18; border-color: #6A3222; }
+@media (max-width: 1280px) {
+  .day-cols .is-focus { grid-column: 1; }
+}
 .hadith-ar { margin: 0; font-family: "Amiri", serif; font-size: 20px; line-height: 1.95; }
 .hadith-en { margin: 0; font-size: 14px; line-height: 1.7; color: var(--ink-soft); }
 .hadith-acts { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .lib-more { align-self: center; }
 .lib-mark-text { font-family: "Amiri", serif; font-size: 16px; line-height: 1.7; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lib-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+.wide .lib-nav { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 18px 14px; }
 .salah-intro { padding: 14px 16px; border-radius: 14px; background: #FBF4E2; border: 1px solid #E6D3A3; color: #4A3A18; font-size: 14px; line-height: 1.8; }
 .salah-intro p { margin: 0 0 10px; }
 .salah-links { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -920,7 +925,12 @@ html[data-mode="dark"] .grade.is-weak { color: #F2A28E; background: #3A1F18; bor
 @media (max-width: 600px) {
   .q-modes { grid-template-columns: minmax(0, 1fr); }
 }
+#view-quran .q-wird, .q-ways, .daily-card, .q-juz, .q-mark { border: none; border-radius: 24px; background: var(--paper); box-shadow: 0 8px 22px -18px rgba(90, 64, 18, 0.7); }
+.daily-card { border-inline-start: none !important; background: linear-gradient(#FFFCF3, #FBF1D6); text-align: center; align-items: center; padding: 22px 18px; box-shadow: inset 0 0 0 1px rgba(201, 150, 59, 0.5); color: #33270F; }
 .wide .q-modes { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+@media (min-width: 861px) and (max-width: 1100px) {
+  .wide #view-quran .q-wird { grid-column: 1 / -1; }
+}
 @media (max-width: 600px) {
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

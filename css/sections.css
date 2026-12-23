@@ -122,7 +122,6 @@
   #sndPlay { min-width: 64px; }
 }
 #sndPlay[aria-pressed="true"] { background: var(--ink); }
-#view-quran .q-wird, .q-ways, .daily-card, .q-juz, .q-mark { border: none; border-radius: 24px; background: var(--paper); box-shadow: 0 8px 22px -18px rgba(90, 64, 18, 0.7); }
 #sndPlay:disabled { opacity: 0.5; cursor: default; }
 .dock-body {
   max-height: min(46vh, 420px);
@@ -464,6 +463,8 @@ html[data-mode="dark"] .note { color: #1F2328; }
 .adhkar-ring circle { fill: color-mix(in srgb, var(--goldline) 26%, transparent); stroke: #C9963B; stroke-width: 1; }
 .adhkar-cat:first-child .adhkar-ring circle { fill: rgba(255, 246, 222, 0.25); stroke: #FFE9B0; }
 .adhkar-ring::after { content: none !important; }
+.adhkar-cat-name { font-family: var(--disp); font-size: 18.5px; line-height: 1.45; font-weight: 600; }
+.adhkar-cat-meta { font-size: 14.5px; color: var(--ink-soft); }
 .dhikr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; counter-reset: dhikr; }
 .dhikr {
   display: flex;
@@ -543,6 +544,7 @@ html[data-mode="dark"] .note { color: #1F2328; }
 [dir="rtl"] .stat { background-position: -40px calc(100% + 40px), 0 0 !important; }
 .stat-label { color: var(--ink-soft); font-size: 16px !important; font-weight: 600; }
 .stat-value { font-weight: 700; font-variant-numeric: tabular-nums; font-family: var(--disp); font-size: 32px !important; color: var(--day-gold) !important; }
+.stat-sub { font-size: 14px !important; color: var(--ink-soft) !important; }
 .chart-box { padding: 16px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
 .chart-box h3 { margin: 0; font-size: 15px; }
 .chart-box .view-sub { margin: 0; }
@@ -795,9 +797,6 @@ body.fm-open .dock { z-index: 60; }
 /* ---- Qibla ---- */
 .qb { position: fixed; inset: 0; z-index: 75; display: grid; place-items: center; padding: 16px; background: rgba(10, 12, 16, 0.5); animation: fm-in 0.2s ease-out; }
 .qb-card { width: min(380px, 100%); box-sizing: border-box; max-height: calc(100vh - 32px); overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 20px; background: var(--surface); box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.5); }
-@media (min-width: 861px) {
-  .qb-art, .qb-card { width: min(480px, 92vw); height: min(760px, 94vh); }
-}
 @media (max-width: 860px) {
   .qb-card { position: relative; width: 100%; max-height: none; height: 100%; padding: calc(8px + env(safe-area-inset-top, 0px)) 18px calc(18px + env(safe-area-inset-bottom, 0px)); background: none; box-shadow: none; border-radius: 0; align-items: center; color: #FFF9E9; gap: 10px; }
 }
@@ -819,7 +818,7 @@ body.fm-open .dock { z-index: 60; }
 .qb.is-aligned .qb-ring { fill: url(#qbFaceOn); stroke: #F6DC9B; }
 .qb-mark { text-anchor: middle; font: 700 15px var(--disp); fill: #FBF4E2; }
 .qb-mark.is-n { fill: #FF9E7A; }
-.qb-needle line { stroke-linecap: round; stroke: #F6DC9B; stroke-width: 4.5; }
+.qb-needle line { stroke-linecap: round; }
 .qb-kaaba { fill: #1C1C1C; }
 .qb-band { fill: #D4AF37; }
 .qb-top {
@@ -868,11 +867,25 @@ body.fm-open .dock { bottom: 0; background: #101A45; color: #F6E9CB; border-colo
 @media (prefers-reduced-motion: reduce) {
   .view, .qr, .qb, .qr-sheet, .rc { animation: none !important; }
 }
+.qb-art::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(8, 20, 40, 0.72) 45%); }
+.qb-rim { fill: url(#qbGold); }
+.qb-orn { fill: none; stroke: #F6DC9B; stroke-opacity: 0.3; stroke-width: 0.8; }
+.qb-ticks line { stroke: #F6DC9B; stroke-width: 1.3; }
+.qb-needle line { stroke: #F6DC9B; stroke-width: 4.5; }
+.qb-hub { fill: #F6DC9B; }
+.qb-state { display: inline-flex; align-self: center; align-items: center; min-height: 38px; padding: 4px 18px; border-radius: 20px; font-size: 15.5px; font-weight: 600; background: var(--accent-wash); color: var(--accent-deep); }
+.qb-state[data-kind="bad"] { background: #7A2E1C; color: #FFE9DC; }
+.qb-state:empty { display: none; }
+.qb-art { display: none; }
 @media (max-width: 860px) {
   .qb { padding: 0; background: #0B352D; place-items: stretch; }
+  .qb-art { display: block; position: absolute; inset: 0; overflow: hidden; }
+  .qb-state { background: rgba(8, 24, 22, 0.6); color: #F6DC9B; }
 }
 @media (min-width: 861px) {
   .qb { background: rgba(6, 18, 15, 0.66); }
+  .qb-art, .qb-card { width: min(480px, 92vw); height: min(760px, 94vh); }
+  .qb-state { background: rgba(8, 24, 22, 0.6); color: #F6DC9B; }
 }
 /* ---- Reminder cards ---- */
 .rc { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(8, 10, 16, 0.55); animation: fm-in 0.2s ease-out; }
@@ -922,6 +935,7 @@ body.fm-open .dock { bottom: 0; background: #101A45; color: #F6E9CB; border-colo
 .deck[data-look="night"] .deck-name { color: #F3F1EA; }
 .deck[data-look="sky"] { background: #EAF4FF; }
 .deck[data-look="rose"] { background: #FDF0EE; }
+.deck-meta { font-size: 14.5px; color: var(--ink-soft); }
 .cards-remind { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
 .pa-sound { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 /* ---- Report range ---- */
@@ -934,18 +948,7 @@ body.fm-open .dock { bottom: 0; background: #101A45; color: #F6E9CB; border-colo
 .habit-bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
 .habit-bar-val { color: var(--ink-faint); font-size: 12px; font-variant-numeric: tabular-nums; }
 /* ---- Daily cards, tools ---- */
-.daily-card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  border-inline-start: none !important;
-  background: linear-gradient(#FFFCF3, #FBF1D6);
-  text-align: center;
-  align-items: center;
-  padding: 22px 18px;
-  box-shadow: inset 0 0 0 1px rgba(201, 150, 59, 0.5);
-  color: #33270F;
-}
+.daily-card { display: flex; flex-direction: column; gap: 6px; }
 html[data-mode="dark"] .daily-card, html[data-mode="dark"] #view-quran .q-mode.is-main { filter: brightness(0.9); }
 .daily-text { margin: 0; font-family: "Amiri", serif; font-size: 20px; line-height: 1.9; }
 .daily-text.is-quran { font-family: "Amiri Quran", "Amiri", serif; font-size: 23px; line-height: 2.2; }
@@ -1038,6 +1041,10 @@ html[data-mode="dark"] .kids-row.is-done { background: #2B2415; }
 .pr-qada-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; }
 .pr-q { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; background: var(--surface); border: none; border-radius: 22px; }
 .pr-q-n { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pr-states { grid-column: 2; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+/* Long words and narrow phones: nothing is cut, nothing is wider than the screen */
+.pr-states { display: flex; flex-wrap: wrap; }
+.wide .pr-states { grid-column: auto; }
 .view-inner { display: flex; flex-direction: column; gap: 18px; }
 /* ---- Ramadan ---- */
 .rm-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 18px; color: #F5F1E6; background: radial-gradient(ellipse at 90% 0%, rgba(233, 196, 106, 0.4), transparent 55%), linear-gradient(135deg, #2A1E4A, #173D4A); }
@@ -1045,6 +1052,8 @@ html[data-mode="dark"] .kids-row.is-done { background: #2B2415; }
 .ls-body > .hint[aria-live] { order: -1; }
 .ls-body > .hint[aria-live]:empty { display: none; }
 .rm-card .cal-hadith-ar { color: #F5F1E6; }
+.cal-moon { position: absolute; top: 14px; inset-inline-end: 18px; width: 92px; height: 92px; }
+.cal-today-date { padding-inline-end: 98px; } /* the moon's own room */
 .rm-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .rm-time { display: flex; flex-direction: column; align-items: center; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.1); }
 .rm-time b { font-size: 24px; font-variant-numeric: tabular-nums; }

@@ -21,6 +21,11 @@
 html[data-mode="dark"] { --day-bg: #0E1815; --day-ink: #F1EBDB; --day-soft: #AEB9B1; --day-gold: #E3B45A; }
 /* Ease of use (js/a11y.js): stronger contrast, and no motion. */
 html[data-contrast] { --ink: #111317; --ink-soft: #2E3238; --ink-faint: #4A4F57; --line: #9A9D99; }
+html[data-mode="dark"] {
+  
+  --accent: #4FBF9F; --accent-deep: #3AA588; --accent-wash: #1B3029; --accent-ink: #0F1F1A; --gold: #D8B46A; --gold-wash: #2B2415; --danger: #E0694C;
+  --done: #5DB685; --done-wash: #1D3226; --glass: rgba(22, 24, 28, 0.9); color-scheme: dark;
+}
 /* ---- The look of every screen: the mihrab's wall over parchment ----
    The bar of a phone's screen is a piece of the wall that ends in a row of small arches; what follows sits
    on parchment without boxes, and each section takes a shape from what it holds: books have covers,

@@ -270,6 +270,10 @@ body.fb-open .lp, body.fb-open .bnav, body.fb-open .mini-clock { display: none; 
   .lp { gap: 2px; padding: 5px 6px; }
   .lp .lp-eq { display: none; }
   .lp .ls-ib { width: 34px; height: 34px; }
+}
+.ls-stars { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.wide .ls-stars { grid-template-columns: repeat(2, minmax(0, 250px)); justify-content: center; gap: 26px; }
+@media (max-width: 420px) {
   .lp .lp-main { width: 40px; height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {

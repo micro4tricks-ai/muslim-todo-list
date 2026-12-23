@@ -78,8 +78,6 @@ body[data-screen="clock"] .left-pane { background: var(--lattice) 0 0 / 52px 52p
   color: #F6DC9B;
   clip-path: path("M0 52V24C0 13 12 7 23 0C34 7 46 13 46 24V52Z");
 }
-.st-ico-focus, .st-ico-fonts, .st-ico-today { background: linear-gradient(#8A5E18, #D9A441) !important; color: #FFF8E4; }
-.st-ico-look, .st-ico-account, .st-ico-a11y { background: linear-gradient(#262558, #A14A74) !important; }
 .st-ico svg { width: 22px; height: 22px; }
 .st-ico-lang { background: #4C7BD9; }
 .st-ico-place { background: #2E8B6E; }
@@ -309,5 +307,7 @@ body.fm-open .dock :is(.dock-toggle, .dock-now, label) { color: #F6E9CB; }
 .st-cr-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
 .st-cr-meta > * { display: inline-flex; align-items: center; min-height: 32px; font-size: 13.5px; }
 .st-cr-lic { font-weight: 600; color: var(--ink); }
+.st-ico-focus, .st-ico-fonts, .st-ico-today { background: linear-gradient(#8A5E18, #D9A441) !important; color: #FFF8E4; }
+.st-ico-look, .st-ico-account, .st-ico-a11y { background: linear-gradient(#262558, #A14A74) !important; }
 .st-cr-meta a { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; }
 .credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
