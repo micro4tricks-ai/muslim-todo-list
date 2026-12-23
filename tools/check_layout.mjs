@@ -238,11 +238,13 @@ async function wide(w, h, lang) {
     window.__cut = new Set();
     for (const C of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) {
       if (!C) continue; const f = C.prototype.fillText;
-      C.prototype.fillText = function (t, ...a) { if (/…/.test(String(t))) window.__cut.add(String(t)); return f.call(this, t, ...a); };
+      C.prototype.fillText = function (t, ...a) { window.__drawn = (window.__drawn || 0) + 1; if (/…/.test(String(t))) window.__cut.add(String(t)); return f.call(this, t, ...a); };
     }
   });
   try {
     await o.page.goto(o.url); await o.page.waitForTimeout(3000);
+    // Only what the settled clock draws counts: the first frames are drawn while the arches are still taking their size.
+    await o.page.evaluate(() => { window.__cut.clear(); window.__drawn = 0; dispatchEvent(new Event('resize')); }); await o.page.waitForTimeout(2200);
     note(`${cfg} clock`, await o.page.evaluate(() => {
       const out = [], mid = document.querySelector('.day-arcade .day-hero:not(.day-side)');
       if (!mid) return ['no arcade'];
@@ -258,6 +260,7 @@ async function wide(w, h, lang) {
       for (let a = 0; a < 360; a += 3) { const r = (a === 0 ? 1.3 : 1.2) * R, pt = new DOMPoint(cx + Math.cos(a * Math.PI / 180) * r, cy + Math.sin(a * Math.PI / 180) * r).matrixTransform(m); if (!arch.isPointInFill(pt)) outside++; }
       if (outside) out.push(`the clock's case crosses the arch at ${outside} of 120 points (R ${R.toFixed(0)}px)`);
       if (R < 100) out.push(`the dial is small: R ${R.toFixed(0)}px`);
+      if (!window.__drawn) out.push('the clock drew no text after the page settled: the check saw nothing');
       return out.concat([...window.__cut].map((t) => `clock text cut: ${t}`));
     }));
     if (o.errors.length) note(`${cfg} page errors`, o.errors);

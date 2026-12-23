@@ -148,7 +148,7 @@
       const items = [...nav.children], now = parseFloat(nav.style.getPropertyValue('--bnav-fit')) || 1;
       const pad = (b) => { const c = getComputedStyle(b); return parseFloat(c.paddingLeft) + parseFloat(c.paddingRight); };
       const have = Math.min(...items.map((b) => b.clientWidth - pad(b))) - 2, need = widest(items.map((b) => b.lastElementChild)) / now;
-      const k = need > have ? Math.max(0.6, have / need) : 1;
+      const k = need > have ? Math.max(0.5, have / need) : 1; // at most down to half: at the phone's 200 % that is the size as designed
       if (Math.abs(k - now) > 0.004) nav.style.setProperty('--bnav-fit', k.toFixed(3));
       root.style.setProperty('--bnav-h', `${Math.ceil(nav.offsetHeight - parseFloat(getComputedStyle(nav).paddingBottom) + 6)}px`);
     }
