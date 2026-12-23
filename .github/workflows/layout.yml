@@ -1,0 +1,34 @@
+# Names inside their buttons, the prayer row, the clock in its arch: checked in a real browser at phone and
+# computer widths, at the phone's text sizes 100/130/200 %, in the six languages (tools/check_layout.mjs).
+name: Layout
+
+on:
+  push:
+    branches: ['**']
+    paths: ['index.html', 'css/**', 'js/**', 'fonts/**', 'tools/check_layout.mjs', '.github/workflows/layout.yml']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: layout-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      # Playwright is not a dependency of the project: installed for this run only, at a fixed version.
+      - name: A browser for the check
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.66.1
+          npx playwright install --with-deps chromium
+      - name: Names in their buttons, the clock in its arch
+        run: node tools/check_layout.mjs

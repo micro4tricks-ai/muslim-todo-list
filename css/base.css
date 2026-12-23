@@ -1,0 +1,364 @@
+/* The page itself and the parts every screen shares: buttons, fields, chips, the bars, the foot bar and its sheet, toasts, ease of use.
+   The files are read in this order: tokens, base, home, sections, readers, listen, settings. A rule further down wins over an equal one above it,
+   so a part's rules stay in the order they have here. */
+[hidden] { display: none !important; }
+html, body {
+  margin: 0;
+  height: 100%;
+}
+body {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  background-color: var(--ground);
+  background-attachment: fixed;
+  color: var(--ink);
+  font: 15px/1.6 var(--font);
+  box-sizing: border-box;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.left-pane {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(340px, 1fr) auto auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.clock-pane {
+  position: relative;
+  min-height: 340px;
+  overflow: hidden;
+}
+@media (max-width: 860px) {
+  .clock-pane { height: min(62vh, 460px); min-height: 320px; }
+}
+@media (max-width: 600px) {
+  /* Phones: one column, the timer centred under the clock, a one-line sound bar. */
+  .clock-pane { height: min(96vw, 400px); min-height: 300px; }
+}
+.is-wide .day-clock .clock-pane { position: absolute; top: 19%; left: 2%; width: 96%; height: 78%; margin: 0; }
+.clock-pane canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  cursor: pointer;
+}
+.clock-pane canvas.clock-needles { pointer-events: none; } /* the live qibla needles (js/clock.js) */
+.place-chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink);
+  font-size: var(--fs-2);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(30, 34, 42, 0.1);
+}
+.place-chip:hover { background: var(--paper); }
+.place-chip svg { width: 14px; height: 14px; color: var(--accent); flex: none; }
+.place-panel {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  max-height: calc(100% - 24px);
+  z-index: 3;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 18px;
+  border-radius: var(--r-m);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 12px 32px rgba(30, 34, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pp-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+@media (max-width: 860px) {
+  .qb-card .pp-head { width: 100%; gap: 10px; align-items: flex-start; }
+  .qb-card .pp-head h2 { font-family: var(--disp); font-size: calc(25px * min(1, 1.1 / var(--tz, 1))); line-height: 1.3; color: #FFF9E9; }
+  @media (max-width: 350px) {
+    .qb-card .pp-head h2 { font-size: calc(20px * min(1, 1.1 / var(--tz, 1))) !important; }
+  }
+}
+@media (min-width: 861px) {
+  .qb-card .pp-head { width: 100%; }
+  .qb-card .pp-head h2 { font-family: var(--disp); font-size: var(--fs-10); color: #FFF9E9; }
+}
+.pp-head h2 { margin: 0; font-size: var(--fs-6); font-weight: 700; }
+.pp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 860px) {
+  .pp-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.pp-grid select {
+  font: inherit; font-size: var(--fs-3); color: var(--ink); width: 100%;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-s); padding: 7px 9px;
+}
+.pp-locate { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pp-dates { display: flex; flex-direction: column; gap: 2px; }
+.pp-dates p { margin: 0; }
+.pp-here { font-weight: 600; }
+.pp-date { color: var(--ink-soft); }
+.pp-date, .pp-note { font-size: var(--fs-4); }
+.pp-en { text-align: end; }
+.pp-times { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.pp-times tr.is-next { background: color-mix(in srgb, var(--goldline) 20%, transparent); }
+.pp-times th, .pp-times td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: start; font-size: var(--fs-5); border-color: color-mix(in srgb, var(--goldline) 22%, transparent); }
+.pp-times th { font-weight: 600; }
+.pp-times .pp-in { color: var(--accent); font-size: var(--fs-1); text-align: left; }
+.pp-times tr.is-next th, .pp-times tr.is-next td:nth-child(2) { color: var(--accent-deep); }
+.pp-note { margin: 0; color: var(--ink-soft); }
+.todo-pane {
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  backdrop-filter: blur(18px) saturate(1.15);
+  border-left: 1px solid rgba(255, 255, 255, 0.5);
+  padding: 40px clamp(16px, 5vw, 56px);
+  zoom: var(--ui-scale, 1);
+  background: var(--ground) !important;
+}
+.todo {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+@media (max-width: 860px) {
+  /* A phone alone: one screen at a time under its bar, so titles that repeat the bar's are left out. */
+  .todo { gap: 24px; }
+}
+.wide .todo { max-width: none; gap: 18px; padding-bottom: 28px; }
+.wide-side .todo { display: grid; grid-template-columns: minmax(290px, 350px) minmax(0, 1fr); grid-template-rows: auto repeat(4, auto) 1fr; gap: 0 clamp(24px, 3vw, 56px); padding-inline-end: clamp(20px, 3vw, 56px); }
+.num { font-variant-numeric: tabular-nums; }
+/* Header */
+.todo-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.todo-head h1 {
+  margin: 0;
+  font-size: var(--fs-11);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.summary { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 6px 0 0; color: var(--ink-soft); font-size: var(--fs-4); }
+.summary b { color: var(--ink); font-weight: 600; }
+.head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 600px) {
+  .head-actions { width: 100%; }
+  .head-actions .btn { flex: 1 1 auto; }
+}
+.sync-btn { display: inline-flex; align-items: center; gap: 7px; }
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-faint); flex: none; }
+.sync-btn[data-state="ok"] .sync-dot { background: var(--done); }
+.sync-btn[data-state="syncing"] .sync-dot { background: var(--gold-bright); }
+.sync-btn[data-state="error"] .sync-dot { background: var(--danger); }
+.sync-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-s); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.sync-panel h2 { margin: 0; font-size: var(--fs-5); font-weight: 600; }
+.sync-panel form { display: flex; flex-direction: column; gap: 12px; }
+.sync-confirm { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: var(--r-m); border: 2px solid var(--accent); background: var(--accent-wash); }
+.sync-confirm p { margin: 0; font-weight: 600; }
+.sync-user { margin: 0; font-weight: 600; text-align: start; }
+#syncMsg:empty { display: none; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn {
+  border: 1px solid transparent;
+  padding: 7px 16px;
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--accent-deep); }
+.btn-primary { background: linear-gradient(var(--emerald), #125243); color: var(--on-emerald); border-color: transparent; box-shadow: inset 0 0 0 1px rgba(231, 196, 121, 0.55); }
+/* ---- Tabs between the task-pane views ---- */
+.views {
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  scrollbar-width: none;
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  overflow: visible;
+}
+.views::-webkit-scrollbar { display: none; }
+.views button {
+  flex: 1 0 auto;
+  border: none;
+  background: none;
+  border-radius: var(--r-s);
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 7px 2px;
+  font-size: var(--fs-2);
+  min-width: 0;
+}
+.views button:hover { color: var(--ink); }
+.views button[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px rgba(30, 34, 42, 0.12); }
+.view { display: flex; flex-direction: column; gap: 18px; }
+.view-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pr-box .view-head h2 { flex: 1 0 100%; }
+@media (max-width: 860px) {
+  .view > .view-head:first-child:not(:has(button)) h2 { display: none; }
+  .view > .view-head:first-child:not(:has(button)) { justify-content: center; }
+  .view-head:has(button + h2) h2 { order: -1; flex: 1 0 100%; text-align: center; }
+}
+.wide .view-head h2 { font-size: var(--fs-11); }
+.view-head h2 { margin: 0; flex: 1; min-width: 0; font-size: var(--fs-9); }
+.view-sub { color: var(--ink-soft); font-variant-numeric: tabular-nums; font-size: var(--fs-4); }
+.wide-side .view-sub { font-size: var(--fs-5); }
+.inline-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.inline-form input { flex: 1; min-width: 180px; font: inherit; font-size: var(--fs-3); padding: 8px 11px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--paper); color: var(--ink); }
+.chip { border: 1px solid var(--line); color: var(--ink); border-radius: 999px; }
+.field select, .pa-box select { font: inherit; font-size: var(--fs-3); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-s); padding: 8px 10px; }
+/* ---- Toasts ---- */
+.toasts { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 80; display: flex; flex-direction: column; gap: 8px; width: min(520px, calc(100vw - 32px)); pointer-events: none; }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: var(--r-m); background: #23272E; color: #F4F4F2; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); font-size: var(--fs-3); animation: toast-in 0.25s ease-out; }
+.toast span { flex: 1; }
+.toast-act { border: none; background: var(--accent); color: #fff; font-weight: 600; border-radius: var(--r-s); padding: 5px 10px; font-size: var(--fs-2); }
+.toast-x { border: none; background: none; color: #B9BDC4; font-size: var(--fs-7); line-height: 1; padding: 0 4px; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
+/* Installed app: keep the page clear of the status bar and the notch. */
+.is-app body { padding-top: env(safe-area-inset-top, 0px); }
+@media (max-width: 860px) {
+  html, body { height: auto; }
+  body { grid-template-columns: minmax(0, 1fr); background-attachment: scroll; padding-bottom: calc(var(--bnav-h) + env(safe-area-inset-bottom, 0px)); }
+  .left-pane { overflow: visible; grid-template-rows: auto auto auto; }
+  .todo-pane { border-left: none; border-top: 1px solid var(--line); padding-block: 28px; overflow: visible; }
+}
+@media (max-width: 600px) {
+  .todo-pane { padding-inline: 16px; }
+}
+/* ---- Phones and narrow windows: the bar at the foot and the «كل الأقسام» sheet (js/nav.js) ----
+   js/nav.js measures the text and tells the page: --tz is the phone's text scale, --bnav-h the bar's real
+   height, --bnav-fit brings the bar's names down to the width of their places. */
+.bnav, .more, .more-veil { display: none; }
+@media (max-width: 860px) {
+  :root { --bnav-h: 70px; }
+  .views, .quick { display: none !important; }
+}
+.wide .views { flex: 1; display: flex; justify-content: center; gap: 2px; padding: 0; border: none; background: none; overflow: visible; flex-wrap: wrap; }
+.wide .views button span { overflow: visible; white-space: nowrap; }
+.wide .views svg { width: 21px; height: 21px; opacity: 1; }
+.wide .views button[aria-selected="true"] svg { color: inherit; }
+@media (max-width: 1280px) {
+  .wide .views { order: 3; flex: 1 0 100%; }
+}
+@media (max-width: 860px) {
+  /* The bar: each place is one button, and the place you are in stands in a niche that holds its icon and its name. */
+  .bnav { display: grid; grid-template-columns: repeat(4, minmax(0, 132px)); justify-content: space-evenly; gap: 0 4px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; box-sizing: border-box; min-height: calc(70px + env(safe-area-inset-bottom, 0px)); padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--day-bg); box-shadow: 0 -10px 26px -14px rgba(20, 50, 42, 0.4); }
+  .bnav-item { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 11px 4px 6px; border: none; border-radius: var(--r-m); background: none; color: var(--day-soft); font: inherit; font-size: calc(13.5px * min(1, 1.4 / var(--tz, 1)) * var(--bnav-fit, 1)); font-weight: 600; line-height: 1.3; text-align: center; }
+  .bnav-item svg { flex: none; width: 24px; height: 24px; }
+  .bnav-item span { max-width: 100%; text-wrap: balance; overflow-wrap: anywhere; }
+  .bnav-item::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--emerald), var(--wall)); -webkit-mask: var(--arch); mask: var(--arch); opacity: 0; transition: opacity 0.15s; }
+  .bnav-item[aria-current="true"] { color: var(--on-wall); }
+  .bnav-item[aria-current="true"] svg { color: var(--gold-light); }
+  .bnav-item[aria-current="true"]::before { opacity: 1; }
+  body.qr-open .bnav, body.fm-open .bnav, body.st-open .bnav, body.br-open .bnav { display: none; }
+  .more-veil:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(10, 12, 16, 0.45); animation: nav-fade 0.2s; }
+  .more:not([hidden]) { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; box-sizing: border-box; max-height: 86vh; overflow-y: auto; padding: 8px 16px calc(20px + env(safe-area-inset-bottom, 0px)); border-radius: 30px 30px 0 0; background: var(--day-bg); color: var(--ink); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25); animation: nav-sheet 0.22s ease-out; }
+  .more-title { margin: 0 4px 12px; font-family: var(--disp); font-size: var(--fs-10); line-height: 1.5; }
+  .more-name { margin: 16px 4px 8px; font-family: var(--disp); font-size: var(--fs-7); font-weight: 600; color: var(--gold-text); }
+  .more-grid { --tile-base: 88px; }
+}
+/* The section you are in: the same niche as in the bar, round the icon and the name together. */
+.more-item[aria-current="true"] { background: none; box-shadow: none; color: var(--on-wall); }
+.more-item[aria-current="true"] > svg { background: none; color: var(--gold-light); }
+.more-item[aria-current="true"]::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--emerald), var(--wall)); -webkit-mask: var(--arch); mask: var(--arch); }
+.tz-big .more-item[aria-current="true"]::before { -webkit-mask: none; mask: none; border-radius: inherit; }
+/* ---- Phones: each section is a screen of its own (js/views.js) ---- */
+.screen-bar { display: none; }
+@media (max-width: 860px) {
+  body:not([data-screen="clock"]) .left-pane, body:not([data-screen="todo"]) .todo-head, .sync-panel:not(.st-hosted), .sunnah-strip, body[data-screen="home"] #view-tasks { display: none !important; }
+}
+@media (max-width: 600px) {
+  .todo-head h1 { font-size: var(--fs-10); }
+}
+@media (max-width: 860px) {
+  body:not([data-screen="home"]) .todo-pane { padding-top: 0; border-top: none; }
+  body:not([data-screen="home"]) .screen-bar { display: flex; align-items: center; gap: 6px; top: 0; margin: 0 -16px -10px; /* with .todo's 22px gap: 12px under the bar */ padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; /* solid: a blur repaints on every scroll frame on phones */ }
+}
+body:not([data-screen="home"]) .screen-bar, .st .st-bar { position: sticky; z-index: 25; margin-bottom: 4px; border: none; color: var(--on-wall); background: var(--lattice) 0 0 / 52px 52px, linear-gradient(var(--wall), var(--wall-deep)); }
+body:not([data-screen="home"]) .screen-bar::after, .st .st-bar::after { content: ''; position: absolute; inset-inline: 0; top: 100%; height: 17px; background: var(--arcade) 50% 0 / 30px 17px repeat-x; pointer-events: none; }
+@media (max-width: 860px) {
+  .screen-back { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; border: none; background: transparent; color: var(--ink); }
+  .screen-back:active { background: var(--accent-wash); }
+}
+.screen-bar .screen-back, .st .st-back { color: var(--gold-light); width: 48px; height: 48px; }
+@media (max-width: 860px) {
+  .screen-back svg { width: 24px; height: 24px; }
+  .screen-bar[dir="rtl"] .screen-back svg { transform: scaleX(-1); }
+  /* Whatever a section scrolls to stops under the title bar, not behind it. */
+  .screen-title { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+.screen-title, .st .st-title { font-family: var(--disp); font-size: var(--fs-9); font-weight: 600; color: var(--on-wall); }
+.is-tv :focus:not(:focus-visible) { outline: 3px solid #E8B23A !important; }
+html[data-contrast] .btn, html[data-contrast] .chip, html[data-contrast] .link-btn { text-decoration-thickness: 2px; }
+/* Loading placeholders (noonUI.skeleton): plain bars, no moving shine (the CI Android emulator's
+   software GPU died on it, and a still shape is calmer to look at anyway). */
+.skel { display: grid; gap: 10px; padding: 14px 4px; }
+.skel-line { display: block; height: 14px; border-radius: var(--r-s); background: var(--line); opacity: 0.7; }
+.skel-line:nth-child(3n+2) { width: 82%; }
+.skel-line:nth-child(3n) { width: 64%; }
+.skel-cap { color: var(--ink-faint); font-size: var(--fs-2); }
+html[data-mode="dark"] .place-chip, html[data-mode="dark"] .quick button { background: color-mix(in srgb, var(--paper) 92%, transparent); color: var(--ink); border-color: var(--line); }
+[dir="ltr"] .pr-state { flex-basis: 40%; }
+html[data-mode="dark"] input, html[data-mode="dark"] select, html[data-mode="dark"] textarea { color-scheme: dark; }
+/* Tiles: the tools, and every section in «كل الأقسام». One card holds the icon and its name; js/nav.js gives
+   --tile-min, the widest word of the grid, so a name never leaves its card whatever the language or text size. */
+.tool-grid, .more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--tile-base, 96px), var(--tile-min, 0px))), 1fr)); gap: 10px; }
+.tool-btn, .more-item { position: relative; isolation: isolate; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; min-width: 0; padding: 14px 8px 12px; border: none; border-radius: var(--r-l); background: var(--paper); color: var(--ink); font: inherit; font-size: var(--fs-4); font-weight: 600; line-height: 1.4; text-align: center; box-shadow: inset 0 0 0 1px var(--line), 0 8px 18px -16px rgba(90, 64, 18, 0.7); transition: transform 0.12s; }
+.tool-btn > span:last-child, .more-item > span { max-width: 100%; text-wrap: balance; overflow-wrap: anywhere; }
+.tool-icon, .more-item > svg { flex: none; box-sizing: border-box; width: 46px; height: 46px; padding: 11px; border-radius: var(--r-m); background: var(--accent-wash); color: var(--accent); }
+.tool-icon { display: grid; place-items: center; font-size: var(--fs-9); line-height: 1; width: 54px; height: 54px; padding: 13px; border-radius: var(--r-l); }
+.tool-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tool-btn:active, .more-item:active { transform: scale(0.97); }
+@media (hover: hover) {
+  .tool-btn:hover, .more-item:hover { transform: translateY(-2px); }
+}
+.tool-grid { --tile-base: 98px; }
+.tool-btn { font-size: var(--fs-4); padding: 16px 8px 14px; }
+/* Very large text: a tile becomes a row, the icon beside its name. */
+.tz-big .tool-btn, .tz-big .more-item { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 12px; text-align: start; }
+.tz-probe, .fit-probe { position: absolute; top: 0; inset-inline-start: 0; visibility: hidden; pointer-events: none; }
+.tz-probe { display: block; font-size: 100px; line-height: 1; height: 1em; overflow: hidden; }
+.fit-probe { width: min-content; white-space: normal; }
+body[data-screen="clock"] .left-pane .card { border: none; border-radius: var(--r-xl); background: var(--ground); }
+@media (max-width: 860px) {
+  .view, .todo-head { padding-top: 12px; }
+  html.in-screen { scroll-padding-top: calc(84px + env(safe-area-inset-top, 0px)); }
+}
+/* ---- Less motion: asked of the device (reduced motion) or of the app (Settings, ease of use: js/a11y.js) ----
+   Everything arrives at once and nothing loops. Only the sign that something is loading keeps turning, slowly.
+   A transition lasts 0s and not "almost nothing": any length at all would make every property of every part
+   move, and a script that measures a text straight after changing it would read the old size. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+  .lp-eq i { animation: none !important; height: 60%; }
+  .tv-state[data-kind="loading"]::before { animation-duration: 3s !important; animation-iteration-count: infinite !important; }
+}
+html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+html[data-calm] .lp-eq i { animation: none !important; height: 60%; }
+html[data-calm] .tv-state[data-kind="loading"]::before { animation-duration: 3s !important; animation-iteration-count: infinite !important; }

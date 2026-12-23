@@ -27,7 +27,7 @@ import unicodedata
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHAMELA = os.environ.get('SHAMELA', r'C:\Users\Mahmoud Lab\Pictures\shamela4')
+SHAMELA = os.environ.get('SHAMELA', r'E:\shamela4')
 DB = os.path.join(SHAMELA, 'database')
 OUT = os.path.join(ROOT, 'books')
 CHUNK = 300_000  # characters per text file, give or take a chapter
@@ -56,10 +56,12 @@ def lucene_docs(store, book):
     """{page or title id: {field: text}} for one book in a Lucene store (page, title)."""
     import jpype
     if not jpype.isJVMStarted():
-        jre = os.path.join(SHAMELA, 'app', 'win', '64', 'jre', '2')
+        # Shamela numbers its Java and Lucene folders by release (2, 3, ...): the newest one this copy has.
+        newest = lambda d: os.path.join(d, max((x for x in os.listdir(d) if x.isdigit()), key=int))
+        jre = newest(os.path.join(SHAMELA, 'app', 'win', '64', 'jre'))
         os.add_dll_directory(os.path.join(jre, 'bin'))
         jpype.startJVM(os.path.join(jre, 'bin', 'server', 'jvm.dll'), '-Xmx2g',
-                       classpath=glob.glob(os.path.join(SHAMELA, 'app', 'lucene', '2', '*.jar')))
+                       classpath=glob.glob(os.path.join(newest(os.path.join(SHAMELA, 'app', 'lucene')), '*.jar')))
     J = jpype.JClass
     if store not in _lucene:
         reader = J('org.apache.lucene.index.DirectoryReader').open(
@@ -130,7 +132,17 @@ def page_items(body, foot):
     return items
 
 
-def kept_pages(book, skip=()):
+# An opening headed only «مقدمة» may be the author's or the publisher's. With "intro": "check" (the
+# contemporaries' books) it is read: words no author writes of himself mark it as the publisher's.
+INTRO = re.compile(r'^[\s\[(]*(ال)?(مقدم[ةه]|تمهيد|توطئة|تقديم|كلمة|بين يدي|تنبيه|تنويه)')
+AUTHOR_INTRO = re.compile(r'^[\s\[(]*(ال)?مقدم[ةه] (المؤلف|المصنف|الشارح|الشيخ|المؤلِّف)')
+NOT_THE_AUTHOR = re.compile(r'المؤلف رحمه الله|المصنف رحمه الله|الشيخ رحمه الله|فضيلة الشيخ|سماحة الشيخ|شيخنا|رحمه الله تعالى رحمة|'
+                            r'المحقق|هذه الطبعة|الطبعة (الأولى|الثانية|الجديدة)|الناشر|دار النشر|ترجمة (المؤلف|الشيخ)|اللجنة العلمية|مؤسسة الشيخ|'
+                            r'عملنا في|عملي في|منهج العمل|النسخ الخطية|المخطوط|تفريغ|الأشرطة|ولد (الشيخ|المؤلف)|توفي (الشيخ|المؤلف)|'
+                            r'(الألباني|بن باز|ابن باز|العثيمين|عثيمين|السعدي|سعدي|الفوزان)\s*[،,]?\s*(﵀|رحمه الله|حفظه الله|وفقه الله)')
+
+
+def kept_pages(book, skip=(), check_intro=False):
     """The author's pages: [(page id, volume, printed page, items)], and the toc entries on them.
     skip: headings (any level) whose pages are the editor's though their title does not say so."""
     rows = book_db(book).execute('select id, part, page from page order by id').fetchall()
@@ -154,6 +166,23 @@ def kept_pages(book, skip=()):
         if bare(e[3]) in skip:
             end = next((x[1] for x in entries[k + 1:] if x[2] <= e[2]), float('inf'))
             drop.update(p for p, _, _ in rows if e[1] <= p < end)
+    if check_intro:
+        # «مقدمة المؤلف», at any depth: the book begins there, and what stands before it is someone else's.
+        own = next((e for e in entries if AUTHOR_INTRO.match(e[3])), None)
+        if own:
+            drop.update(p for p, _, _ in rows if p < own[1])
+        else:
+            for k, (tid, page, depth, t) in enumerate(tops):
+                end = tops[k + 1][1] if k + 1 < len(tops) else float('inf')
+                if EDITORIAL.match(t):
+                    continue  # dropped below by its title
+                if not INTRO.match(t):
+                    break
+                words = ' '.join(TAG.sub('', text.get(p, {}).get('body', '')) for p, _, _ in rows if page <= p < end)
+                found = NOT_THE_AUTHOR.search(words)
+                if found:
+                    drop.update(p for p, _, _ in rows if page <= p < end)
+                print(f"    {book}: the opening «{t[:30]}» is {'not the author\'s (' + found.group(0) + '): left out' if found else 'kept as the author\'s'}", flush=True)
     first_kept = None
     for k, (tid, page, depth, t) in enumerate(tops):
         end = tops[k + 1][1] if k + 1 < len(tops) else float('inf')
@@ -188,7 +217,7 @@ def gz_dump(path, data):
 # ---- a book to read, page by page ----
 def build_book(b, cats):
     info = meta(b['id'])
-    pages, entries = kept_pages(b['id'], set(b.get('skip', [])))
+    pages, entries = kept_pages(b['id'], set(b.get('skip', [])), b.get('intro') == 'check')
     assert pages, f"{b['slug']}: no pages left"
     depth_of = {e[0]: e[2] for e in entries}
     out = os.path.join(OUT, b['slug'])

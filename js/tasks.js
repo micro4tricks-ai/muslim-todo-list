@@ -71,6 +71,7 @@
       s.tasks = legacy.filter((t) => !/^Example:/.test(t.title)).map(normalizeTask);
       if (!s.tasks.length && !localStorage.getItem(SEEDED_KEY)) {
         localStorage.setItem(SEEDED_KEY, '1');
+        seededNow = true;
         const now = Date.now();
         s.tasks = [
           normalizeTask({
@@ -89,6 +90,8 @@
       // Unreadable tasks: keep the raw text aside (one copy) before the next save replaces it.
       if (raw) {
         console.warn('tasks: stored data unreadable, kept a copy before starting fresh', err);
+        unreadable = true;
+        try { localStorage.setItem(UNREADABLE_KEY, '1'); } catch (_) {}
         try {
           Object.keys(localStorage).filter((k) => k.startsWith(STORE_KEY + '-corrupt-')).forEach((k) => localStorage.removeItem(k));
           localStorage.setItem(`${STORE_KEY}-corrupt-${Date.now()}`, raw);
@@ -99,11 +102,20 @@
     }
     return s;
   }
+  // unreadable: the saved tasks could not be read and this device started empty: sync must not take the
+  // missing tasks for deletions (js/sync-core.js). seededNow: the two sample tasks were just written.
+  // Kept across reloads until a sync has brought the account's copy back: the empty list saved meanwhile reads well.
+  const UNREADABLE_KEY = 'noon-sweep-unreadable';
+  let unreadable = false, seededNow = false;
+  try { unreadable = localStorage.getItem(UNREADABLE_KEY) === '1'; } catch (_) {}
+  const SEEDS_KEY = 'noon-sweep-seeds'; // the sample tasks as first written: untouched, they are not this device's edits
   const S = load();
-  let lastSave = 0;
+  if (seededNow) { try { localStorage.setItem(SEEDS_KEY, JSON.stringify(S.tasks)); } catch (_) {} }
+  let lastSave = 0, lastRaw = null;
+  try { lastRaw = localStorage.getItem(STORE_KEY); } catch (_) {}
   function save() {
     lastSave = Date.now();
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (_) { /* keep in memory */ }
+    try { const raw = JSON.stringify(S); localStorage.setItem(STORE_KEY, raw); lastRaw = raw; } catch (_) { if (window.noonUI && window.noonUI.storeFailed) window.noonUI.storeFailed(); }
   }
   const taskById = (id) => S.tasks.find((t) => t.id === id);
   const spentToday = (t) => t.timeSpent[dayKey()] || 0;
@@ -628,7 +640,7 @@
       workOn(id);
     } else if (act === 'edit') {
       openForm(t);
-      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      form.scrollIntoView({ behavior: window.noonA11y.scroll(), block: 'nearest' });
       return;
     } else if (act === 'delete') {
       if (!btn.classList.contains('confirming')) {
@@ -950,7 +962,24 @@
     if ((F.running || isTracking()) && Date.now() - lastSave > 5000) save();
   }
   setInterval(tick, 500);
-  document.addEventListener('visibilitychange', () => { commitTracking(); save(); });
+  // Another tab or window of the app saved the tasks: this one takes them (its own timer and form stay), so the
+  // next save here does not write an older list over a task added there.
+  function adopt() {
+    let raw = null;
+    try { raw = localStorage.getItem(STORE_KEY); } catch (_) {}
+    if (raw === null || raw === lastRaw) return;
+    let saved = null;
+    try { saved = JSON.parse(raw); } catch (_) { return; }
+    if (!saved || !Array.isArray(saved.tasks)) return;
+    lastRaw = raw;
+    S.tasks = saved.tasks.map(normalizeTask);
+    if (S.track.taskId !== null && !taskById(S.track.taskId)) clearCurrent();
+    if (editingId !== null && !taskById(editingId)) closeForm();
+    render();
+  }
+  window.addEventListener('storage', (ev) => { if (ev.key === STORE_KEY) adopt(); });
+  // Coming back to this tab: first what another tab saved meanwhile, and no save of this tab's older copy.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { commitTracking(); save(); } else adopt(); });
   window.addEventListener('pagehide', () => { commitTracking(); save(); });
 
   // Resuming after the page was closed: don't credit the closed period as work,
@@ -982,6 +1011,10 @@
       save(); render();
       return t;
     },
+    // For js/sync.js: was the saved list unreadable, and the sample tasks as this device first wrote them.
+    unreadable: () => unreadable,
+    recovered() { unreadable = false; try { localStorage.removeItem(UNREADABLE_KEY); } catch (_) {} },
+    seeds() { try { const l = JSON.parse(localStorage.getItem(SEEDS_KEY)); return Array.isArray(l) ? l : []; } catch (_) { return []; } },
     set(tasks) {
       S.tasks = tasks.map(normalizeTask);
       if (S.track.taskId !== null && !taskById(S.track.taskId)) clearCurrent();

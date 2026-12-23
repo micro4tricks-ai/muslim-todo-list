@@ -385,7 +385,6 @@
     else renderList();
     // Built before js/mushaf-book.js or js/flipbook.js had loaded: their cards are missing, so build again.
     if (!window.noonMushafBook || !window.noonFlipbook) dirty = true;
-    root.append(el('p', 'credit', T('نص المصحف برواية حفص من مشروع تنزيل (tanzil.net)، والترجمة الإنجليزية Sahih International، عبر api.alquran.cloud. التلاوات من cdn.islamic.network، والخط Amiri Quran.')));
   }
 
   function renderList() {
@@ -931,7 +930,7 @@
     const merged = [];
     lines.forEach((l) => { const m = merged[merged.length - 1]; if (m && l.top < m.bottom - 2) m.bottom = Math.max(m.bottom, l.bottom); else merged.push({ ...l }); });
     const d = window.noonMushafCore.cutDelta(merged, top);
-    if (Math.abs(d) > 1) R.body.scrollBy({ top: d, behavior: 'smooth' });
+    if (Math.abs(d) > 1) R.body.scrollBy({ top: d, behavior: window.noonA11y.scroll() });
   }
 
   function select(i) {
@@ -1008,7 +1007,7 @@
         b.append(a, el('span', 'wbw-tr', (w.transliteration && w.transliteration.text) || ''), el('span', 'wbw-mean', (w.translation && w.translation.text) || ''));
         grid.append(b);
       });
-      R.tafsir.replaceChildren(el('b', '', T('كلمة بكلمة')), el('p', 'hint', T('اضغط الكلمة لتسمع نطقها. المعاني من Quran.com.')), grid);
+      R.tafsir.replaceChildren(el('b', '', T('كلمة بكلمة')), el('p', 'hint', T('اضغط الكلمة لتسمع نطقها.')), grid);
     } catch (_) {
       R.tafsir.replaceChildren(el('p', 'hint', T('معاني الكلمات تحتاج اتصالاً بالإنترنت. حاول مرة أخرى.')));
     }
@@ -1068,7 +1067,7 @@
       // The verse's tajweed rules sit above its tafsir, when they are switched on.
       if (S.tajRules && TJ) { try { await data('tajweed'); parts.push(rulesBlock(i)); } catch (_) {} }
       if (k !== i) parts.push(el('p', 'hint', `${T('تفسير هذه الآية مع ما قبلها، من الآية')} ${I.num(ayahOf(k))}`));
-      parts.push(p, el('span', 'hint', t[3] === 'alq' ? T('المصدر: api.alquran.cloud') : T('المصدر: spa5k/tafsir_api عبر jsDelivr')));
+      parts.push(p);
       R.tafsir.replaceChildren(...parts);
     } catch (_) {
       R.tafsir.replaceChildren(pickT, el('p', 'hint', T('التفسير يحتاج اتصالاً بالإنترنت. حاول مرة أخرى.')));
@@ -1152,7 +1151,7 @@
     node.classList.add('is-play');
     if (scroll && !R.box.hidden) {
       const r = node.getBoundingClientRect(), b = R.body.getBoundingClientRect();
-      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) node.scrollIntoView({ block: 'center', behavior: window.noonA11y.scroll() });
     }
   }
   function setPlayIcon(on) {

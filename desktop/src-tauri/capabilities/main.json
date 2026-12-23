@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "The website in the main window may show system notifications, open links in the browser, and use the Shamela library on this computer; nothing else.",
+  "description": "The website in the main window may show system notifications, open links in the browser, and use the Shamela library on this computer; nothing else. The address cannot be narrowed to /mihrab/: Tauri judges a call by the Origin header, which carries the host and no path (tried on 2026-12-23: every command was refused).",
   "windows": ["main"],
   "remote": {
     "urls": ["https://micro4tricks-ai.github.io/*"]
@@ -9,7 +9,8 @@
   "permissions": [
     "core:default",
     "notification:default",
-    "opener:default",
+    "opener:allow-open-url",
+    "opener:allow-default-urls",
     "allow-shamela-catalog",
     "allow-shamela-install",
     "allow-shamela-remove",

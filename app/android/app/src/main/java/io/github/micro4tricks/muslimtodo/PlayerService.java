@@ -70,6 +70,17 @@ public class PlayerService extends MediaLibraryService {
     private String lastError = null;
     private boolean liveStopped = false;
     private Runnable sleepTask = null;
+    /** How long a live link may load in silence while another link waits behind it. */
+    private static final long START_LIMIT_MS = 10_000;
+    /** A live station still loading after that long: its next link, if it has one (the last one keeps trying). */
+    private final Runnable startWatch = new Runnable() {
+        @Override public void run() {
+            if (player == null || player.isPlaying() || !player.getPlayWhenReady()
+                || player.getPlaybackState() != Player.STATE_BUFFERING) return;
+            Item it = current();
+            if (it != null && it.live) tryNextLink();
+        }
+    };
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             if (player != null && player.isPlaying()) { emit(); main.postDelayed(this, 1000); }
@@ -100,6 +111,8 @@ public class PlayerService extends MediaLibraryService {
             }
             @Override public void onPlaybackStateChanged(int state) {
                 if (state == Player.STATE_ENDED) { cancelSleep(); }
+                main.removeCallbacks(startWatch);
+                if (player.getPlaybackState() == Player.STATE_BUFFERING) main.postDelayed(startWatch, START_LIMIT_MS);
                 emit();
             }
             @Override public void onMediaItemTransition(MediaItem item, int reason) { emit(); }
@@ -328,6 +341,9 @@ public class PlayerService extends MediaLibraryService {
         player.seekTo(i, 0);
         player.prepare();
         player.play();
+        // The new link has its own time; a player that was already loading reports no change of state.
+        main.removeCallbacks(startWatch);
+        main.postDelayed(startWatch, START_LIMIT_MS);
         return true;
     }
 

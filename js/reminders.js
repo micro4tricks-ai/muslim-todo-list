@@ -248,7 +248,7 @@
   }
   function flash(node) {
     if (!node) return;
-    node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    node.scrollIntoView({ block: 'center', behavior: window.noonA11y.scroll() });
     node.classList.add('rm-flash');
     setTimeout(() => node.classList.remove('rm-flash'), 2400);
   }

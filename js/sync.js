@@ -6,18 +6,6 @@
   'use strict';
   // Anything that stops this file half-way would leave the account page empty (all of its parts
   // start hidden): say so on the page instead, and keep the error for the emulator check.
-  try { setup(); } catch (e) {
-    window.__syncFailed = String((e && e.stack) || e).slice(0, 400);
-    const off = document.getElementById('syncOff'), txt = document.getElementById('syncOffText');
-    const T = window.noonI18n ? window.noonI18n.t : (s) => s;
-    if (off && txt) { txt.textContent = `${T('تعذّر تشغيل المزامنة على هذا الجهاز:')} ${(e && e.message) || e}`; off.hidden = false; }
-  }
-  function setup() {
-  const I = window.noonI18n, T = I.t;
-  const core = window.noonSyncCore;
-  const $ = (id) => document.getElementById(id);
-  const cfg = window.NOON_SUPABASE || {};
-
   const TASKS_KEY = 'noon-sweep-v2';
   // Per-device things (focus timer, the sound mix, photo background, music folder) stay local.
   // Settings read once at page load (applied by reloading) ...
@@ -32,6 +20,68 @@
   // after the first change, so a run of taps is one push and not one every 1.5 s.
   const TAP_KEYS = ['noon-sweep-adhkar', 'noon-sweep-notes'];
   const META_KEY = 'noon-sweep-sync-meta';
+  // Edits made while signed out are stamped from the first moment, with or without the sync library: at the
+  // next sign-in a real edit made on this device must still win over the account's older value. setup() takes
+  // over with its own watcher (which also pushes) and switches this one off.
+  let early = null;
+  function watchEarly() {
+    let ls = null;
+    try { ls = window.localStorage; } catch (_) { return; }
+    const original = Storage.prototype.setItem;
+    let on = true;
+    Storage.prototype.setItem = function (k, v) {
+      const tracked = on && this === ls && SETTINGS_KEYS.includes(k);
+      const prev = tracked ? this.getItem(k) : null;
+      original.call(this, k, v);
+      // Only a change of a value already stored: a first write is an app default, and the account's copy wins over it.
+      if (!tracked || prev === null || prev === String(v)) return;
+      try { const m = JSON.parse(ls.getItem(META_KEY) || '{}') || {}; m.ts = m.ts || {}; m.ts[k] = Date.now(); original.call(ls, META_KEY, JSON.stringify(m)); } catch (_) {}
+    };
+    early = () => { on = false; };
+  }
+  const SELF = document.currentScript ? document.currentScript.src : '';
+  const run = () => { try { setup(); } catch (e) {
+    window.__syncFailed = String((e && e.stack) || e).slice(0, 400);
+    const off = document.getElementById('syncOff'), txt = document.getElementById('syncOffText');
+    const T = window.noonI18n ? window.noonI18n.t : (s) => s;
+    if (off && txt) { txt.textContent = `${T('تعذّر تشغيل المزامنة على هذا الجهاز:')} ${(e && e.message) || e}`; off.hidden = false; }
+  } };
+  // The service's library (js/vendor/supabase.js) is a quarter of a megabyte: it is fetched at the start only
+  // for someone signed in or arriving by a sign-in link. Anyone else gets it when the account page is shown.
+  const lib = () => new Promise((done) => {
+    if (window.supabase) { done(); return; }
+    const s = document.createElement('script');
+    s.src = SELF ? SELF.replace(/sync\.js(?=\?|$)/, 'vendor/supabase.js') : 'js/vendor/supabase.js';
+    s.onload = s.onerror = () => done(); // without it, setup() says the service could not be loaded
+    document.head.append(s);
+  });
+  const conf = window.NOON_SUPABASE || {};
+  const wanted = () => {
+    try { return !!localStorage.getItem('noon-sweep-auth') || !!localStorage.getItem('noon-sweep-auth-pending') || !!localStorage.getItem('noon-sweep-auth-unconfirmed') || /(^|[#&?])(access_token|refresh_token|error|error_description|code)=/.test(location.hash + location.search); } catch (_) { return true; }
+  };
+  if (window.supabase || !conf.url || !conf.anonKey) run();
+  else if (wanted()) { watchEarly(); window.noonSync = { client: () => null, user: () => null }; lib().then(run); }
+  else {
+    const T = window.noonI18n ? window.noonI18n.t : (s) => s, g = (id) => document.getElementById(id);
+    // Signed out: the page shows the sign-in form at once; js/khatma.js and js/challenge.js ask for a sign-in.
+    if (g('syncLabel')) g('syncLabel').textContent = T('تسجيل الدخول للمزامنة');
+    if (g('syncSignedOut')) g('syncSignedOut').hidden = false;
+    watchEarly();
+    let started = false;
+    const load = () => { if (started) return; started = true; lib().then(run); };
+    window.noonSync = { client: () => ({}), user: () => null, load };
+    const panel = g('syncPanel'), btn = g('syncBtn');
+    if (panel && window.IntersectionObserver) new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }).observe(panel);
+    else load();
+    if (panel) panel.addEventListener('focusin', load, { once: true });
+    if (btn) btn.addEventListener('click', load, { once: true });
+  }
+  function setup() {
+  const I = window.noonI18n, T = I.t;
+  const core = window.noonSyncCore;
+  const $ = (id) => document.getElementById(id);
+  const cfg = window.NOON_SUPABASE || {};
+
   const OWNER_KEY = 'noon-sweep-sync-owner';   // the account this device's data was last synced with
   const BACKUP_KEY = 'noon-sweep-sync-backup'; // another account's data, kept when starting from this one's
   const RELOAD_FLAG = 'noon-sweep-sync-reloaded';
@@ -42,6 +92,7 @@
   try { store = window.localStorage; } catch (_) {}
   const get = (k) => { try { return store ? store.getItem(k) : null; } catch (_) { return null; } };
   const setQuiet = (k, v) => { applying++; try { store && store.setItem(k, v); } catch (_) {} finally { applying--; } };
+  if (early) { early(); early = null; } // from here this file's own watcher, below
   let meta = { ts: {}, base: {}, tombs: {} };
   try { Object.assign(meta, JSON.parse(get(META_KEY) || '{}')); } catch (_) {}
   const saveMeta = () => setQuiet(META_KEY, JSON.stringify(meta));
@@ -158,17 +209,23 @@
     try {
       // Read, merge, then write only if the row is still the one read (its updated_at is the
       // version): another device writing in between makes us read and merge again.
+      let agreed = null;
       for (let tries = 0; ; tries++) {
         const { data: row, error } = await client.from('user_state').select('data, updated_at').eq('user_id', user.id).maybeSingle();
         if (error) throw error;
         // Stamped after the fetch, so an edit made while it was on the way is part of the merge.
         const now = Date.now();
-        const stamped = core.stampLocal(localTasks(), meta.base, meta.tombs, now);
+        const NT = window.noonTasks, seeds = {};
+        if (NT && NT.seeds) for (const t of NT.seeds()) seeds[t.id] = core.taskKey(t);
+        const stamped = core.stampLocal(localTasks(), meta.base, meta.tombs, now, { seeds, unreadable: !!(NT && NT.unreadable && NT.unreadable()) });
         const local = { tasks: stamped.tasks, tombs: stamped.tombs, settings: localSettings() };
         // The server's copy, without keys that would reshape the objects it is merged into.
         const remote = row && row.data ? JSON.parse(JSON.stringify(row.data), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v)) : {};
-        const merged = core.merge(local, remote, now);
+        // meta.agreed: each setting as this device and the account last agreed on it, so a setting changed on
+        // both sides since then is merged part by part (two notes written on two devices both stay).
+        const merged = core.merge(local, remote, now, meta.agreedFor === user.id ? meta.agreed : null);
         if (applyLocal(merged, allowReload)) return; // reloading
+        agreed = merged;
         if (core.canon(merged) === core.canon(remote)) break;
         const body = { data: merged, updated_at: new Date(now).toISOString() };
         const { data: wrote, error: e2 } = await (row
@@ -179,6 +236,15 @@
         if (e2 && e2.code !== '23505') throw e2; // 23505: another device made the row first
         if (!e2 && wrote && wrote.length) break;
         if (tries >= 3) throw new Error('sync conflict');
+      }
+      // The account now holds what was merged: that is the copy both sides agree on.
+      // Only what this device really holds counts as agreed (a write that failed leaves no agreed copy, so the
+      // account's value is not taken for an old one here), and only for this account.
+      if (agreed) {
+        meta.agreed = {}; meta.agreedFor = user.id;
+        for (const k of SETTINGS_KEYS) { const s = agreed.settings[k]; if (s && typeof s.value === 'string' && s.value.length < 400000 && get(k) === s.value) meta.agreed[k] = s.value; }
+        saveMeta();
+        if (window.noonTasks && window.noonTasks.recovered) window.noonTasks.recovered();
       }
       lastSync = Date.now();
       tooBig = false;
@@ -298,6 +364,8 @@
       askWhose(); return;
     }
     confirmed = true;
+    // Ask the browser not to clear this site's storage on its own when space runs short.
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (_) {}
     try { store && store.setItem(OWNER_KEY, user.id); } catch (_) {}
     subscribe();
     syncNow(true);

@@ -1,0 +1,416 @@
+/* «يومي»: the home on a phone and on a wide screen, the clock, the focus timer under it, the day's cards.
+   The files are read in this order: tokens, base, home, sections, readers, listen, settings. A rule further down wins over an equal one above it,
+   so a part's rules stay in the order they have here. */
+/* Focus timer (under the clock) */
+.card {
+  margin: 0 16px 16px;
+  border-radius: var(--r-l);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  backdrop-filter: blur(16px) saturate(1.15);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 8px 28px rgba(20, 24, 32, 0.14);
+}
+@media (pointer: coarse),(max-width: 860px) {
+  .todo-pane, .card { background: rgba(248, 248, 246, 0.96); }
+}
+/* Compact focus card: dial on one side, status and controls on the other */
+.focus {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "modes modes" "dial info";
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 16px;
+}
+@media (max-width: 600px) {
+  .focus { grid-template-columns: minmax(0, 1fr); grid-template-areas: "modes" "dial" "info"; justify-items: center; padding: 12px; }
+}
+.day-aside .focus { padding: 14px; }
+.wide .focus { margin: 0; border: none; border-radius: var(--r-xl); box-shadow: none; background: color-mix(in srgb, var(--day-gold) 11%, var(--day-bg)) !important; grid-template-columns: minmax(0, 1fr); grid-template-areas: "modes" "dial" "info"; justify-items: center; padding: 18px; }
+.focus .modes { grid-area: modes; justify-self: center; }
+.day .focus .modes button { padding: 6px 12px; }
+.day .focus .modes button[aria-selected="true"] { background: var(--paper); border-radius: var(--r-s); }
+.focus .dial-wrap { grid-area: dial; }
+.focus-info { grid-area: info; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+@media (max-width: 600px) {
+  .focus-info { align-items: center; width: 100%; }
+  .focus-info .distract-form { width: 100%; }
+}
+.wide .focus-info { text-align: center; }
+.focus-info .focus-task { text-align: start; }
+.focus-info .focus-controls { justify-content: flex-start; }
+.focus-info .focus-note { text-align: start; min-height: 0; }
+.focus .btn { padding: 4px 10px; font-size: var(--fs-2); }
+/* The focus timer looks like a desk timer, in two models (the «عرض رقمي» button switches):
+   the round view is a black timer with the minutes around it and a red ring of the time left;
+   the digital view is a white cube with a black screen, a coloured ring and large digits.
+   Both keep their own colours in the light and dark themes, like the devices. */
+.dial-wrap { position: relative; width: min(184px, 46vw); max-width: 100%; aspect-ratio: 1; }
+.dial { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; overflow: visible; }
+.dial.dragging { cursor: grabbing; }
+.focus.is-running .dial { cursor: default; }
+.dial-case { fill: #1E1F22; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35)); }
+.dial-face { fill: #050506; stroke: #2C2D31; stroke-width: 1; }
+.dial-track { fill: none; stroke: #1B1C1F; stroke-width: 22; stroke-dasharray: 6 1.75; }
+.tick { fill: #8D9097; }
+.dial-num { fill: #F4F4F2; font: 600 15px/1 system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; direction: ltr; }
+.dial-arc { fill: none; stroke: #F0441C; stroke-width: 22; stroke-dasharray: 6 1.75; transition: stroke 0.3s; }
+.focus:not([data-mode="focus"]) .dial-arc { stroke: #3DBE72; }
+/* Fingers drag the knob through this larger grip; a swipe anywhere else on the dial scrolls the page. */
+.dial-grip { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; touch-action: none; z-index: 2; cursor: grab; }
+.focus.is-running .dial-grip { display: none; }
+.dial-knob { fill: #FFFFFF; stroke: #F0441C; stroke-width: 3; cursor: grab; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
+.focus:not([data-mode="focus"]) .dial-knob { stroke: #3DBE72; }
+.focus.is-running .dial-knob { cursor: default; }
+.dial-knob:focus { outline: none; }
+.dial-knob:focus-visible { stroke-width: 5; }
+.dial-center {
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  border: none;
+  background: #050506;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: #F4F4F2;
+  padding: 0;
+  transition: transform 0.12s;
+}
+.dial-center:hover { background: #111214; }
+.dial-center:active { transform: scale(0.97); }
+.focus-time { font-size: var(--fs-9); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; direction: ltr; text-shadow: 0 0 6px rgba(255, 255, 255, 0.25); }
+.dial-hint { font-size: var(--fs-1); color: rgba(244, 244, 242, 0.62); }
+.dial-bar, .cube-ring, .cube-sub { display: none; }
+/* Digital view: the white cube. */
+.focus[data-view="digital"] .dial-wrap {
+  border-radius: 24%;
+  background: linear-gradient(160deg, #FFFFFF 0%, #ECEEF1 60%, #D9DCE1 100%);
+  box-shadow: 0 6px 16px rgba(20, 24, 32, 0.22), inset 0 -3px 0 rgba(20, 24, 32, 0.08), inset 0 2px 0 #FFFFFF;
+}
+.focus[data-view="digital"] .dial, .focus[data-view="digital"] .dial-grip { display: none; }
+.focus[data-view="digital"] .dial-center {
+  inset: 8%;
+  border-radius: 22%;
+  overflow: hidden;
+  gap: 4px;
+  background: radial-gradient(circle at 50% 40%, #16171A 0%, #050506 75%);
+  box-shadow: inset 0 0 0 3px #0B0B0D, inset 0 0 18px rgba(0, 0, 0, 0.8);
+  touch-action: manipulation;
+}
+.focus[data-view="digital"] .cube-ring { display: block; position: absolute; inset: 4%; width: 92%; height: 92%; pointer-events: none; }
+.cube-ring path { fill: none; stroke-width: 6.5; stroke-linecap: butt; opacity: 0.16; transition: opacity 0.3s; }
+.cube-ring path.on { opacity: 1; filter: drop-shadow(0 0 1.5px currentColor); }
+.focus[data-view="digital"] .focus-time { position: relative; font-size: clamp(26px, 9.5vw, 34px); font-weight: 300; letter-spacing: 0.04em; }
+.focus[data-view="digital"] .dial-hint { display: none; }
+.focus[data-view="digital"] .cube-sub { display: block; position: relative; font-size: var(--fs-1); font-variant-numeric: tabular-nums; color: rgba(244, 244, 242, 0.8); }
+.focus-label { margin: 0; font-weight: 600; font-size: var(--fs-3); display: flex; align-items: center; gap: 10px; }
+.cycle { display: inline-flex; gap: 4px; }
+.cycle i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.cycle i.on { background: var(--accent); }
+.focus-task { margin: 0; font-size: var(--fs-2); color: var(--ink-soft); text-align: center; max-width: 34ch; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .focus-info .focus-task, .focus-info .focus-note, .focus-info .focus-label { text-align: center; }
+}
+.wide .focus-task { text-align: center; }
+.focus-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+@media (max-width: 600px) {
+  .focus-info .focus-controls, .focus-info .focus-presets { justify-content: center; }
+}
+.wide .focus-controls, .wide .focus-presets, .wide .focus-label { justify-content: center; }
+.focus-note { margin: 0; min-height: 1.4em; font-size: var(--fs-1); color: var(--accent); text-align: center; }
+/* Quick lengths for the session: the way to set the minutes in the digital view, and a shortcut in the round one. */
+.focus-presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.focus-presets button { border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); border-radius: 999px; min-width: 38px; padding: 3px 9px; font-size: var(--fs-2); font-variant-numeric: tabular-nums; }
+.focus-presets button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #FFFFFF; font-weight: 600; }
+.focus-presets .preset-step { min-width: 30px; padding-inline: 0; font-weight: 700; }
+.focus.is-running .focus-presets { display: none; }
+.day-aside .focus-presets { flex-wrap: nowrap; gap: 4px; }
+/* No blue tap flash over the timer on phones: the press already shrinks the button. */
+.dial-wrap, .dial-wrap *, .focus-presets button { -webkit-tap-highlight-color: transparent; }
+@media (max-width: 600px) {
+  .focus .dial-wrap { width: 200px; }
+}
+.wide .day-aside .focus .dial-wrap { width: 168px; }
+.wide .focus .dial-wrap { width: 200px; }
+/* ---- Focus card additions ---- */
+.distract-form input { width: 100%; box-sizing: border-box; font: inherit; font-size: var(--fs-3); padding: 8px 11px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--paper); color: var(--ink); }
+.break-tip { padding: 12px 14px; border-radius: var(--r-m); background: var(--done-wash); border: 1px solid #B8D8C4; display: flex; flex-direction: column; gap: 4px; }
+.break-tip p { margin: 0; }
+.tip-kind { font-size: var(--fs-1); font-weight: 700; color: var(--done); }
+.tip-text { font-weight: 600; }
+.tip-text[lang="ar"] { font-family: "Amiri", "IBM Plex Sans Arabic", serif; font-size: var(--fs-7); }
+.tip-note { font-size: var(--fs-2); color: var(--ink-soft); }
+.tip-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.tip-count { border: none; background: var(--done); color: #fff; border-radius: 999px; padding: 5px 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tip-count.is-done { background: var(--ink); }
+/* ---- Quick bar under the clock ---- */
+.quick { display: flex; justify-content: center; gap: 10px; padding: 2px 16px 14px; flex-wrap: wrap; }
+.quick button { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 70px; padding: 10px 4px 8px; border-radius: var(--r-m); border: 1px solid var(--line); background: rgba(255, 255, 255, 0.86); color: var(--ink); font-size: var(--fs-1); font-weight: 600; box-shadow: 0 8px 18px -14px rgba(30, 34, 42, 0.6); transition: transform 0.12s, box-shadow 0.12s; }
+.quick button:hover { transform: translateY(-2px); box-shadow: 0 12px 22px -14px rgba(30, 34, 42, 0.6); }
+.quick button:active { transform: scale(0.96); }
+.quick svg { width: 24px; height: 24px; color: var(--accent); }
+.views button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.views svg { width: 18px; height: 18px; flex: none; opacity: 0.8; }
+.views button[aria-selected="true"] svg { color: var(--accent); opacity: 1; }
+.view:not([hidden]) { animation: view-in 0.22s ease-out; }
+@keyframes view-in { from { opacity: 0; transform: translateY(6px); } }
+.sunnah-strip { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; border: 1px solid #E6D3A3; background: linear-gradient(90deg, var(--on-wall), #F6E9CB); color: #5A4516; border-radius: var(--r-m); padding: 9px 14px; font-size: var(--fs-3); }
+.sunnah-strip:hover { border-color: #D9BD74; }
+html[data-mode="dark"] .sunnah-strip { background: linear-gradient(90deg, #2B2415, #33291A); color: #F0DDAE; border-color: #4A3C20; }
+.strip-date { font-weight: 700; white-space: nowrap; padding-inline-end: 10px; border-inline-end: 1px solid #E1CB94; }
+html[data-mode="dark"] .strip-date { border-color: #5A4A28; }
+.strip-text { flex: 1; min-width: 0; }
+/* ---- The day at a glance (js/today.js) ---- */
+.today { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; padding: 0 16px 14px; }
+.today:empty { display: none; }
+@media (max-width: 600px) {
+  .td-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+.td-card { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; padding: 12px 14px; border-radius: var(--r-m); border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; text-align: start; box-shadow: 0 8px 18px -16px rgba(30, 34, 42, 0.6); transition: transform 0.12s; }
+.td-card:active { transform: scale(0.98); }
+.td-kicker { font-size: var(--fs-1); font-weight: 700; color: var(--accent-deep); }
+.td-title { max-width: 100%; font-size: var(--fs-5); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-sub { max-width: 100%; font-size: var(--fs-2); color: var(--ink-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-bar { width: 100%; height: 5px; margin-top: 4px; border-radius: var(--r-xs); background: var(--line); overflow: hidden; }
+.td-prayer .td-kicker, .td-prayer .td-sub { color: rgba(255, 255, 255, 0.85); }
+.td-fast { border-color: #E3C77A; background: #FFF7E0; }
+html[data-mode="dark"] .td-fast { border-color: #6B5520; background: #2B2415; }
+.td-adhkar.is-done .td-bar i { background: var(--done); }
+.day { display: none; }
+@media (max-width: 860px) {
+  body[data-screen="home"] .todo-pane { border-top: none; padding-top: 0; }
+  body[data-screen="clock"] .todo-pane { order: -1; min-height: 0; padding-bottom: 10px; }
+  body[data-screen="todo"] .todo-head #syncBtn, body[data-screen="todo"] .todo-head #remindersBtn, body[data-screen="todo"] .todo-head #settingsBtn { display: none; }
+  body[data-screen="todo"] .todo-head { padding-top: 12px; }
+  body[data-screen="todo"] .todo-head h1 { font-family: var(--disp); color: var(--day-ink); }
+}
+.day-i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; width: 24px; height: 24px; }
+/* The head */
+.day-hero { position: relative; aspect-ratio: 390 / 452; max-height: 560px; width: 100%; overflow: hidden; background: var(--wall-dark); }
+.day-art, .day-art .ds { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@media (max-width: 860px) {
+  .qb-art .ds { width: 100%; height: 100%; }
+}
+.is-wide .day-art .ds { width: 100%; height: 100%; }
+@media (min-width: 861px) {
+  .qb-art .ds { width: 100%; height: 100%; }
+}
+.day .day-round { position: absolute; z-index: 3; width: var(--tap); height: var(--tap); display: grid; place-items: center; border-radius: 50%; color: #F6E3B4; }
+.day-round.is-start { top: 8px; inset-inline-start: 6px; }
+.day-round.is-end { top: 8px; inset-inline-end: 6px; }
+.day .day-round.is-low-start, .day .day-round.is-low-end { bottom: 46px; background: rgba(8, 24, 22, 0.5); box-shadow: inset 0 0 0 1px rgba(246, 227, 180, 0.45); }
+.day-round.is-low-start { inset-inline-start: 34px; }
+.day-round.is-low-end { inset-inline-end: 34px; }
+.day-face { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; color: #FFF9E9; pointer-events: none; padding: 23% 15% 0; }
+.day-face > * { pointer-events: auto; }
+.day .day-date { min-height: 34px; font-size: calc(15px * min(1, 1.3 / var(--tz, 1))); font-weight: 500; color: inherit; text-shadow: 0 1px 8px rgba(8, 20, 40, 0.55); max-width: 220px; }
+.day .day-next { display: flex; flex-direction: column; align-items: center; margin-top: 4px; text-shadow: 0 2px 14px rgba(8, 20, 40, 0.5); }
+.day-aside .day-hero[data-hero="prayer"] .day-next { margin-top: clamp(22px, 5vh, 38px); }
+.day-next-name { font-family: var(--disp); font-size: calc(23px * min(1, 1.3 / var(--tz, 1))); font-weight: 600; line-height: 1.35; }
+.is-wide .day-side .day-next-name { font-size: calc(20px * min(1, 1.15 / var(--tz, 1))); }
+@media (min-width: 861px) and (max-width: 1100px) {
+  .wide .day-arcade .day-next-name { font-size: calc(18px * min(1, 1.15 / var(--tz, 1))); }
+}
+.day-left { font-family: var(--disp); font-size: calc(clamp(40px, 13.5vw, 56px) * min(1, 1.3 / var(--tz, 1))); font-weight: 700; line-height: 1.16; white-space: nowrap; }
+.is-wide .day-left { font-size: calc(clamp(34px, 12.4cqh, 62px) * min(1, 1.15 / var(--tz, 1))); }
+.is-wide .day-side .day-left { font-size: calc(clamp(28px, 11cqh, 44px) * min(1, 1.15 / var(--tz, 1))); }
+@media (min-width: 861px) and (max-width: 1100px) {
+  .wide .day-left { font-size: calc(clamp(28px, 11cqh, 40px) * min(1, 1.15 / var(--tz, 1))); }
+}
+.day-next-cap { font-size: calc(15.5px * min(1, 1.3 / var(--tz, 1))); }
+.is-wide .day-next-cap, .is-wide .day-page-cap, .is-wide .day-page-no { font-size: calc(16px * min(1, 1.15 / var(--tz, 1))); }
+.day .day-slim { margin-top: auto; margin-bottom: 78px; min-height: 40px; padding: 2px 18px; border-radius: var(--r-l); background: rgba(8, 24, 22, 0.62); color: #FFF3D2; font-family: var(--disp); font-size: calc(17.5px * min(1, 1.3 / var(--tz, 1)) * var(--fit, 1)); font-weight: 600; white-space: nowrap; }
+/* The clock as the face */
+.day-clock { position: absolute; z-index: 1; inset-inline: 0; top: 14.5%; height: 70%; pointer-events: none; }
+.day-clock .clock-pane { height: 100%; min-height: 0; pointer-events: auto; width: 84%; margin: 0 auto; overflow: visible; }
+.day-clock .place-chip { display: none; }
+.day-hero[data-hero="clock"] .day-date { display: none; } /* the dial carries the day and both dates */
+.day-hero[data-hero="clock"] .day-slim { margin-bottom: 44px; font-size: calc(16.5px * min(1, 1.3 / var(--tz, 1)) * var(--fit, 1)); padding-inline: 14px; }
+/* The Mushaf as the face */
+.day-hero[data-hero="quran"] .day-date { color: #6B4E17; text-shadow: none; }
+.day .day-page { margin-top: 14px; display: flex; flex-direction: column; align-items: center; color: #3A2A10; }
+.is-wide .day-side .day-page { margin-top: 6px; }
+.is-wide .day-hero[data-hero="quran"]:not(.day-side) .day-page { margin-top: 4px; }
+.day-page-cap { font-size: calc(16.5px * min(1, 1.3 / var(--tz, 1))); font-weight: 600; color: #8A5E18; }
+.day-page-name { font-family: "Amiri Quran", "Amiri", serif; font-size: calc(35px * min(1, 1.3 / var(--tz, 1))); line-height: 2.05; white-space: nowrap; }
+.day-page-no { font-family: var(--disp); font-size: calc(19px * min(1, 1.3 / var(--tz, 1))); font-weight: 600; }
+.day-hero[data-hero="quran"] .day-round.is-low-start, .day-hero[data-hero="quran"] .day-round.is-low-end { background: rgba(11, 53, 45, 0.88) !important; }
+/* What follows, on a sheet that meets the town */
+.day-body { position: relative; z-index: 3; margin-top: -30px; padding: 22px 16px 4px; border-radius: 30px 30px 0 0; background: var(--day-bg); display: flex; flex-direction: column; gap: 24px; }
+.is-wide .day-body { margin: 0; padding: 0; border-radius: 0; background: none; }
+@media (max-width: 1280px) {
+  .day-cols .day-body { grid-row: span 2; }
+}
+.day-niches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 4px; }
+.day .day-n { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; line-height: 1.35; }
+.day-five .day-n { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 14px; text-align: start; }
+.day-five .day-n time { align-self: start; font-size: calc(17px * var(--fit-t, 1)); }
+.day-n-art { position: relative; width: 50px; }
+.dn-line { fill: none; stroke: #C79A45; stroke-width: 1.6; }
+.day-n b { font-family: var(--disp); font-size: calc(16.5px * var(--fit-b, 1)); font-weight: 600; margin-top: 5px; white-space: nowrap; }
+.day-n time { font-size: calc(15px * var(--fit-t, 1)); color: var(--day-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.day-n.is-next .day-n-art { width: 62px; filter: drop-shadow(0 6px 10px rgba(168, 119, 42, 0.45)); }
+.day-n.is-next .dn-line { stroke: #D99A2B; stroke-width: 2.8; }
+.day-n-mark { position: absolute; inset-inline-end: -6px; bottom: -4px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--emerald); color: #fff; box-shadow: 0 0 0 2.5px var(--day-bg); }
+.day-n-mark svg { width: 15px !important; height: 15px; stroke-width: 3.2; }
+.is-missed .day-n-mark { background: #B3402A; }
+.day-n.is-missed .dn-in { opacity: 0.45; }
+.day-states { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.day-states p { grid-column: 1 / -1; margin: 0; font-family: var(--disp); font-size: var(--fs-7); font-weight: 600; }
+.day .day-state { min-height: var(--tap); border-radius: 24px 24px 12px 12px; background: color-mix(in srgb, var(--day-gold) 15%, var(--day-bg)); font-size: var(--fs-4); font-weight: 600; }
+.day .day-state[aria-pressed="true"] { background: var(--emerald-deep); color: var(--on-wall); }
+/* The Quran */
+.day .day-quran { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 4px 14px; padding: 16px 16px 14px; border-radius: var(--r-xl); text-align: start; color: var(--on-wall); overflow: hidden; background: radial-gradient(120% 130% at 88% 0%, #2A8069 0%, var(--emerald-deep) 46%, #0C3D33 100%); box-shadow: inset 0 0 0 1px rgba(231, 196, 121, 0.55), 0 14px 26px -18px rgba(10, 50, 42, 0.9); }
+.day-orn { position: relative; width: 104px; height: 104px; display: grid; place-items: center; }
+.day-orn svg { position: absolute; inset: 0; }
+.day-orn-n { font-family: var(--disp); font-size: var(--fs-9); color: var(--gold-light); }
+.day-quran-t { display: flex; flex-direction: column; min-width: 0; }
+.day-quran-t small { font-size: var(--fs-4); color: #D5E4DA; }
+.day-quran-name { font-family: "Amiri Quran", "Amiri", serif; font-size: 37px; line-height: 1.7; color: #F8E3AF; white-space: nowrap; }
+.day[dir="ltr"] .day-quran-name { align-self: flex-start; }
+.day-leaves { grid-column: 1 / -1; display: flex; gap: 5px; margin-top: 4px; }
+.day-leaves i.on { background: linear-gradient(var(--gold-light), #D3A04A); }
+/* The adhkar */
+.day .day-adhkar { display: block; width: 100%; }
+.day-adhkar-t { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.day-adhkar-t b, .day .day-tasks-all { font-family: var(--disp); font-size: var(--fs-9); font-weight: 600; }
+.day-adhkar-t small { font-size: var(--fs-4); color: var(--day-soft); }
+.day-beads { display: block; margin-top: 4px; }
+.day-beads.is-rtl { transform: scaleX(-1); }
+.day-beads svg { display: block; width: 100%; height: auto; }
+.day-beads path { fill: none; stroke: var(--day-gold); stroke-width: 1.6; }
+.day-beads circle { fill: color-mix(in srgb, var(--day-gold) 24%, var(--day-bg)); stroke: var(--day-gold); stroke-width: 1.1; }
+.day-beads circle.on { fill: var(--emerald); stroke: var(--wall); }
+.adhkar-ring circle.on { fill: var(--emerald); }
+.adhkar-cat:first-child .adhkar-ring circle.on { fill: var(--gold-light); }
+.day-beads circle.shine { fill: #fff; stroke: none; opacity: 0.55; }
+.day-beads .tassel { fill: var(--day-gold); }
+/* The tasks of the hour */
+.day-tasks-h { display: flex; align-items: center; justify-content: space-between; }
+.day .day-add { width: var(--tap); height: var(--tap); display: grid; place-items: center; border-radius: 50%; color: var(--accent); background: var(--accent-wash); }
+.day .day-task { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--tap); text-align: start; font-size: var(--fs-6); line-height: 1.5; }
+.day-none { margin: 2px 0 0; font-size: var(--fs-5); color: var(--day-soft); }
+.day .day-focus { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 18px; border-radius: var(--r-xl); overflow: hidden; color: #FFF3D2; font-size: var(--fs-6); font-weight: 600; background: linear-gradient(to var(--focus-to, left), var(--emerald) calc(var(--p) * 100%), #123F36 calc(var(--p) * 100%)); }
+.day[dir="ltr"] .day-focus { --focus-to: right; }
+.day-extra:empty, .day-extra .today:empty { display: none; }
+.day-extra .today { padding: 0; }
+.is-wide .day-extra .today { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.day-extra .td-card { border-radius: var(--r-l); border-color: transparent; background: color-mix(in srgb, var(--day-gold) 11%, var(--day-bg)); }
+.is-wide .day-extra .td-card { padding: 14px 18px; }
+/* «شكل واجهتك» */
+.day-veil { position: fixed; inset: 0; z-index: 60; background: rgba(6, 18, 15, 0.55); animation: nav-fade 0.2s; }
+.day-sheet:focus { outline: none; }
+.day-sheet { position: fixed; inset-inline: 0; bottom: 0; z-index: 61; max-height: 92vh; overflow-y: auto; box-sizing: border-box; padding: 8px 16px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius: 30px 30px 0 0; background: var(--day-bg); color: var(--day-ink); animation: nav-sheet 0.24s ease-out; }
+@media (min-width: 861px) {
+  .day-sheet { inset-inline: 0; margin: auto; top: 0; height: fit-content; width: min(560px, 92vw); border-radius: var(--r-xl); padding: 18px 26px 24px; }
+}
+.day-sheet-h { display: flex; align-items: center; justify-content: space-between; }
+.day-sheet-h b { font-family: var(--disp); font-size: var(--fs-10); }
+.day-sheet .day-round { width: var(--tap); height: var(--tap); display: grid; place-items: center; border: none; border-radius: 50%; background: none; color: var(--day-ink); padding: 0; }
+.day-sheet .day-round:disabled { opacity: 0.25; }
+.day-sheet-p { margin: 6px 0 10px; font-size: var(--fs-6); color: var(--day-soft); }
+.day-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.day-pick { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: none; background: none; color: inherit; font-family: var(--disp); font-size: var(--fs-7); font-weight: 600; }
+.day-pick-art { display: block; width: 100%; aspect-ratio: 390 / 452; border-radius: var(--r-l); overflow: hidden; box-shadow: 0 0 0 1px rgba(168, 119, 42, 0.35); }
+.day-pick-art svg { display: block; width: 100%; height: 100%; }
+.day-pick[aria-pressed="true"] .day-pick-art { box-shadow: 0 0 0 3.5px #D99A2B, 0 10px 20px -10px rgba(168, 119, 42, 0.8); }
+.day-pick[aria-pressed="true"] { color: var(--gold-text); }
+.day-order-row { display: flex; align-items: center; }
+.day-order-row label { flex: 1; display: flex; align-items: center; gap: 12px; min-height: var(--tap); font-size: var(--fs-7); }
+.day-order-row input { width: 24px; height: 24px; accent-color: var(--emerald); }
+.day-done { width: 100%; min-height: 52px; border-radius: var(--r-xl); font-size: var(--fs-7); margin-top: 12px; }
+.day button:focus-visible, .day-sheet button:focus-visible { outline: 3px solid #D99A2B; outline-offset: 2px; }
+html[data-contrast] :focus-visible { outline: 3px solid var(--accent) !important; outline-offset: 2px; }
+@media (min-width: 484px) and (max-width: 860px) {
+  /* A tablet held upright: the arch keeps its whole shape in the middle of the wall (js/day.js draws it without its own wall). */
+  body[data-screen="home"] .day:not(.is-wide) { margin-inline: calc((100% - 100vw) / 2); } /* the wall runs from edge to edge */
+}
+.wide-side .day:not(.day-aside) { grid-column: 1 / -1; position: sticky; top: 0; z-index: 26; margin-inline-end: calc(-1 * clamp(20px, 3vw, 56px)); margin-bottom: 17px; }
+.wide-side .day.day-aside { grid-column: 1; grid-row: 2 / -1; align-self: start; position: sticky; top: 91px; box-sizing: border-box; max-height: calc(100vh / var(--ui-scale, 1) - 91px); overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 16px; padding: 14px 0 20px; padding-inline-start: clamp(16px, 2vw, 32px); color: var(--day-ink); }
+.day.is-wide { display: block; color: var(--day-ink); }
+.day .day-acts .btn:hover { background: rgba(246, 227, 180, 0.14); }
+.day .day-acts .btn[hidden] { display: none; }
+@media (max-width: 1280px) {
+  .wide-side .day.day-aside { top: 151px; max-height: calc(100vh / var(--ui-scale, 1) - 151px); }
+}
+@media (min-width: 484px) and (max-width: 860px) {
+  .day-hero { aspect-ratio: auto; height: 560px; background: var(--lattice) 50% 0 / 52px 52px, linear-gradient(var(--wall), var(--wall-dark)); }
+}
+.day-aside.is-wide .day-hero { height: clamp(290px, 44vh, 372px); flex: none; }
+.is-wide .day-hero { aspect-ratio: auto; max-height: none; height: var(--hh); background: none; overflow: visible; container-type: size; }
+@media (min-width: 484px) and (max-width: 860px) {
+  .day-art, .day-clock, .day-face { inset-inline: auto; left: 50%; right: auto; width: 483px; transform: translateX(-50%); }
+}
+.is-wide .day-art, .is-wide .day-clock, .is-wide .day-face { inset-inline: auto; left: 50%; right: auto; transform: translateX(-50%); width: min(100cqw, calc(100cqh * 390 / 452)); }
+.is-wide .day-art { top: auto; bottom: 0; height: auto; aspect-ratio: 390 / 452; }
+.is-wide .day-face { height: 100%; box-sizing: border-box; padding: calc(min(100cqw, 86cqh) * 0.25) 12% 0; }
+.is-wide .day-side .day-face { padding-top: calc(min(100cqw, 86cqh) * 0.3); }
+/* The clock stands whole inside its arch: its place is the arch's own box, and the dial is the largest circle the arch holds. */
+.is-wide .day-clock { top: auto; bottom: 0; height: auto; aspect-ratio: 390 / 452; }
+@media (min-width: 484px) and (max-width: 860px) {
+  .day-round.is-low-start { inset-inline-start: calc(50% - 208px); }
+  .day-round.is-low-end { inset-inline-end: calc(50% - 208px); }
+}
+.day-aside .day-round.is-low-start, .day-aside .day-round.is-low-end { bottom: 8px; }
+.is-wide .day-round.is-start, .is-wide .day-round.is-end { display: none; }
+.is-wide .day-round.is-low-start, .is-wide .day-round.is-low-end { bottom: 14px; }
+.is-wide .day-round.is-low-start { inset-inline-start: calc(50% - min(50cqw, 43cqh) + 34px); }
+.is-wide .day-round.is-low-end { inset-inline-end: calc(50% - min(50cqw, 43cqh) + 34px); }
+@media (max-width: 350px) {
+  .day-n-art { width: 42px; }
+  .day-n.is-next .day-n-art { width: 50px; }
+}
+.pr-row .day-n-art { grid-row: span 2; width: 48px; }
+.wide .pr-row .day-n-art { grid-row: auto; }
+.day-five .day-n-art { width: 46px; grid-row: span 2; }
+.day-five .day-n.is-next .day-n-art { width: 56px; }
+@media (max-width: 350px) {
+  .day-n b { font-size: calc(15px * var(--fit-b, 1)); }
+  .day-n time { font-size: calc(14px * var(--fit-t, 1)); }
+  .day-states { grid-template-columns: 1fr 1fr; }
+}
+.day-five .day-states { width: min(100%, 620px); margin-inline: auto; }
+@media (max-width: 350px) {
+  .day-page-name { font-size: calc(28px * min(1, 1.3 / var(--tz, 1))); }
+}
+.is-wide .day-side .day-page-name { font-size: calc(30px * min(1, 1.15 / var(--tz, 1))); line-height: 1.95; }
+@media (max-width: 350px) {
+  .day .day-slim { margin-bottom: 64px; font-size: calc(16px * min(1, 1.3 / var(--tz, 1)) * var(--fit, 1)); }
+  .day .day-date { font-size: calc(13.5px * min(1, 1.3 / var(--tz, 1))); }
+}
+/* A section beside the chosen arch: the bar stays, ending in the small arches; the arch and the timer follow. */
+.own-wall .day-wall { background: linear-gradient(rgba(8, 40, 33, 0.72), rgba(8, 40, 33, 0.8)), var(--own-wall); background-size: auto, var(--own-wall-size); background-position: center; }
+.wide-side .day-wall::after { content: ''; position: absolute; inset-inline: 0; top: 100%; height: 17px; background: var(--arcade) 50% 0 / 30px 17px repeat-x; pointer-events: none; }
+.day-aside .day-hero[data-hero="prayer"] .day-date { display: none; }
+.day-wall { position: relative; padding: 0 clamp(16px, 2.4vw, 44px); color: var(--wall-ink); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Cg fill='none' stroke='%23E7C479' stroke-opacity='.17'%3E%3Cpath d='M26.0 4.0L32.4 10.5L41.6 10.4L41.5 19.6L48.0 26.0L41.5 32.4L41.6 41.6L32.4 41.5L26.0 48.0L19.6 41.5L10.4 41.6L10.5 32.4L4.0 26.0L10.5 19.6L10.4 10.4L19.6 10.5Z'/%3E%3Cpath d='M48 26H52M0 26H4M26 48V52M26 0V4'/%3E%3C/g%3E%3C/svg%3E") 50% 0 / 52px 52px, linear-gradient(#0F4A3E, #0B352D); }
+.day-brand img { border-radius: var(--r-s); }
+.is-wide .day-side { height: calc(var(--hh) * 0.86); }
+.is-wide .day-hero[data-hero="quran"] .day-date { max-width: 150px; line-height: 1.4; }
+.day-five { width: min(100% - 48px, 1240px); margin: 0 auto; padding: 18px 0 20px; }
+@media (max-width: 1280px) {
+  .day-top { flex-wrap: wrap; justify-content: space-between; }
+}
+/* The slim bar with the time and the next prayer, once the clock has scrolled away (js/nav.js). */
+.mini-clock { display: none; background: var(--lattice) 0 0 / 52px 52px, linear-gradient(var(--wall), var(--wall-deep)) !important; color: var(--on-wall) !important; border: none !important; box-shadow: 0 2px 0 var(--goldline); }
+@media (max-width: 860px) {
+  .mini-clock:not([hidden]) { display: flex; align-items: baseline; gap: 10px; position: fixed; top: 0; left: 0; right: 0; z-index: 24; box-sizing: border-box; min-height: 48px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; border: none; border-bottom: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; text-align: start; animation: mini-in 0.18s ease-out; }
+  .mini-time { font-size: var(--fs-7); font-variant-numeric: tabular-nums; }
+}
+.mini-clock .mini-time { font-family: var(--disp); color: var(--on-wall) !important; }
+@media (max-width: 860px) {
+  .mini-next { min-width: 0; font-size: var(--fs-2); color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+.mini-clock .mini-next { color: var(--gold-light) !important; font-size: var(--fs-4); }
+@media (max-width: 860px) {
+  body.qr-open .mini-clock, body.br-open .mini-clock, body.st-open .mini-clock, body.fm-open .mini-clock, body.more-open .mini-clock { display: none; }
+}
+@keyframes mini-in { from { transform: translateY(-100%); } }
+.wide .left-pane, .wide .todo-head, .wide .screen-bar, .wide .sunnah-strip, .wide-side .day-arcade, .wide-side .day-five, .wide-side .day-cols, .is-wide .day-slim { display: none !important; }
+.wide .todo-pane { height: 100%; box-sizing: border-box; padding: 0; border: none; background: var(--day-bg) !important; -webkit-backdrop-filter: none; backdrop-filter: none; scroll-padding-top: 112px; }
+.wide .tool-grid { --tile-base: 210px; gap: 16px; }
+.wide .tool-btn { font-size: var(--fs-6); gap: 12px; padding: 24px 12px 20px; border-radius: var(--r-l); }
+.wide .tool-icon { width: 68px; height: 68px; padding: 16px; border-radius: var(--r-l); }
+.wide-side .view { grid-column: 2; padding: 20px 0 8px; width: 100%; max-width: 1180px; margin-inline: auto; }
+@media (max-width: 1280px) {
+  .wide .todo-pane { scroll-padding-top: 172px; }
+}

@@ -249,7 +249,7 @@
     root.append(monthGrid(today));
     root.append(dayDetails(picked));
     root.append(settings());
-    root.append(el('p', 'credit', T('الأحاديث من صحيح البخاري ومسلم والسنن (بترقيم محمد فؤاد عبد الباقي وأحكام الألباني)، منقولة من مجموعات الحديث المفتوحة (github.com/fawazahmed0/hadith-api). التاريخ حسب تقويم أم القرى، وقد يختلف يوماً عن رؤية الهلال في بلدك؛ عدّله من الإعدادات.')));
+    root.append(el('p', 'credit', T('التاريخ حسب تقويم أم القرى، وقد يختلف يوماً عن رؤية الهلال في بلدك؛ عدّله من الإعدادات.')));
   }
   // ---- Ramadan: suhoor and iftar times, the fasts of the month, the timetable ----
   function ramadanStart(today) {
@@ -382,7 +382,7 @@
       picked = when === T('غداً') ? plusDays(midnight(Date.now()), 1) : midnight(Date.now());
       render();
       const d = root.querySelector('.cal-details');
-      if (d) d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (d) d.scrollIntoView({ block: 'nearest', behavior: window.noonA11y.scroll() });
     });
     return t;
   }

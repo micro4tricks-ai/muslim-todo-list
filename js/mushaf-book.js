@@ -70,8 +70,11 @@
     B.measure.append(pg);
     const lh = 1.95;
     const short = b - a < 8 && (p <= 2); // al-Fatiha and the opening of al-Baqara: few lines, centred
-    const cap = Math.min(54, text.clientHeight / (short ? 9 : 12.5) / lh);
-    const fit = C.fitSize((px) => { flow.style.fontSize = `${px}px`; return flow.offsetHeight <= text.clientHeight && text.scrollHeight <= text.clientHeight; }, 11, cap, short ? 0 : lastFit);
+    // A phone's own text size (js/nav.js: --tz) enlarges whatever size is set here, so the bounds are given
+    // in what is seen: no smaller than 11px on the glass, no larger than the lines of a page allow.
+    const tz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tz')) || 1;
+    const cap = Math.min(54, text.clientHeight / (short ? 9 : 12.5) / lh) / tz;
+    const fit = C.fitSize((px) => { flow.style.fontSize = `${px}px`; return flow.offsetHeight <= text.clientHeight && text.scrollHeight <= text.clientHeight; }, 11 / tz, cap, short ? 0 : lastFit);
     if (!short) lastFit = fit;
     const px = fit * zoom;
     flow.style.fontSize = `${px}px`;
@@ -102,7 +105,7 @@
       for (const r of v.getClientRects()) if (r.bottom > top - 200 && r.top < top + 200) lines.push({ top: r.top, bottom: r.bottom });
     });
     const d = C.cutDelta(lines, top);
-    if (Math.abs(d) > 1) box.scrollBy({ top: d, behavior: 'smooth' });
+    if (Math.abs(d) > 1) box.scrollBy({ top: d, behavior: window.noonA11y.scroll() });
   }
 
   // ---- the book: sizes, slots and turning ----
@@ -339,7 +342,7 @@
   function scrollNote(i) {
     const n = B.stage.querySelector(`.mb-note[data-i="${i}"]`);
     const list = n && n.closest('.mb-side-list');
-    if (list) list.scrollTo({ top: Math.max(0, n.offsetTop - 6), behavior: 'smooth' });
+    if (list) list.scrollTo({ top: Math.max(0, n.offsetTop - 6), behavior: window.noonA11y.scroll() });
   }
   function focusNote(i) {
     noteAt = i;
@@ -625,7 +628,9 @@
       });
     }
     let rz = 0;
-    addEventListener('resize', () => { if (B.box.hidden) return; clearTimeout(rz); rz = setTimeout(() => { made.clear(); show(page); }, 150); });
+    const again = () => { if (B.box.hidden) return; clearTimeout(rz); rz = setTimeout(() => { made.clear(); show(page); }, 150); };
+    addEventListener('resize', again);
+    addEventListener('noon-textsize', again); // the phone's text size changed while the Mushaf was open
     B = { box, stage, book, measure, title, meta, go, prev, next, listen, muallim, tajweed, themeBtn, legend, goBtn, tSel, cap, sheet, sideL, sideR, rSel, sTaf, sTr, ui };
   }
 

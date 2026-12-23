@@ -98,6 +98,8 @@
     }
     return gzCache.get(url);
   }
+  // A part read for a search across many books: handed over, and not kept in memory after it.
+  const gzOnce = (path, v) => { const url = bookUrl(path, v), had = gzCache.has(url), p = gz(path, v); if (!had) p.then(() => gzCache.delete(url), () => {}); return p; };
   // Books from hadith-json come as one file, split here by chapter.
   const AB = 'https://raw.githubusercontent.com/AhmedBaset/hadith-json/main/db/by_book/';
   async function abBook(b) {
@@ -142,6 +144,11 @@
     if (screen.name === 'read') return renderRead();
     if (screen.name === 'shamela' && window.noonShamela) {
       return window.noonShamela.render(root, { T, I, el, button, toast, skeleton, back, norm, sizeText, deathText, shelf: screen.shelf, open: (slug) => go({ name: 'shelf', slug }) });
+    }
+    // «المكتبة المختارة» (js/library-curated.js): by scholar, the six books and their commentaries, a student's path.
+    if (['scholars', 'scholar', 'six', 'path', 'search', 'fatawa'].includes(screen.name) && window.noonCurated) {
+      return window.noonCurated.render(root, { T, I, el, button, back, go, read, shelfBook, deathText, booksN, sizeText, skeleton, norm, pageLabel, gzOnce, base: BOOKS, redraw: render,
+        web: SHELF, mine: () => Object.keys(S.books || {}).filter((k) => !k.startsWith('h:')), on: () => screen }, screen);
     }
     renderHome();
   }
@@ -190,7 +197,7 @@
       grid.append(c);
     });
     root.append(grid);
-    root.append(el('p', 'hint', T('الأربعينات ورياض الصالحين وبلوغ المرام والأدب المفرد والشمائل والمشكاة وسنن الدارمي من مشروع hadith-json المفتوح، بنصّها كما هو (وفيه تخريج المصنّف)، ومن غير أحكام إضافية. ومسند الإمام أحمد كاملاً بترقيم طبعة الرسالة، نصّه من المكتبة الشاملة دون حواشي المحققين.')));
+    root.append(el('p', 'hint', T('الأربعينات ورياض الصالحين وبلوغ المرام والأدب المفرد والشمائل والمشكاة وسنن الدارمي بنصّها كما هو (وفيه تخريج المصنّف)، ومن غير أحكام إضافية. ومسند الإمام أحمد كاملاً بترقيم طبعة الرسالة، دون حواشي المحققين.')));
     if (window.noonShamela) {
       const sh = button('lib-salah lib-shamela', '', () => go({ name: 'shamela' }));
       sh.append(el('span', 'lib-salah-kicker', T(window.__TAURI__ ? 'على هذا الكمبيوتر' : 'على هذا الجهاز')), el('b', '', T('المكتبة الشاملة')),
@@ -199,13 +206,15 @@
     }
     renderShelves();
     if (S.marks.length) root.append(button('btn btn-quiet', `${T('الأحاديث المحفوظة')} (${I.num(S.marks.length)})`, () => go({ name: 'marks' })));
-    root.append(el('p', 'credit', T('النصوص والأحكام من مشروع hadith-api المفتوح (github.com/fawazahmed0/hadith-api)، وعناوين الكتب بالعربية من hadith-json. الترجمة الإنجليزية كما في sunnah.com. يُحمَّل كل باب عند فتحه أول مرة، ثم يبقى للقراءة دون إنترنت.')));
+    root.append(el('p', 'credit', T('يُحمَّل كل باب عند فتحه أول مرة، ثم يبقى للقراءة دون إنترنت.')));
   }
 
   // ---- one book: its sections, search, a hadith by number ----
   let searchIndex = null; // { book, list: [[hadithnumber, arabicnumber, plain text]] }
   const MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
-  const norm = (s) => String(s).replace(MARKS, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ');
+  // Search reads past the marks and past the ways one letter is written: the alif with or without its hamza,
+  // the hamza on a waw or a ya (مسؤول، مسئول), the final ya and the ta marbuta. js/book-reader.js folds the same way.
+  const norm = (s) => String(s).replace(MARKS, '').replace(/[أإآٱ]/g, 'ا').replace(/[ؤئ]/g, 'ء').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ');
   function sectionOf(b, hadithnumber) { return b.sections.find((s) => hadithnumber >= s[3] && hadithnumber <= s[4]); }
 
   function renderBook(b) {
@@ -528,7 +537,7 @@
       box.append(grid);
       root.append(box);
     });
-    root.append(el('p', 'hint', T('نصوص هذه الكتب من المكتبة الشاملة، لمؤلفين توفّوا قبل أكثر من سبعين سنة، بنصّ المؤلف وحده دون حواشي المحققين ومقدماتهم. يُحمَّل كل جزء عند فتحه أول مرة ثم يبقى للقراءة دون إنترنت.')));
+    root.append(el('p', 'hint', T('بنصّ المؤلف وحده دون حواشي المحققين ومقدماتهم. يُحمَّل كل جزء عند فتحه أول مرة ثم يبقى للقراءة دون إنترنت.')));
   }
   // «n books», the Arabic way: كتابان، ٣–١٠ كتب، ١١ فما فوق كتاباً.
   const booksN = (n) => (n === 1 ? T('كتاب واحد') : n === 2 ? T('كتابان') : `${I.num(n)} ${T(n % 100 >= 3 && n % 100 <= 10 ? 'كتب' : 'كتاباً')}`);
@@ -568,7 +577,7 @@
         const to = document.getElementById(id);
         if (!to) return;
         if (to.tagName === 'DETAILS') to.open = true;
-        to.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        to.scrollIntoView({ behavior: window.noonA11y.scroll(), block: 'start' });
       });
       b.append(el('b', '', name), el('span', '', count));
       nav.append(b);
@@ -580,7 +589,19 @@
         if (k) tile(catName(c), booksN(k), `lib-shelf-${c}`);
       });
     }
-    root.append(form, found, nav);
+    root.append(form, found);
+    // «المكتبة المختارة»: the same books, entered by scholar, by the six books and their commentaries, or by a student's path.
+    if (window.noonCurated) {
+      const pick = el('nav', 'cur-doors');
+      pick.setAttribute('aria-label', T('المكتبة المختارة'));
+      [['scholars', 'حسب العالِم', 'كتب الأئمة، كلٌّ بمؤلفاته'], ['six', 'الكتب الستة وشروحها', 'المتن ثم الشروح'], ['path', 'منهج طالب العلم', 'المتون أولاً، علماً علماً'], ['search', 'ابحث في نصوص الكتب', 'كلمة أو جملة، في كتب عالِم أو موضوع'], ['fatawa', 'الفتاوى', 'فتاوى منشورة بنصّها ومفتيها']].forEach(([name, title, sub]) => {
+        const b = button('cur-door', '', () => go({ name }));
+        b.append(el('b', '', T(title)), el('span', '', T(sub)));
+        pick.append(b);
+      });
+      root.append(el('h3', 'lib-h', T('المكتبة المختارة')), pick, el('h3', 'lib-h', T('حسب الموضوع')));
+    }
+    root.append(nav);
   }
   function bookCard(b, withPlace) {
     // In «تابع القراءة» a book opens where it was left; elsewhere on its page (contents, search).
@@ -620,7 +641,7 @@
       p.append(`${T('القسم')}: `, button('link-btn', shelfName, () => go(b.shamela && window.noonShamela ? { name: 'shamela', shelf: b.cat } : { name: 'home' })));
       card.append(p);
     }
-    card.append(el('p', 'hint', `${T('من المكتبة الشاملة، بنص المؤلف دون حواشي المحقق.')} ${I.num(b.pages)} ${T('صفحة')}${I.sep}${sizeText(b.size)}`));
+    card.append(el('p', 'hint', `${T('بنص المؤلف دون حواشي المحقق.')} ${I.num(b.pages)} ${T('صفحة')}${I.sep}${sizeText(b.size)}`));
     const place = S.books && S.books[b.slug];
     const acts = el('div', 'hadith-acts');
     acts.append(button('btn btn-primary', T(place ? 'تابع القراءة' : 'ابدأ القراءة'), () => read(place ? { slug: b.slug, resume: true } : { slug: b.slug, f: 0 })));

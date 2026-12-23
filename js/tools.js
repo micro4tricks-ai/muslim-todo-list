@@ -133,7 +133,7 @@
       c.append(el('small', '', I.num(n.n)), a, el('span', 'name-tr', n.tr), el('span', 'name-en', n.en));
       grid.append(c);
     });
-    root.append(grid, el('p', 'credit', T('الأسماء والمعاني الإنجليزية من api.aladhan.com.')));
+    root.append(grid);
   }
 
   // ---- istikhara ----
@@ -146,7 +146,7 @@
 
   // ---- nearby mosques (OpenStreetMap) ----
   function mosques(root, backBtn) {
-    head(root, backBtn, 'المساجد القريبة', 'من خرائط OpenStreetMap المفتوحة؛ قد لا تكون كل المساجد مسجّلة فيها.');
+    head(root, backBtn, 'المساجد القريبة', 'قد لا تكون كل المساجد مسجّلة في الخريطة.');
     const bar = el('div', 'lib-bar');
     const radius = el('select');
     [[1000, '١ كم'], [3000, '٣ كم'], [5000, '٥ كم'], [10000, '١٠ كم']].forEach(([v, t]) => radius.append(new Option(T(t), String(v))));
@@ -165,7 +165,12 @@
     });
     const r = el('label', 'field'); r.append(el('span', '', T('المسافة')), radius);
     bar.append(here, city, r);
-    root.append(bar, list, el('p', 'credit', '© OpenStreetMap contributors (ODbL)'));
+    // The map data's licence asks for this line next to the results, with the name as a link.
+    const osm = el('bdi'); osm.dir = 'ltr';
+    const osmLink = el('a', '', 'OpenStreetMap'); osmLink.href = 'https://www.openstreetmap.org/copyright'; osmLink.target = '_blank'; osmLink.rel = 'noopener';
+    osm.append('© ', osmLink, ' contributors (ODbL)');
+    const osmLine = el('p', 'credit'); osmLine.append(osm);
+    root.append(bar, list, osmLine);
   }
   async function find(lat, lon, radius, list) {
     list.replaceChildren(el('p', 'hint', T('جارٍ البحث…')));

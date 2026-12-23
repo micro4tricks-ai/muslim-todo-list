@@ -1,0 +1,58 @@
+/* The colours, type and measures every other file draws on.
+   The files are read in this order: tokens, base, home, sections, readers, listen, settings. A rule further down wins
+   over an equal one above it, so a part's rules stay in the order they have in its file.
+
+   The look: the bar of a screen is a piece of the mihrab's wall that ends in a row of small arches; what follows sits
+   on parchment without boxes, and each section takes a shape from what it holds: books have covers, the calendar has
+   tonight's moon, the stations stand in niches. */
+:root {
+  /* Parchment: the page, a part laid on it, a sheet of paper, a hairline. */
+  --ground: #F8F3E6; --surface: #F1E8D3; --paper: #FFFCF3; --line: #E6DABD;
+  /* The edge of a field or a switch, which must show (3:1); a hairline between parts need not. */
+  --line-strong: #8E7A52;
+  /* Ink: text, second text, hints. */
+  --ink: #1F2F2A; --ink-soft: #55635B; --ink-faint: #66705F;
+  /* Emerald that follows the mode (links, switches, marks) ... */
+  --accent: #1D7A66; --accent-deep: #14594B; --accent-wash: #E2F0EA; --accent-ink: #FFFFFF;
+  /* ... and the wall itself, the same by day and by night: bars, niches, filled buttons, with what is written on them. */
+  --emerald: #1D7A66; --emerald-deep: #14594B; --wall: #0F4A3E; --wall-deep: #0B3B31; --wall-dark: #0B352D;
+  --on-wall: #FBF4E2; --on-emerald: #FFF6DC;
+  /* Gold: the line that frames, its light and bright ends. Never small text on parchment (see --day-gold). */
+  --goldline: #C9963B; --gold-light: #F6DC9B; --gold-bright: #D9A441; --gold: #B58A2E; --gold-wash: #F6EDD3;
+  --danger: #B3402A; --done: #3F7D5A; --done-wash: #E1EDE5;
+  --glass: rgba(250, 248, 242, 0.88);
+  /* «يومي» */
+  --day-bg: #F8F3E6; --day-ink: #1F2F2A; --day-soft: #5C6A62; --day-gold: #A8772A;
+  /* Gold that is read: small text on parchment (5.5:1), where the gold line itself would be too pale. */
+  --gold-text: #86601F;
+  /* The cream card that holds a verse or the main way into the Mushaf, with its ink. */
+  --card-gold: #FBF1D6; --card-gold-2: #F3E2B8; --card-gold-ink: #3A2A10; --card-gold-soft: #6B5426;
+  /* Type and measures */
+  --font: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --disp: "El Messiri", var(--font);
+  --tap: 48px; --dock-h: 58px;
+  /* Text sizes: eleven steps, none under 12px. */
+  --fs-1: 12px; --fs-2: 13px; --fs-3: 14px; --fs-4: 15px; --fs-5: 16px; --fs-6: 17px; --fs-7: 18px; --fs-8: 20px; --fs-9: 22px; --fs-10: 25px; --fs-11: 30px;
+  --fs-note: var(--fs-4);
+  /* Corners: a mark, a small control, a plain card, a field or pill up to 48px high, a large card. */
+  --r-xs: 4px; --r-s: 8px; --r-m: 14px; --r-l: 24px; --r-xl: 28px;
+  /* Patterns: the lattice of the wall, the row of small arches under a bar, the rosettes, the arch as a mask. */
+  --lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Cg fill='none' stroke='%23E7C479' stroke-opacity='.17'%3E%3Cpath d='M26.0 4.0L32.4 10.5L41.6 10.4L41.5 19.6L48.0 26.0L41.5 32.4L41.6 41.6L32.4 41.5L26.0 48.0L19.6 41.5L10.4 41.6L10.5 32.4L4.0 26.0L10.5 19.6L10.4 10.4L19.6 10.5Z'/%3E%3Cpath d='M48 26H52M0 26H4M26 48V52M26 0V4'/%3E%3C/g%3E%3C/svg%3E");
+  --arcade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 17' width='30' height='17'%3E%3Cpath d='M0 0H30V17C30 10 22 6 15 1.5C8 6 0 10 0 17Z' fill='%230B3B31'/%3E%3Cpath d='M0 17C0 10 8 6 15 1.5C22 6 30 10 30 17' fill='none' stroke='%23C9963B' stroke-width='1.6'/%3E%3C/svg%3E");
+  --rosette: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23C9963B'%3E%3Cpath d='M60.0 4.0L76.4 20.4L99.6 20.4L99.6 43.6L116.0 60.0L99.6 76.4L99.6 99.6L76.4 99.6L60.0 116.0L43.6 99.6L20.4 99.6L20.4 76.4L4.0 60.0L20.4 43.6L20.4 20.4L43.6 20.4Z' stroke-width='1.4'/%3E%3Cpath d='M60.0 15.0L73.2 28.2L91.8 28.2L91.8 46.8L105.0 60.0L91.8 73.2L91.8 91.8L73.2 91.8L60.0 105.0L46.8 91.8L28.2 91.8L28.2 73.2L15.0 60.0L28.2 46.8L28.2 28.2L46.8 28.2Z' stroke-opacity='.7'/%3E%3Ccircle cx='60' cy='60' r='31' stroke-width='1.4'/%3E%3Cpath d='M60.0 31.0L68.5 39.5L80.5 39.5L80.5 51.5L89.0 60.0L80.5 68.5L80.5 80.5L68.5 80.5L60.0 89.0L51.5 80.5L39.5 80.5L39.5 68.5L31.0 60.0L39.5 51.5L39.5 39.5L51.5 39.5Z' stroke-opacity='.7'/%3E%3Ccircle cx='60' cy='60' r='12' stroke-opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
+  --soft-rosette: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23C9963B' opacity='.3'%3E%3Cpath d='M60.0 4.0L76.4 20.4L99.6 20.4L99.6 43.6L116.0 60.0L99.6 76.4L99.6 99.6L76.4 99.6L60.0 116.0L43.6 99.6L20.4 99.6L20.4 76.4L4.0 60.0L20.4 43.6L20.4 20.4L43.6 20.4Z' stroke-width='1.4'/%3E%3Cpath d='M60.0 15.0L73.2 28.2L91.8 28.2L91.8 46.8L105.0 60.0L91.8 73.2L91.8 91.8L73.2 91.8L60.0 105.0L46.8 91.8L28.2 91.8L28.2 73.2L15.0 60.0L28.2 46.8L28.2 28.2L46.8 28.2Z' stroke-opacity='.7'/%3E%3Ccircle cx='60' cy='60' r='31' stroke-width='1.4'/%3E%3Cpath d='M60.0 31.0L68.5 39.5L80.5 39.5L80.5 51.5L89.0 60.0L80.5 68.5L80.5 80.5L68.5 80.5L60.0 89.0L51.5 80.5L39.5 80.5L39.5 68.5L31.0 60.0L39.5 51.5L39.5 39.5L51.5 39.5Z' stroke-opacity='.7'/%3E%3Ccircle cx='60' cy='60' r='12' stroke-opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
+  --arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V42C0 26 24 12 50 0C76 12 100 26 100 42V100Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+html[data-mode="dark"] {
+  --ground: #0E1815; --surface: #192722; --paper: #15221D; --line: #2C3D36; --line-strong: #6B8075;
+  --ink: #F1EBDB; --ink-soft: #B6C0B7; --ink-faint: #909C93;
+  --accent: #4FBF9F; --accent-deep: #3AA588; --accent-wash: #1B3029; --accent-ink: #0F1F1A;
+  --gold: #D8B46A; --gold-wash: #2B2415; --danger: #E0694C; --done: #5DB685; --done-wash: #1D3226;
+  --glass: rgba(21, 34, 29, 0.9);
+  --day-bg: #0E1815; --day-ink: #F1EBDB; --day-soft: #AEB9B1; --day-gold: #E3B45A; --gold-text: #E3B45A;
+  --card-gold: #2B2415; --card-gold-2: #241C0E; --card-gold-ink: #F0DDAE; --card-gold-soft: #CDB67E;
+  color-scheme: dark;
+}
+/* Ease of use (js/a11y.js): stronger contrast. */
+html[data-contrast] { --ink: #111317; --ink-soft: #2E3238; --ink-faint: #4A4F57; --line: #9A9D99; }
+html[data-contrast][data-mode="dark"] { --ink: #FFFFFF; --ink-soft: #E2E4E8; --ink-faint: #C3C7CE; --line: #6E747D; }

@@ -8,7 +8,7 @@ const root = path.dirname(app);
 const www = path.join(app, 'www');
 rmSync(www, { recursive: true, force: true });
 mkdirSync(www);
-for (const item of ['index.html', 'install.html', 'manifest.webmanifest', 'icons', 'fonts', 'js', 'en', 'quran', 'mushafs']) {
+for (const item of ['index.html', 'install.html', 'manifest.webmanifest', 'icons', 'fonts', 'css', 'js', 'en', 'quran', 'mushafs']) {
   // mushafs/ = the translated Mushafs' list and covers only; their pages are hosted apart (js/flipbook.js).
   if (item === 'mushafs' && !existsSync(path.join(root, item))) continue;
   cpSync(path.join(root, item), path.join(www, item), { recursive: true });

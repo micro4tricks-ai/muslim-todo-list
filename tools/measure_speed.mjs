@@ -113,9 +113,9 @@ async function oneRun(browser, i) {
   const context = await browser.newContext({
     viewport: { width: 412, height: 900 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ar',
   });
-  // Skip the welcome and the permission card: they cover the page and are not what is measured.
+  // Skip the welcome, the permission card and «شكل واجهتك» (asked once on a first visit): they cover the page and are not what is measured.
   await context.addInitScript(() => {
-    try { localStorage.setItem('noon-onboarded', '1'); localStorage.setItem('noon-perm-asked', '1'); } catch (_) {}
+    try { localStorage.setItem('noon-onboarded', '1'); localStorage.setItem('noon-perm-asked', '1'); localStorage.setItem('noon-home', '{"hero":"prayer"}'); } catch (_) {}
   });
   const page = await context.newPage();
   await throttle(context, page);
@@ -139,6 +139,9 @@ async function oneRun(browser, i) {
   await settle(page);
   out.warm = await page.evaluate(pageNumbers);
 
+  // The day's reminder card opens over the page a moment after it loads: closed, as a reader would, before the taps.
+  for (let k = 0; k < 3; k++) { const x = await page.$('.rc button'); if (!x) break; await x.click({ force: true }).catch(() => {}); await page.waitForTimeout(300); }
+
   // The Mushaf tab: the index with «المصحف المعلّم» and «مصاحف مترجمة ومصوّرة» on it.
   out.mushafTab = await timeTab(page, 'quran', () => {
     const v = document.getElementById('view-quran');
@@ -152,8 +155,10 @@ async function oneRun(browser, i) {
   // The translated Mushafs list: the covers, or a skeleton that never goes.
   const flip = await page.$('#view-quran .q-mode:has-text("مترجمة")');
   if (flip) {
+    // Brought to the middle of the screen first: at the foot it lies under the bar, where a tap cannot reach it.
+    await flip.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const t0 = Date.now();
-    await flip.click();
+    await flip.evaluate((e) => e.click()); // the page's own click: the slowed browser kept scrolling the long page under the tap
     try {
       await page.waitForSelector('#view-quran .fb-card', { timeout: WAIT });
       out.flipList = Date.now() - t0;

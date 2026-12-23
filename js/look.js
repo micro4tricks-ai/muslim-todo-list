@@ -104,7 +104,7 @@
     document.documentElement.style.setProperty('--ui-scale', String(L.scale || 1));
     applyFont();
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = dark ? '#121417' : '#EFEFEC';
+    if (meta) meta.content = dark ? '#0E1815' : '#F8F3E6';
     applyBackground();
   }
   darkQuery.addEventListener('change', () => { if (L.mode === 'auto') applyMode(); });

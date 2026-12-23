@@ -115,6 +115,9 @@
     <!-- Prayer and focus alerts at the exact minute, even when the app is closed. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- USE_EXACT_ALARM exists from Android 13 only. Android 12 and 12L (API 31-32) need this one for
+         the adhan to ring on the minute; there it is granted when the app is installed. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <!-- Playing the adhan at prayer time, and booking it again after a restart. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />

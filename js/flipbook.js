@@ -153,7 +153,7 @@
     // Back from a book: its card shows the new place and whether it is kept.
     const again = () => { removeEventListener('noon-flipbook-closed', again); if (root.contains(grid)) { root.replaceChildren(); render(root, { back }); } };
     addEventListener('noon-flipbook-closed', again);
-    root.append(el('p', 'credit', T('صور صفحات من طبعات مجمع الملك فهد لطباعة المصحف الشريف. اسحب طرف الصفحة لتقليبها، أو استخدم الأزرار تحت الكتاب.')));
+    root.append(el('p', 'credit', T('من طبعات مجمع الملك فهد لطباعة المصحف الشريف. اسحب طرف الصفحة لتقليبها، أو استخدم الأزرار تحت الكتاب.')));
   }
 
   // ---- the reader ----

@@ -72,7 +72,6 @@
     }
     root.append(grid);
     root.append(tasbeehBox());
-    root.append(el('p', 'credit', T('النصوص من حصن المسلم (hisnmuslim.com)، والآيات من المصحف عبر api.alquran.cloud.')));
   }
 
   function renderCategory(c) {
@@ -97,14 +96,15 @@
       text.lang = 'ar'; text.dir = 'rtl';
       li.append(text);
       if (I.foreign) {
-        // This language's own translation (the Quran's, or HadeethEnc's) with its source; the English otherwise.
+        // This language's own translation (the Quran's, or HadeethEnc's); the English otherwise. Under a verse
+        // its translator is named; HadeethEnc is credited in Settings › About › Sources and licences.
         const own = OWN && OWN[it.id];
         const t = own ? own.t : I.trans(it);
         if (t) {
           const p = el('p', 'dhikr-en', t);
           p.lang = own ? I.lang : 'en'; p.dir = own ? I.dir : 'ltr';
           li.append(p);
-          if (own) li.append(el('p', 'dhikr-src', own.s));
+          if (own && own.s && !/^HadeethEnc/.test(own.s)) li.append(el('p', 'dhikr-src', own.s));
         }
       }
       if (I.latin && it.tr) li.append(el('p', 'dhikr-tr', it.tr));

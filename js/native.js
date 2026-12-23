@@ -65,20 +65,29 @@
 
   // ---- prayers: the next few days, rebooked whenever the times or settings change ----
   const settings = () => Object.assign({ enabled: true, notify: true, before: 10, sound: 'madinah', fajrSound: '', iqamah: 0, silentOk: false }, load(PA_KEY, {}));
+  // The coming calendar dates with their times as instants (js/native-plan-core.js, loaded before
+  // this file). Without it nothing is booked or cancelled (what the phone holds stays), and it is said.
+  let coreMissing = false;
+  function comingDays(A, now, count) {
+    const core = window.noonNativePlanCore;
+    if (core) return core.days(A, now, count);
+    if (!coreMissing) { coreMissing = true; console.error('js/native-plan-core.js is not loaded: prayer alerts cannot be booked'); }
+    return null;
+  }
   // Notifications for the chime and the reminders (out), and the adhan times for the player (adhan).
   function plan() {
     const S = settings(), A = window.noonAstro;
     const out = [], adhan = [];
     if (!S.enabled || !S.notify || !A) return { out, adhan };
     const now = Date.now();
-    for (let d = 0; d < DAYS; d++) {
-      const epoch = now + d * 864e5;
-      const snap = A.snapshot(epoch);
-      const midnight = epoch - snap.nowH * 3600e3;
+    // Calendar dates at the place, not steps of 24 hours: a clock change must not skip or shift a day.
+    const coming = comingDays(A, now, DAYS);
+    if (!coming) return null;
+    coming.forEach((day, d) => {
       PRAYERS.forEach((k, i) => {
-        const h = snap.today[k];
+        const h = day.today[k];
         if (!Number.isFinite(h)) return;
-        const at = Math.round((midnight + h * 3600e3) / 60000) * 60000;
+        const at = day.at(h);
         const name = T(NAMES[k]);
         const id = PRAYER_IDS[0] + d * 20 + i * 3; // due, before, iqamah
         const sound = k === 'fajr' && S.fajrSound ? S.fajrSound : S.sound;
@@ -101,7 +110,7 @@
             schedule: { at: new Date(iq), allowWhileIdle: true } });
         }
       });
-    }
+    });
     return { out, adhan };
   }
   let lastSig = null, busy = false, lastAdhan = '';
@@ -110,7 +119,9 @@
     busy = true;
     try {
       await channels;
-      const { out: list, adhan } = plan();
+      const planned = plan();
+      if (!planned) return;
+      const { out: list, adhan } = planned;
       updateWidget();
       const adhanJson = JSON.stringify(adhan);
       if (Adhan && adhanJson !== lastAdhan) { await quiet(Adhan.schedule({ items: adhanJson })); lastAdhan = adhanJson; }
@@ -136,13 +147,13 @@
     if (!Widget || !A) return;
     const now = Date.now(), days = [];
     let place = '';
-    for (let d = 0; d < 7; d++) {
-      const epoch = now + d * 864e5;
-      const snap = A.snapshot(epoch);
-      const midnight = epoch - snap.nowH * 3600e3;
+    const coming = comingDays(A, now, 7);
+    if (!coming) return;
+    for (const day of coming) {
+      const snap = day.snap;
       place = place || snap.place.name;
       days.push(PRAYERS.filter((k) => Number.isFinite(snap.today[k])).map((k) => ({
-        name: T(NAMES[k]), at: Math.round((midnight + snap.today[k] * 3600e3) / 60000) * 60000, time: snap.fmtHM(snap.today[k])
+        name: T(NAMES[k]), at: day.at(snap.today[k]), time: snap.fmtHM(snap.today[k])
       })));
     }
     const data = JSON.stringify({ title: `${place}${I.sep}${T('مواقيت الصلاة')}`, next: T('القادمة:'), empty: T('افتح التطبيق لتحديث المواقيت.'), days });
