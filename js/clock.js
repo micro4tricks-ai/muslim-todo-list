@@ -859,7 +859,9 @@
       const left = num(`${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`);
       g.fillStyle = D.accent;
       g.direction = 'ltr';
-      g.fillText(fitText(g, left, rs * 1.3, 0.075, 700, 11), sx, ay + rs * 0.42);
+      // The time left is never cut: on a small dial it goes down to 8px, and past that it is drawn whole.
+      const leftFit = fitText(g, left, rs * 1.3, 0.075, 700, 8);
+      g.fillText(leftFit.endsWith('…') ? left : leftFit, sx, ay + rs * 0.42);
       g.direction = TEXT_DIR;
       g.fillStyle = D.soft;
       const until = tr(c.kind === 'sunrise' ? 'حتى الشروق' : 'حتى الغروب');
