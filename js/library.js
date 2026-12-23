@@ -98,6 +98,8 @@
     }
     return gzCache.get(url);
   }
+  // A part read for a search across many books: handed over, and not kept in memory after it.
+  const gzOnce = (path, v) => { const url = bookUrl(path, v), had = gzCache.has(url), p = gz(path, v); if (!had) p.then(() => gzCache.delete(url), () => {}); return p; };
   // Books from hadith-json come as one file, split here by chapter.
   const AB = 'https://raw.githubusercontent.com/AhmedBaset/hadith-json/main/db/by_book/';
   async function abBook(b) {
@@ -142,6 +144,11 @@
     if (screen.name === 'read') return renderRead();
     if (screen.name === 'shamela' && window.noonShamela) {
       return window.noonShamela.render(root, { T, I, el, button, toast, skeleton, back, norm, sizeText, deathText, shelf: screen.shelf, open: (slug) => go({ name: 'shelf', slug }) });
+    }
+    // «المكتبة المختارة» (js/library-curated.js): by scholar, the six books and their commentaries, a student's path.
+    if (['scholars', 'scholar', 'six', 'path', 'search'].includes(screen.name) && window.noonCurated) {
+      return window.noonCurated.render(root, { T, I, el, button, back, go, read, shelfBook, deathText, booksN, sizeText, skeleton, norm, pageLabel, gzOnce, base: BOOKS, redraw: render,
+        web: SHELF, mine: () => Object.keys(S.books || {}).filter((k) => !k.startsWith('h:')), on: () => screen }, screen);
     }
     renderHome();
   }
@@ -205,7 +212,9 @@
   // ---- one book: its sections, search, a hadith by number ----
   let searchIndex = null; // { book, list: [[hadithnumber, arabicnumber, plain text]] }
   const MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
-  const norm = (s) => String(s).replace(MARKS, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ');
+  // Search reads past the marks and past the ways one letter is written: the alif with or without its hamza,
+  // the hamza on a waw or a ya (مسؤول، مسئول), the final ya and the ta marbuta. js/book-reader.js folds the same way.
+  const norm = (s) => String(s).replace(MARKS, '').replace(/[أإآٱ]/g, 'ا').replace(/[ؤئ]/g, 'ء').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ');
   function sectionOf(b, hadithnumber) { return b.sections.find((s) => hadithnumber >= s[3] && hadithnumber <= s[4]); }
 
   function renderBook(b) {
@@ -580,7 +589,19 @@
         if (k) tile(catName(c), booksN(k), `lib-shelf-${c}`);
       });
     }
-    root.append(form, found, nav);
+    root.append(form, found);
+    // «المكتبة المختارة»: the same books, entered by scholar, by the six books and their commentaries, or by a student's path.
+    if (window.noonCurated) {
+      const pick = el('nav', 'cur-doors');
+      pick.setAttribute('aria-label', T('المكتبة المختارة'));
+      [['scholars', 'حسب العالِم', 'كتب الأئمة، كلٌّ بمؤلفاته'], ['six', 'الكتب الستة وشروحها', 'المتن ثم الشروح'], ['path', 'منهج طالب العلم', 'المتون أولاً، علماً علماً'], ['search', 'ابحث في نصوص الكتب', 'كلمة أو جملة، في كتب عالِم أو موضوع']].forEach(([name, title, sub]) => {
+        const b = button('cur-door', '', () => go({ name }));
+        b.append(el('b', '', T(title)), el('span', '', T(sub)));
+        pick.append(b);
+      });
+      root.append(el('h3', 'lib-h', T('المكتبة المختارة')), pick, el('h3', 'lib-h', T('حسب الموضوع')));
+    }
+    root.append(nav);
   }
   function bookCard(b, withPlace) {
     // In «تابع القراءة» a book opens where it was left; elsewhere on its page (contents, search).

@@ -394,7 +394,7 @@
       let ch = t[i];
       if (d.MARKS.test(ch)) { d.MARKS.lastIndex = 0; continue; }
       d.MARKS.lastIndex = 0;
-      if (/[أإآٱ]/.test(ch)) ch = 'ا'; else if (ch === 'ى') ch = 'ي'; else if (ch === 'ة') ch = 'ه';
+      if (/[أإآٱ]/.test(ch)) ch = 'ا'; else if (ch === 'ؤ' || ch === 'ئ') ch = 'ء'; else if (ch === 'ى') ch = 'ي'; else if (ch === 'ة') ch = 'ه';
       if (/\s/.test(ch)) { if (space) continue; ch = ' '; space = true; } else space = false;
       out.push(ch); map.push(i);
     }

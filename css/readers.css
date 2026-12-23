@@ -926,3 +926,34 @@ html[data-mode="dark"] .grade.is-weak { color: #F2A28E; background: #3A1F18; bor
 @media (max-width: 600px) {
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* ---- «المكتبة المختارة» (js/library-curated.js): the doors on the library's home, a scholar's works, the six books, the path ---- */
+.cur-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+.cur-door { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: start; min-height: 76px; padding: 14px 16px; border: none; border-radius: var(--r-l); font: inherit; cursor: pointer; color: var(--on-wall); background: var(--lattice) 0 0 / 52px 52px, linear-gradient(var(--emerald), var(--wall)); }
+.cur-door b { font-family: var(--disp); font-size: var(--fs-7); font-weight: 600; line-height: 1.4; }
+.cur-door span { font-size: var(--fs-3); color: var(--gold-light); }
+.cur-scholars { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.cur-scholar { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: start; min-height: 64px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+.cur-scholar b { font-family: var(--disp); font-size: var(--fs-7); font-weight: 600; line-height: 1.45; }
+.cur-scholar span { font-size: var(--fs-3); color: var(--ink-soft); }
+.cur-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
+.cur-work { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--paper); }
+.cur-book { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: start; width: 100%; min-height: 56px; padding: 10px 14px; border: none; border-radius: var(--r-m); background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.cur-book b { font-family: "Amiri", var(--font); font-size: var(--fs-7); line-height: 1.5; overflow-wrap: anywhere; }
+.cur-book span { font-size: var(--fs-3); color: var(--ink-soft); }
+.cur-book small { font-size: var(--fs-2); color: var(--gold-text); }
+.cur-book.is-away b { color: var(--ink-soft); }
+.cur-book:disabled { cursor: default; }
+.cur-list > .cur-book { border: 1px solid var(--line); background: var(--accent-wash); }
+.cur-more { padding: 0 14px 8px; font-size: var(--fs-3); }
+.cur-more > summary { cursor: pointer; color: var(--ink-soft); padding: 4px 0; }
+.cur-more .link-btn { display: block; text-align: start; padding-block: 6px; }
+.cur-more .link-btn.is-away { color: var(--ink-soft); }
+.cur-six { margin-bottom: 8px; }
+.cur-away { margin: 0; padding-inline-start: 20px; columns: 2 220px; font-family: "Amiri", var(--font); font-size: var(--fs-5); line-height: 1.9; color: var(--ink-soft); }
+.cur-door:focus-visible, .cur-scholar:focus-visible, .cur-book:focus-visible { outline: 3px solid var(--goldline); outline-offset: 2px; }
+.cur-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.cur-search .lib-book-q { grid-column: 1 / -1; }
+.cur-search .ls-select { min-width: 0; }
+.cur-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cur-hits { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+.cur-hits-book { align-self: flex-start; font-family: var(--disp); font-size: var(--fs-7); font-weight: 600; text-align: start; }
