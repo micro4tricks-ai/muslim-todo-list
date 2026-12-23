@@ -157,7 +157,7 @@
 .views button[aria-selected="true"] svg { color: var(--accent); opacity: 1; }
 .view:not([hidden]) { animation: view-in 0.22s ease-out; }
 @keyframes view-in { from { opacity: 0; transform: translateY(6px); } }
-.sunnah-strip { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; border: 1px solid #E6D3A3; background: linear-gradient(90deg, #FBF4E2, #F6E9CB); color: #5A4516; border-radius: 12px; padding: 9px 14px; font-size: 13.5px; }
+.sunnah-strip { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; border: 1px solid #E6D3A3; background: linear-gradient(90deg, var(--on-wall), #F6E9CB); color: #5A4516; border-radius: 12px; padding: 9px 14px; font-size: 13.5px; }
 .sunnah-strip:hover { border-color: #D9BD74; }
 html[data-mode="dark"] .sunnah-strip { background: linear-gradient(90deg, #2B2415, #33291A); color: #F0DDAE; border-color: #4A3C20; }
 .strip-date { font-weight: 700; white-space: nowrap; padding-inline-end: 10px; border-inline-end: 1px solid #E1CB94; }
@@ -189,7 +189,7 @@ html[data-mode="dark"] .td-fast { border-color: #6B5520; background: #2B2415; }
 }
 .day-i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; width: 24px; height: 24px; }
 /* The head */
-.day-hero { position: relative; aspect-ratio: 390 / 452; max-height: 560px; width: 100%; overflow: hidden; background: #0B352D; }
+.day-hero { position: relative; aspect-ratio: 390 / 452; max-height: 560px; width: 100%; overflow: hidden; background: var(--wall-dark); }
 .day-art, .day-art .ds { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 @media (max-width: 860px) {
   .qb-art .ds { width: 100%; height: 100%; }
@@ -254,25 +254,25 @@ html[data-mode="dark"] .td-fast { border-color: #6B5520; background: #2B2415; }
 .day-n time { font-size: calc(15px * var(--fit-t, 1)); color: var(--day-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .day-n.is-next .day-n-art { width: 62px; filter: drop-shadow(0 6px 10px rgba(168, 119, 42, 0.45)); }
 .day-n.is-next .dn-line { stroke: #D99A2B; stroke-width: 2.8; }
-.day-n-mark { position: absolute; inset-inline-end: -6px; bottom: -4px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #1D7A66; color: #fff; box-shadow: 0 0 0 2.5px var(--day-bg); }
+.day-n-mark { position: absolute; inset-inline-end: -6px; bottom: -4px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--emerald); color: #fff; box-shadow: 0 0 0 2.5px var(--day-bg); }
 .day-n-mark svg { width: 15px !important; height: 15px; stroke-width: 3.2; }
 .is-missed .day-n-mark { background: #B3402A; }
 .day-n.is-missed .dn-in { opacity: 0.45; }
 .day-states { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
 .day-states p { grid-column: 1 / -1; margin: 0; font-family: var(--disp); font-size: 18px; font-weight: 600; }
 .day .day-state { min-height: var(--tap); border-radius: 24px 24px 12px 12px; background: color-mix(in srgb, var(--day-gold) 15%, var(--day-bg)); font-size: 15px; font-weight: 600; }
-.day .day-state[aria-pressed="true"] { background: #14594B; color: #FBF4E2; }
+.day .day-state[aria-pressed="true"] { background: var(--emerald-deep); color: var(--on-wall); }
 /* The Quran */
-.day .day-quran { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 4px 14px; padding: 16px 16px 14px; border-radius: 26px; text-align: start; color: #FBF4E2; overflow: hidden; background: radial-gradient(120% 130% at 88% 0%, #2A8069 0%, #14594B 46%, #0C3D33 100%); box-shadow: inset 0 0 0 1px rgba(231, 196, 121, 0.55), 0 14px 26px -18px rgba(10, 50, 42, 0.9); }
+.day .day-quran { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 4px 14px; padding: 16px 16px 14px; border-radius: 26px; text-align: start; color: var(--on-wall); overflow: hidden; background: radial-gradient(120% 130% at 88% 0%, #2A8069 0%, var(--emerald-deep) 46%, #0C3D33 100%); box-shadow: inset 0 0 0 1px rgba(231, 196, 121, 0.55), 0 14px 26px -18px rgba(10, 50, 42, 0.9); }
 .day-orn { position: relative; width: 104px; height: 104px; display: grid; place-items: center; }
 .day-orn svg { position: absolute; inset: 0; }
-.day-orn-n { font-family: var(--disp); font-size: 22px; color: #F6DC9B; }
+.day-orn-n { font-family: var(--disp); font-size: 22px; color: var(--gold-light); }
 .day-quran-t { display: flex; flex-direction: column; min-width: 0; }
 .day-quran-t small { font-size: 15px; color: #D5E4DA; }
 .day-quran-name { font-family: "Amiri Quran", "Amiri", serif; font-size: 37px; line-height: 1.7; color: #F8E3AF; white-space: nowrap; }
 .day[dir="ltr"] .day-quran-name { align-self: flex-start; }
 .day-leaves { grid-column: 1 / -1; display: flex; gap: 5px; margin-top: 4px; }
-.day-leaves i.on { background: linear-gradient(#F6DC9B, #D3A04A); }
+.day-leaves i.on { background: linear-gradient(var(--gold-light), #D3A04A); }
 /* The adhkar */
 .day .day-adhkar { display: block; width: 100%; }
 .day-adhkar-t { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
@@ -283,9 +283,9 @@ html[data-mode="dark"] .td-fast { border-color: #6B5520; background: #2B2415; }
 .day-beads svg { display: block; width: 100%; height: auto; }
 .day-beads path { fill: none; stroke: var(--day-gold); stroke-width: 1.6; }
 .day-beads circle { fill: color-mix(in srgb, var(--day-gold) 24%, var(--day-bg)); stroke: var(--day-gold); stroke-width: 1.1; }
-.day-beads circle.on { fill: #1D7A66; stroke: #0F4A3E; }
-.adhkar-ring circle.on { fill: #1D7A66; }
-.adhkar-cat:first-child .adhkar-ring circle.on { fill: #F6DC9B; }
+.day-beads circle.on { fill: var(--emerald); stroke: var(--wall); }
+.adhkar-ring circle.on { fill: var(--emerald); }
+.adhkar-cat:first-child .adhkar-ring circle.on { fill: var(--gold-light); }
 .day-beads circle.shine { fill: #fff; stroke: none; opacity: 0.55; }
 .day-beads .tassel { fill: var(--day-gold); }
 /* The tasks of the hour */
@@ -293,7 +293,7 @@ html[data-mode="dark"] .td-fast { border-color: #6B5520; background: #2B2415; }
 .day .day-add { width: var(--tap); height: var(--tap); display: grid; place-items: center; border-radius: 50%; color: var(--accent); background: var(--accent-wash); }
 .day .day-task { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--tap); text-align: start; font-size: 17px; line-height: 1.5; }
 .day-none { margin: 2px 0 0; font-size: 16px; color: var(--day-soft); }
-.day .day-focus { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 18px; border-radius: 26px; overflow: hidden; color: #FFF3D2; font-size: 16.5px; font-weight: 600; background: linear-gradient(to var(--focus-to, left), #1D7A66 calc(var(--p) * 100%), #123F36 calc(var(--p) * 100%)); }
+.day .day-focus { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 18px; border-radius: 26px; overflow: hidden; color: #FFF3D2; font-size: 16.5px; font-weight: 600; background: linear-gradient(to var(--focus-to, left), var(--emerald) calc(var(--p) * 100%), #123F36 calc(var(--p) * 100%)); }
 .day[dir="ltr"] .day-focus { --focus-to: right; }
 .day-extra:empty, .day-extra .today:empty { display: none; }
 .day-extra .today { padding: 0; }
@@ -320,7 +320,7 @@ html[data-mode="dark"] .td-fast { border-color: #6B5520; background: #2B2415; }
 .day-pick[aria-pressed="true"] { color: var(--day-gold); }
 .day-order-row { display: flex; align-items: center; }
 .day-order-row label { flex: 1; display: flex; align-items: center; gap: 12px; min-height: var(--tap); font-size: 17.5px; }
-.day-order-row input { width: 24px; height: 24px; accent-color: #1D7A66; }
+.day-order-row input { width: 24px; height: 24px; accent-color: var(--emerald); }
 .day-done { width: 100%; min-height: 52px; border-radius: 26px; font-size: 18px; margin-top: 12px; }
 .day button:focus-visible, .day-sheet button:focus-visible { outline: 3px solid #D99A2B; outline-offset: 2px; }
 html[data-contrast] :focus-visible { outline: 3px solid var(--accent) !important; outline-offset: 2px; }
@@ -337,7 +337,7 @@ html[data-contrast] :focus-visible { outline: 3px solid var(--accent) !important
   .wide-side .day.day-aside { top: 151px; max-height: calc(100vh / var(--ui-scale, 1) - 151px); }
 }
 @media (min-width: 484px) and (max-width: 860px) {
-  .day-hero { aspect-ratio: auto; height: 560px; background: var(--lattice) 50% 0 / 52px 52px, linear-gradient(#0F4A3E, #0B352D); }
+  .day-hero { aspect-ratio: auto; height: 560px; background: var(--lattice) 50% 0 / 52px 52px, linear-gradient(var(--wall), var(--wall-dark)); }
 }
 .day-aside.is-wide .day-hero { height: clamp(290px, 44vh, 372px); flex: none; }
 .is-wide .day-hero { aspect-ratio: auto; max-height: none; height: var(--hh); background: none; overflow: visible; container-type: size; }
@@ -394,16 +394,16 @@ html[data-contrast] :focus-visible { outline: 3px solid var(--accent) !important
   .day-top { flex-wrap: wrap; justify-content: space-between; }
 }
 /* The slim bar with the time and the next prayer, once the clock has scrolled away (js/nav.js). */
-.mini-clock { display: none; background: var(--lattice) 0 0 / 52px 52px, linear-gradient(#0F4A3E, #0B3B31) !important; color: #FBF4E2 !important; border: none !important; box-shadow: 0 2px 0 #C9963B; }
+.mini-clock { display: none; background: var(--lattice) 0 0 / 52px 52px, linear-gradient(var(--wall), var(--wall-deep)) !important; color: var(--on-wall) !important; border: none !important; box-shadow: 0 2px 0 var(--goldline); }
 @media (max-width: 860px) {
   .mini-clock:not([hidden]) { display: flex; align-items: baseline; gap: 10px; position: fixed; top: 0; left: 0; right: 0; z-index: 24; box-sizing: border-box; min-height: 48px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; border: none; border-bottom: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; text-align: start; animation: mini-in 0.18s ease-out; }
   .mini-time { font-size: 18px; font-variant-numeric: tabular-nums; }
 }
-.mini-clock .mini-time { font-family: var(--disp); color: #FBF4E2 !important; }
+.mini-clock .mini-time { font-family: var(--disp); color: var(--on-wall) !important; }
 @media (max-width: 860px) {
   .mini-next { min-width: 0; font-size: 13px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
-.mini-clock .mini-next { color: #F6DC9B !important; font-size: 14.5px; }
+.mini-clock .mini-next { color: var(--gold-light) !important; font-size: 14.5px; }
 @media (max-width: 860px) {
   body.qr-open .mini-clock, body.br-open .mini-clock, body.st-open .mini-clock, body.fm-open .mini-clock, body.more-open .mini-clock { display: none; }
 }

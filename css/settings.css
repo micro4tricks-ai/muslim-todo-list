@@ -21,7 +21,7 @@
 .modes button[aria-selected="true"] { background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(30,34,42,0.12); }
 html[data-mode="dark"] .todo-pane, html[data-mode="dark"] .card { background: rgba(22, 24, 28, 0.94); border-color: #2A2E35; }
 /* The clock's own screen, and focus at night */
-body[data-screen="clock"] .left-pane { background: var(--lattice) 0 0 / 52px 52px, linear-gradient(#0F4A3E, #0B352D); padding-top: 14px; }
+body[data-screen="clock"] .left-pane { background: var(--lattice) 0 0 / 52px 52px, linear-gradient(var(--wall), var(--wall-dark)); padding-top: 14px; }
 @media (max-width: 860px) {
   body[data-screen="home"] .day { display: block; color: var(--day-ink); margin: 0 -16px; }
 }
@@ -30,7 +30,7 @@ body[data-screen="clock"] .left-pane { background: var(--lattice) 0 0 / 52px 52p
 .day-n-art svg:first-child { display: block; width: 100%; overflow: visible; }
 .day-n.is-next b, .day-n.is-next time { color: var(--day-gold); font-weight: 700; }
 .wide-home .list-head h2 { font-family: var(--disp); font-size: 25px; font-weight: 600; margin-inline-end: auto; }
-.filter button[aria-pressed="true"] { background: #14594B; color: #F6DC9B; box-shadow: none; }
+.filter button[aria-pressed="true"] { background: var(--emerald-deep); color: var(--gold-light); box-shadow: none; }
 /* ---- Prayer alert settings ---- */
 .pa-box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .pa-box legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
@@ -74,14 +74,14 @@ body[data-screen="clock"] .left-pane { background: var(--lattice) 0 0 / 52px 52p
   padding-top: 10px;
   box-sizing: border-box;
   border-radius: 0;
-  background: linear-gradient(#1D7A66, #0F4A3E) !important;
-  color: #F6DC9B;
+  background: linear-gradient(var(--emerald), var(--wall)) !important;
+  color: var(--gold-light);
   clip-path: path("M0 52V24C0 13 12 7 23 0C34 7 46 13 46 24V52Z");
 }
 .st-ico svg { width: 22px; height: 22px; }
 .st-ico-lang { background: #4C7BD9; }
 .st-ico-place { background: #2E8B6E; }
-.st-ico-adhan { background: #1D7A66; }
+.st-ico-adhan { background: var(--emerald); }
 .st-row-text, .st-choice-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .st-row-text b, .st-choice-text b { font-weight: 600; }
 .view-head h2, .lib-h, .ls-rec-head h2, .rm-title, .st-hero b, .st-about b, .task-form h2, .list-head h2, .st-welcome h3, .st-perm h3, .kh h2 { font-family: var(--disp); font-weight: 600; color: var(--ink); }
@@ -146,7 +146,7 @@ html[data-mode="dark"] .rel { background: var(--paper); }
 .filter button { border-radius: 20px; min-height: 40px; font-size: 15px; }
 .pr-state { min-height: 44px; padding: 2px 4px; border: none; background: var(--surface); font-size: 14.5px; font-weight: 600; color: var(--ink); flex: 1 1 auto; padding-inline: 10px; }
 .br-sgo { flex: none; min-height: 42px; }
-.br-top button { color: #F6DC9B; }
+.br-top button { color: var(--gold-light); }
 .pp-off output { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .pp-off output.is-set { color: var(--accent-deep); font-weight: 700; }
 .st .pa-box.st-hosted > legend { display: none; }
@@ -199,7 +199,7 @@ body.st-open { overflow: hidden; }
 .conv-row input { width: 90px; }
 .br-range input { width: 90px; min-height: 40px; font: inherit; padding: 4px 8px; border: 1px solid var(--bline); border-radius: 8px; background: var(--bbg); color: var(--bink); }
 .fb-opt input { width: 20px; height: 20px; accent-color: #D8B46A; }
-input[type="checkbox"] { accent-color: #1D7A66; }
+input[type="checkbox"] { accent-color: var(--emerald); }
 /* The full books from Shamela: shelves, a book's page and its reader. */
 .lib-find input { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
 .lib-tools input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); }
@@ -222,8 +222,8 @@ input[type="checkbox"] { accent-color: #1D7A66; }
 .ch-board { padding: 6px 14px 12px; }
 .ch-board li.is-me .habit-bar-name { font-weight: 700; color: var(--accent-deep); }
 body.fm-open .dock :is(.dock-toggle, .dock-now, label) { color: #F6E9CB; }
-.wide .views button:hover { background: rgba(246, 227, 180, 0.12); color: #FFF6DC; }
-.wide .views button[aria-selected="true"] { background: #F6E3B4; color: #0F4A3E; font-weight: 700; box-shadow: none; }
+.wide .views button:hover { background: rgba(246, 227, 180, 0.12); color: var(--on-emerald); }
+.wide .views button[aria-selected="true"] { background: #F6E3B4; color: var(--wall); font-weight: 700; box-shadow: none; }
 .report-share { display: flex; justify-content: center; margin: 4px 0 16px; }
 .td-iq { border-color: var(--done); background: color-mix(in srgb, var(--done) 9%, var(--paper)); }
 .td-prayer { border-color: transparent; background: linear-gradient(135deg, #1F5B4A, #2E7D66); color: #fff; }
@@ -301,13 +301,13 @@ body.fm-open .dock :is(.dock-toggle, .dock-now, label) { color: #F6E9CB; }
 .st-credits .st-row-text { gap: 5px; }
 .st-row-text small, .st-note { font-size: 14.5px; color: var(--ink-soft); }
 @media (min-width: 861px) {
-  .mb-top :is(small, span) { color: #F6DC9B; opacity: 1; }
+  .mb-top :is(small, span) { color: var(--gold-light); opacity: 1; }
 }
 .st-credits .st-row-text small { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.6; color: var(--ink-soft); }
 .st-cr-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
 .st-cr-meta > * { display: inline-flex; align-items: center; min-height: 32px; font-size: 13.5px; }
 .st-cr-lic { font-weight: 600; color: var(--ink); }
-.st-ico-focus, .st-ico-fonts, .st-ico-today { background: linear-gradient(#8A5E18, #D9A441) !important; color: #FFF8E4; }
+.st-ico-focus, .st-ico-fonts, .st-ico-today { background: linear-gradient(#8A5E18, var(--gold-bright)) !important; color: #FFF8E4; }
 .st-ico-look, .st-ico-account, .st-ico-a11y { background: linear-gradient(#262558, #A14A74) !important; }
 .st-cr-meta a { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; }
 .credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

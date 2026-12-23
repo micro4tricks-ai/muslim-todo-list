@@ -164,7 +164,7 @@ body {
 .sync-btn { display: inline-flex; align-items: center; gap: 7px; }
 .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-faint); flex: none; }
 .sync-btn[data-state="ok"] .sync-dot { background: var(--done); }
-.sync-btn[data-state="syncing"] .sync-dot { background: #D9A441; }
+.sync-btn[data-state="syncing"] .sync-dot { background: var(--gold-bright); }
 .sync-btn[data-state="error"] .sync-dot { background: var(--danger); }
 .sync-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
 .sync-panel h2 { margin: 0; font-size: 16px; font-weight: 600; }
@@ -184,7 +184,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   font-weight: 600;
 }
 .btn-primary:hover { background: var(--accent-deep); }
-.btn-primary { background: linear-gradient(#1D7A66, #125243); color: #FFF6DE; border-color: transparent; box-shadow: inset 0 0 0 1px rgba(231, 196, 121, 0.55); }
+.btn-primary { background: linear-gradient(var(--emerald), #125243); color: var(--on-emerald); border-color: transparent; box-shadow: inset 0 0 0 1px rgba(231, 196, 121, 0.55); }
 /* ---- Tabs between the task-pane views ---- */
 .views {
   gap: 2px;
@@ -275,9 +275,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .bnav-item { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 11px 4px 6px; border: none; border-radius: 12px; background: none; color: var(--day-soft); font: inherit; font-size: calc(13.5px * min(1, 1.4 / var(--tz, 1)) * var(--bnav-fit, 1)); font-weight: 600; line-height: 1.3; text-align: center; }
   .bnav-item svg { flex: none; width: 24px; height: 24px; }
   .bnav-item span { max-width: 100%; text-wrap: balance; overflow-wrap: anywhere; }
-  .bnav-item::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#1D7A66, #0F4A3E); -webkit-mask: var(--arch); mask: var(--arch); opacity: 0; transition: opacity 0.15s; }
-  .bnav-item[aria-current="true"] { color: #FBF4E2; }
-  .bnav-item[aria-current="true"] svg { color: #F6DC9B; }
+  .bnav-item::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--emerald), var(--wall)); -webkit-mask: var(--arch); mask: var(--arch); opacity: 0; transition: opacity 0.15s; }
+  .bnav-item[aria-current="true"] { color: var(--on-wall); }
+  .bnav-item[aria-current="true"] svg { color: var(--gold-light); }
   .bnav-item[aria-current="true"]::before { opacity: 1; }
   body.qr-open .bnav, body.fm-open .bnav, body.st-open .bnav, body.br-open .bnav { display: none; }
   .more-veil:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(10, 12, 16, 0.45); animation: nav-fade 0.2s; }
@@ -287,9 +287,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .more-grid { --tile-base: 88px; }
 }
 /* The section you are in: the same niche as in the bar, round the icon and the name together. */
-.more-item[aria-current="true"] { background: none; box-shadow: none; color: #FBF4E2; }
-.more-item[aria-current="true"] > svg { background: none; color: #F6DC9B; }
-.more-item[aria-current="true"]::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#1D7A66, #0F4A3E); -webkit-mask: var(--arch); mask: var(--arch); }
+.more-item[aria-current="true"] { background: none; box-shadow: none; color: var(--on-wall); }
+.more-item[aria-current="true"] > svg { background: none; color: var(--gold-light); }
+.more-item[aria-current="true"]::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--emerald), var(--wall)); -webkit-mask: var(--arch); mask: var(--arch); }
 .tz-big .more-item[aria-current="true"]::before { -webkit-mask: none; mask: none; border-radius: inherit; }
 /* ---- Phones: each section is a screen of its own (js/views.js) ---- */
 .screen-bar { display: none; }
@@ -303,22 +303,21 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   body:not([data-screen="home"]) .todo-pane { padding-top: 0; border-top: none; }
   body:not([data-screen="home"]) .screen-bar { display: flex; align-items: center; gap: 6px; top: 0; margin: 0 -16px -10px; /* with .todo's 22px gap: 12px under the bar */ padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; /* solid: a blur repaints on every scroll frame on phones */ }
 }
-body:not([data-screen="home"]) .screen-bar, .st .st-bar { position: sticky; z-index: 25; margin-bottom: 4px; border: none; color: #FBF4E2; background: var(--lattice) 0 0 / 52px 52px, linear-gradient(#0F4A3E, #0B3B31); }
+body:not([data-screen="home"]) .screen-bar, .st .st-bar { position: sticky; z-index: 25; margin-bottom: 4px; border: none; color: var(--on-wall); background: var(--lattice) 0 0 / 52px 52px, linear-gradient(var(--wall), var(--wall-deep)); }
 body:not([data-screen="home"]) .screen-bar::after, .st .st-bar::after { content: ''; position: absolute; inset-inline: 0; top: 100%; height: 17px; background: var(--arcade) 50% 0 / 30px 17px repeat-x; pointer-events: none; }
 @media (max-width: 860px) {
   .screen-back { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; border: none; background: transparent; color: var(--ink); }
   .screen-back:active { background: var(--accent-wash); }
 }
-.screen-bar .screen-back, .st .st-back { color: #F6DC9B; width: 48px; height: 48px; }
+.screen-bar .screen-back, .st .st-back { color: var(--gold-light); width: 48px; height: 48px; }
 @media (max-width: 860px) {
   .screen-back svg { width: 24px; height: 24px; }
   .screen-bar[dir="rtl"] .screen-back svg { transform: scaleX(-1); }
   /* Whatever a section scrolls to stops under the title bar, not behind it. */
   .screen-title { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
-.screen-title, .st .st-title { font-family: var(--disp); font-size: 23px; font-weight: 600; color: #FBF4E2; }
+.screen-title, .st .st-title { font-family: var(--disp); font-size: 23px; font-weight: 600; color: var(--on-wall); }
 .is-tv :focus:not(:focus-visible) { outline: 3px solid #E8B23A !important; }
-html[data-contrast][data-mode="dark"] { --ink: #FFFFFF; --ink-soft: #E2E4E8; --ink-faint: #C3C7CE; --line: #6E747D; }
 html[data-contrast] .btn, html[data-contrast] .chip, html[data-contrast] .link-btn { text-decoration-thickness: 2px; }
 /* Loading placeholders (noonUI.skeleton): plain bars, no moving shine (the CI Android emulator's
    software GPU died on it, and a still shape is calmer to look at anyway). */
