@@ -5,56 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>الخصوصية · محراب</title>
 <meta name="description" content="سياسة الخصوصية لتطبيق محراب وطريقة حذف الحساب. Privacy policy and account deletion.">
-<meta name="theme-color" content="#EFEFEC">
+<meta name="theme-color" content="#F8F3E6">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="fonts/fonts.css">
-<style>
-  :root {
-    --ground: #EFEFEC; --paper: #FFFFFF; --surface: #F8F8F6;
-    --ink: #2A2E35; --ink-soft: #5B616A; --ink-faint: #8A9097; --line: #DCDDD8;
-    --accent: #C4492C; --accent-deep: #A93C22; --accent-wash: #F6E4DE;
-    --font: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.7 var(--font); }
-  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; display: flex; flex-direction: column; gap: 20px; }
-  header { display: flex; align-items: center; gap: 16px; }
-  header img { width: 64px; height: 64px; border-radius: 16px; flex: none; }
-  h1 { margin: 0; font-size: 26px; line-height: 1.3; }
-  .lead { margin: 4px 0 0; color: var(--ink-soft); }
-  nav { display: flex; gap: 8px; flex-wrap: wrap; }
-  nav a { font-weight: 600; font-size: 15px; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; }
-  nav a:hover { border-color: var(--accent); }
-  section.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
-  section.card h2 { margin: 0; font-size: 19px; }
-  section.card p { margin: 0; }
-  ul, ol { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 6px; }
-  li::marker { color: var(--accent); font-weight: 700; }
-  .key { border: 2px solid var(--accent); background: var(--accent-wash); }
-  .en { direction: ltr; text-align: left; font-family: "Inter", "Segoe UI", Arial, sans-serif; }
-  .en ul, .en ol { padding-inline-start: 22px; }
-  hr { border: none; border-top: 1px solid var(--line); margin: 12px 0; }
-  a { color: var(--accent-deep); }
-  footer { font-size: 14px; color: var(--ink-faint); text-align: center; }
-</style>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/pages.css">
+<script>
+// The app's own choice of light or dark, before the first paint.
+(() => {
+  let mode = 'auto';
+  try { mode = (JSON.parse(localStorage.getItem('noon-sweep-look') || '{}')).mode || 'auto'; } catch (_) {}
+  const q = matchMedia('(prefers-color-scheme: dark)');
+  const set = () => {
+    const dark = mode === 'dark' || (mode === 'auto' && q.matches);
+    document.documentElement.dataset.mode = dark ? 'dark' : 'light';
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#0E1815' : '#F8F3E6';
+  };
+  set();
+  q.addEventListener('change', set);
+})();
+</script>
 </head>
 <body>
-<main>
-  <header>
-    <img src="icons/icon-192.png" alt="">
+<header class="wall">
+  <div class="wall-in">
+    <img src="icons/icon-192.png" alt="" width="76" height="76">
     <div>
       <h1>سياسة الخصوصية</h1>
       <p class="lead">محراب — آخر تحديث: ١٩ ديسمبر ٢٠٢٦</p>
     </div>
-  </header>
-  <nav>
+  </div>
+  <nav class="ways">
     <a href="#delete">حذف الحساب</a>
     <a href="#en" lang="en">English</a>
+    <a href="install.html">ثبّت التطبيق</a>
     <a href="./">افتح التطبيق</a>
   </nav>
-
-  <section class="card key">
+</header>
+<main>
+  <section class="key">
     <h2>باختصار</h2>
     <ul>
       <li>التطبيق مجاني، صدقة جارية: <strong>بلا إعلانات، وبلا تحليلات، وبلا تتبّع</strong>، ولا نبيع أي بيانات ولا نشاركها مع أحد.</li>
@@ -63,12 +53,12 @@
     </ul>
   </section>
 
-  <section class="card">
+  <section>
     <h2>ما يُحفظ على جهازك</h2>
     <p>المهام والملاحظات والعادات والإعدادات وسجل الصلوات والحفظ والمفضلة تُحفظ في ذاكرة التطبيق على جهازك. المدينة أو الموقع الذي تختاره يُستعمل على جهازك لحساب مواقيت الصلاة واتجاه القبلة. وتبقى هذه البيانات حتى تحذفها أو تحذف التطبيق.</p>
   </section>
 
-  <section class="card">
+  <section>
     <h2>إذا سجّلت الدخول (اختياري)</h2>
     <ul>
       <li><strong>البريد الإلكتروني وكلمة المرور:</strong> لتسجيل الدخول فقط. كلمة المرور لا نراها، ويحفظها مزوّد الخدمة مشفّرة.</li>
@@ -79,7 +69,7 @@
     </ul>
   </section>
 
-  <section class="card">
+  <section>
     <h2>الخدمات الخارجية التي يطلب منها التطبيق محتوى</h2>
     <p>يجلب التطبيق النصوص والتلاوات والإذاعات من مصادر عامة، فتعرف هذه الخدمات عنوان الإنترنت (IP) لجهازك كأي موقع تزوره، ولا نرسل إليها أي بيانات شخصية:</p>
     <ul>
@@ -91,7 +81,7 @@
     </ul>
   </section>
 
-  <section class="card">
+  <section>
     <h2>الأذونات على أندرويد</h2>
     <ul>
       <li><strong>الموقع:</strong> عند ضغطك «استخدم موقعي» فقط، لحساب المواقيت.</li>
@@ -100,7 +90,7 @@
     </ul>
   </section>
 
-  <section class="card key" id="delete">
+  <section class="key" id="delete">
     <h2>حذف الحساب والبيانات</h2>
     <p>من داخل التطبيق أو من الموقع:</p>
     <ol>
@@ -112,20 +102,18 @@
     <p>وإن لم تستطع الدخول، راسلنا من بريد الحساب على <a href="mailto:micro4tricks@gmail.com?subject=Delete%20my%20account">micro4tricks@gmail.com</a> بعنوان «حذف حسابي»، ونحذفه خلال ٧ أيام.</p>
   </section>
 
-  <section class="card">
+  <section>
     <h2>الأطفال</h2>
     <p>التطبيق موجّه للعموم، ولا نجمع عمداً بيانات من أطفال دون ١٣ سنة. التسجيل غير مطلوب لاستعمال أي قسم.</p>
   </section>
 
-  <section class="card">
+  <section>
     <h2>التواصل والتغييرات</h2>
     <p>لأي سؤال: <a href="mailto:micro4tricks@gmail.com">micro4tricks@gmail.com</a>. وإن تغيّرت هذه السياسة نحدّث هذه الصفحة وتاريخها. والكود مفتوح على <a href="https://github.com/micro4tricks-ai/mihrab">GitHub</a> لمن أراد التحقق.</p>
   </section>
 
-  <hr>
-
   <div class="en" id="en" lang="en" dir="ltr">
-    <section class="card key">
+    <section class="key">
       <h2>Privacy policy — in short</h2>
       <p class="lead">Mihrab · Last updated: 19 December 2026</p>
       <ul>
@@ -134,13 +122,11 @@
         <li>An account is optional and only syncs your tasks and settings between your devices. You can delete it at any time.</li>
       </ul>
     </section>
-    <br>
-    <section class="card">
+    <section>
       <h2>On your device</h2>
       <p>Tasks, notes, habits, settings, the prayer log, memorisation and favourites are kept in the app's storage on your device. The city or location you choose is used on the device to calculate prayer times and the Qibla.</p>
     </section>
-    <br>
-    <section class="card">
+    <section>
       <h2>If you sign in (optional)</h2>
       <ul>
         <li><strong>Email and password</strong>, only to sign in. We never see the password; the provider stores it hashed.</li>
@@ -150,13 +136,11 @@
         <li>Stored with <a href="https://supabase.com/privacy">Supabase</a> (servers in the EU), behind row-level security so no account can read another's data, and always sent encrypted (HTTPS).</li>
       </ul>
     </section>
-    <br>
-    <section class="card">
+    <section>
       <h2>Outside services the app reads from</h2>
       <p>Quran text, tafsir, recitations, radio and live TV come from public services (alquran.cloud, islamic.network, everyayah.com, quran.com, jsDelivr, mp3quran.net, radiojar, the Saudi Broadcasting Authority's Aloula platform, YouTube, Globecast). Like any website, they see your device's IP address; no personal data is sent to them. To keep its clock right, the app asks a time server (Akamai, or Cloudflare or timeapi.io when it doesn't answer) for the time and sends it nothing. <strong>Nearby mosques:</strong> only when you use that tool, your coordinates are sent to OpenStreetMap's Overpass servers to find mosques around you.</p>
     </section>
-    <br>
-    <section class="card">
+    <section>
       <h2>Android permissions</h2>
       <ul>
         <li><strong>Location:</strong> only when you tap "Use my location", for prayer times.</li>
@@ -164,8 +148,7 @@
         <li><strong>Foreground service (media playback):</strong> so the adhan and the radio keep playing with the screen off.</li>
       </ul>
     </section>
-    <br>
-    <section class="card key" id="delete-en">
+    <section class="key" id="delete-en">
       <h2>Delete your account and data</h2>
       <ol>
         <li>Open the app, or <a href="./en/">the website</a>, and sign in.</li>
@@ -175,8 +158,7 @@
       <p>Deleted at once and for good: the account, your tasks and settings stored on the server, the khatmas you started and your memberships in others (a part you read in someone else's khatma stays marked as read for the group, without your name). Data on your device stays until you remove the app.</p>
       <p>If you can't sign in, email <a href="mailto:micro4tricks@gmail.com?subject=Delete%20my%20account">micro4tricks@gmail.com</a> from the account's address with the subject "Delete my account"; we delete it within 7 days.</p>
     </section>
-    <br>
-    <section class="card">
+    <section>
       <h2>Children, contact and changes</h2>
       <p>The app is for a general audience and does not knowingly collect data from children under 13; no section needs an account. Questions: <a href="mailto:micro4tricks@gmail.com">micro4tricks@gmail.com</a>. If this policy changes, this page and its date are updated. The code is open on <a href="https://github.com/micro4tricks-ai/mihrab">GitHub</a>.</p>
     </section>
