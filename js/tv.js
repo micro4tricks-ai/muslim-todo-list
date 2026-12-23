@@ -72,12 +72,12 @@
     if (next) {
       ev.preventDefault();
       next.focus({ preventScroll: true });
-      next.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+      next.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: window.noonA11y.scroll() });
       return;
     }
     if (dir === 'up' || dir === 'down') {
       ev.preventDefault();
-      scroller(a).scrollBy({ top: (dir === 'down' ? 1 : -1) * innerHeight * 0.45, behavior: 'smooth' });
+      scroller(a).scrollBy({ top: (dir === 'down' ? 1 : -1) * innerHeight * 0.45, behavior: window.noonA11y.scroll() });
     }
   });
 })();

@@ -382,7 +382,7 @@
       picked = when === T('غداً') ? plusDays(midnight(Date.now()), 1) : midnight(Date.now());
       render();
       const d = root.querySelector('.cal-details');
-      if (d) d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (d) d.scrollIntoView({ block: 'nearest', behavior: window.noonA11y.scroll() });
     });
     return t;
   }

@@ -20,6 +20,8 @@
   apply();
   window.noonA11y = {
     get: () => ({ ...A }),
+    // How a scroll made by the app should move: at once for whoever asked the device or the app for less motion.
+    scroll: () => (A.motion || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'),
     set(k, v) {
       if (!(k in DEF)) return;
       A[k] = !!v;

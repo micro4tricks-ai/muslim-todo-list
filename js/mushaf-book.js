@@ -102,7 +102,7 @@
       for (const r of v.getClientRects()) if (r.bottom > top - 200 && r.top < top + 200) lines.push({ top: r.top, bottom: r.bottom });
     });
     const d = C.cutDelta(lines, top);
-    if (Math.abs(d) > 1) box.scrollBy({ top: d, behavior: 'smooth' });
+    if (Math.abs(d) > 1) box.scrollBy({ top: d, behavior: window.noonA11y.scroll() });
   }
 
   // ---- the book: sizes, slots and turning ----
@@ -339,7 +339,7 @@
   function scrollNote(i) {
     const n = B.stage.querySelector(`.mb-note[data-i="${i}"]`);
     const list = n && n.closest('.mb-side-list');
-    if (list) list.scrollTo({ top: Math.max(0, n.offsetTop - 6), behavior: 'smooth' });
+    if (list) list.scrollTo({ top: Math.max(0, n.offsetTop - 6), behavior: window.noonA11y.scroll() });
   }
   function focusNote(i) {
     noteAt = i;

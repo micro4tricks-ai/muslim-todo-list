@@ -930,7 +930,7 @@
     const merged = [];
     lines.forEach((l) => { const m = merged[merged.length - 1]; if (m && l.top < m.bottom - 2) m.bottom = Math.max(m.bottom, l.bottom); else merged.push({ ...l }); });
     const d = window.noonMushafCore.cutDelta(merged, top);
-    if (Math.abs(d) > 1) R.body.scrollBy({ top: d, behavior: 'smooth' });
+    if (Math.abs(d) > 1) R.body.scrollBy({ top: d, behavior: window.noonA11y.scroll() });
   }
 
   function select(i) {
@@ -1151,7 +1151,7 @@
     node.classList.add('is-play');
     if (scroll && !R.box.hidden) {
       const r = node.getBoundingClientRect(), b = R.body.getBoundingClientRect();
-      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) node.scrollIntoView({ block: 'center', behavior: window.noonA11y.scroll() });
     }
   }
   function setPlayIcon(on) {

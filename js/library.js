@@ -568,7 +568,7 @@
         const to = document.getElementById(id);
         if (!to) return;
         if (to.tagName === 'DETAILS') to.open = true;
-        to.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        to.scrollIntoView({ behavior: window.noonA11y.scroll(), block: 'start' });
       });
       b.append(el('b', '', name), el('span', '', count));
       nav.append(b);

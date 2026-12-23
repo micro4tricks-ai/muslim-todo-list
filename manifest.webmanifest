@@ -9,8 +9,8 @@
   "orientation": "any",
   "dir": "rtl",
   "lang": "ar",
-  "background_color": "#EFEFEC",
-  "theme_color": "#EFEFEC",
+  "background_color": "#F8F3E6",
+  "theme_color": "#F8F3E6",
   "categories": ["productivity", "lifestyle", "education"],
   "icons": [
     { "src": "icons/icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any" },

@@ -8,8 +8,10 @@
 :root {
   /* Parchment: the page, a part laid on it, a sheet of paper, a hairline. */
   --ground: #F8F3E6; --surface: #F1E8D3; --paper: #FFFCF3; --line: #E6DABD;
+  /* The edge of a field or a switch, which must show (3:1); a hairline between parts need not. */
+  --line-strong: #8E7A52;
   /* Ink: text, second text, hints. */
-  --ink: #1F2F2A; --ink-soft: #55635B; --ink-faint: #78826F;
+  --ink: #1F2F2A; --ink-soft: #55635B; --ink-faint: #66705F;
   /* Emerald that follows the mode (links, switches, marks) ... */
   --accent: #1D7A66; --accent-deep: #14594B; --accent-wash: #E2F0EA; --accent-ink: #FFFFFF;
   /* ... and the wall itself, the same by day and by night: bars, niches, filled buttons, with what is written on them. */
@@ -21,10 +23,19 @@
   --glass: rgba(250, 248, 242, 0.88);
   /* «يومي» */
   --day-bg: #F8F3E6; --day-ink: #1F2F2A; --day-soft: #5C6A62; --day-gold: #A8772A;
+  /* Gold that is read: small text on parchment (5.5:1), where the gold line itself would be too pale. */
+  --gold-text: #86601F;
+  /* The cream card that holds a verse or the main way into the Mushaf, with its ink. */
+  --card-gold: #FBF1D6; --card-gold-2: #F3E2B8; --card-gold-ink: #3A2A10; --card-gold-soft: #6B5426;
   /* Type and measures */
   --font: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
   --disp: "El Messiri", var(--font);
-  --fs-note: 14.5px; --tap: 48px; --dock-h: 58px;
+  --tap: 48px; --dock-h: 58px;
+  /* Text sizes: eleven steps, none under 12px. */
+  --fs-1: 12px; --fs-2: 13px; --fs-3: 14px; --fs-4: 15px; --fs-5: 16px; --fs-6: 17px; --fs-7: 18px; --fs-8: 20px; --fs-9: 22px; --fs-10: 25px; --fs-11: 30px;
+  --fs-note: var(--fs-4);
+  /* Corners: a mark, a small control, a plain card, a field or pill up to 48px high, a large card. */
+  --r-xs: 4px; --r-s: 8px; --r-m: 14px; --r-l: 24px; --r-xl: 28px;
   /* Patterns: the lattice of the wall, the row of small arches under a bar, the rosettes, the arch as a mask. */
   --lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Cg fill='none' stroke='%23E7C479' stroke-opacity='.17'%3E%3Cpath d='M26.0 4.0L32.4 10.5L41.6 10.4L41.5 19.6L48.0 26.0L41.5 32.4L41.6 41.6L32.4 41.5L26.0 48.0L19.6 41.5L10.4 41.6L10.5 32.4L4.0 26.0L10.5 19.6L10.4 10.4L19.6 10.5Z'/%3E%3Cpath d='M48 26H52M0 26H4M26 48V52M26 0V4'/%3E%3C/g%3E%3C/svg%3E");
   --arcade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 17' width='30' height='17'%3E%3Cpath d='M0 0H30V17C30 10 22 6 15 1.5C8 6 0 10 0 17Z' fill='%230B3B31'/%3E%3Cpath d='M0 17C0 10 8 6 15 1.5C22 6 30 10 30 17' fill='none' stroke='%23C9963B' stroke-width='1.6'/%3E%3C/svg%3E");
@@ -33,12 +44,13 @@
   --arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V42C0 26 24 12 50 0C76 12 100 26 100 42V100Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 html[data-mode="dark"] {
-  --ground: #0E1815; --surface: #192722; --paper: #15221D; --line: #2C3D36;
+  --ground: #0E1815; --surface: #192722; --paper: #15221D; --line: #2C3D36; --line-strong: #6B8075;
   --ink: #F1EBDB; --ink-soft: #B6C0B7; --ink-faint: #909C93;
   --accent: #4FBF9F; --accent-deep: #3AA588; --accent-wash: #1B3029; --accent-ink: #0F1F1A;
   --gold: #D8B46A; --gold-wash: #2B2415; --danger: #E0694C; --done: #5DB685; --done-wash: #1D3226;
-  --glass: rgba(22, 24, 28, 0.9);
-  --day-bg: #0E1815; --day-ink: #F1EBDB; --day-soft: #AEB9B1; --day-gold: #E3B45A;
+  --glass: rgba(21, 34, 29, 0.9);
+  --day-bg: #0E1815; --day-ink: #F1EBDB; --day-soft: #AEB9B1; --day-gold: #E3B45A; --gold-text: #E3B45A;
+  --card-gold: #2B2415; --card-gold-2: #241C0E; --card-gold-ink: #F0DDAE; --card-gold-soft: #CDB67E;
   color-scheme: dark;
 }
 /* Ease of use (js/a11y.js): stronger contrast. */

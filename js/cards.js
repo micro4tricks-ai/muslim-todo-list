@@ -281,7 +281,7 @@
     setTimeout(() => {
       const li = root.querySelector(`.card-row[data-id="${CSS.escape(id)}"]`);
       if (!li) return;
-      li.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      li.scrollIntoView({ block: 'center', behavior: window.noonA11y.scroll() });
       li.classList.add('rm-flash');
       setTimeout(() => li.classList.remove('rm-flash'), 2400);
     }, 200);

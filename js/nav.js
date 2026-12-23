@@ -48,7 +48,7 @@
     closeSheet();
     if (id === 'home') {
       // Already home: back to its top. From another screen: back home (a step back in the history).
-      if (document.body.dataset.screen === 'home') scrollTo({ top: 0, behavior: (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-calm')) ? 'auto' : 'smooth' });
+      if (document.body.dataset.screen === 'home') scrollTo({ top: 0, behavior: window.noonA11y.scroll() });
       else window.noonUI.home();
       mark('home');
       return;
@@ -141,6 +141,7 @@
   }
   function fit() {
     const tz = Math.round(tzProbe.offsetHeight) / 100 || 1;
+    if (root.style.getPropertyValue('--tz') !== String(tz)) setTimeout(() => window.dispatchEvent(new Event('noon-textsize')), 0);
     root.style.setProperty('--tz', String(tz));
     root.classList.toggle('tz-big', tz >= 1.6);
     if (nav.offsetHeight) {
@@ -164,6 +165,7 @@
   const fitSoon = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fit, 60); };
   fit();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitSoon);
   addEventListener('resize', fitSoon);
   addEventListener('load', fitSoon);
   if (window.ResizeObserver) { const ro = new ResizeObserver(fitSoon); ro.observe(tzProbe); ro.observe(nav); } // the phone's text size changed, or the bar came back from behind a full screen
@@ -173,7 +175,7 @@
   if (toolsView) new MutationObserver(fitSoon).observe(toolsView, { childList: true });
 
   // ---- home: when the clock scrolls away, a slim bar keeps the time and the next prayer ----
-  const mini = button('mini-clock', '', () => scrollTo({ top: 0, behavior: (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-calm')) ? 'auto' : 'smooth' }), T('العودة إلى الساعة'));
+  const mini = button('mini-clock', '', () => scrollTo({ top: 0, behavior: window.noonA11y.scroll() }), T('العودة إلى الساعة'));
   mini.dir = I.dir;
   const miniTime = el('b', 'mini-time'), miniNext = el('span', 'mini-next');
   mini.append(miniTime, miniNext);

@@ -1166,7 +1166,10 @@
     g.restore();
   }
 
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!R) return; compKey = ''; staticLayer = buildStatic(); });
+  const refont = () => { if (!R) return; compKey = ''; staticLayer = buildStatic(); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refont);
+  // A face that arrives after the first drawing (a slow first visit): the words are measured again.
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refont);
   canvas.addEventListener('click', (ev) => {
     const box = canvas.getBoundingClientRect();
     const id = window.noonClockCore.hitSlot(window.noonClockCore.slotRects(T.face, CX, CY, R), ev.clientX - box.left, ev.clientY - box.top);

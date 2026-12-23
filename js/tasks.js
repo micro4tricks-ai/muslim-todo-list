@@ -628,7 +628,7 @@
       workOn(id);
     } else if (act === 'edit') {
       openForm(t);
-      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      form.scrollIntoView({ behavior: window.noonA11y.scroll(), block: 'nearest' });
       return;
     } else if (act === 'delete') {
       if (!btn.classList.contains('confirming')) {

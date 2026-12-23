@@ -326,6 +326,9 @@
   const fitSoon = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fit, 30); };
   addEventListener('resize', fitSoon);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
+  // A face that arrives later (a slow first visit) changes the widths.
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitSoon);
+  addEventListener('noon-textsize', fitSoon); // js/nav.js: the phone's text size changed while the app was open
 
   // ---- «شكل واجهتك»: what comes first, and the order of the rest ----
   let sheet = null;

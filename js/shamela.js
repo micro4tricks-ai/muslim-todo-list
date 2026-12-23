@@ -118,7 +118,7 @@
         if (!b.away) { open(b.slug); return; }
         toast(T('حمِّل هذا القسم أولاً لتقرأ كتبه.'));
         const d = box.querySelector(`[data-shelf="${b.cat}"]`);
-        if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+        if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: window.noonA11y.scroll() }); }
       });
       c.append(el('b', '', b.ar), el('span', '', [b.author, deathText(b.death)].filter(Boolean).join(I.sep)));
       if (b.edition) c.append(el('span', 'lib-edition', editionText(b.edition)));

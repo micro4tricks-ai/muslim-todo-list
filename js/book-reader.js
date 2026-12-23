@@ -18,6 +18,9 @@
   let look = { size: 21, font: 'amiri', lh: 2, theme: 'paper' };
   try { Object.assign(look, JSON.parse(localStorage.getItem(LOOK_KEY)) || {}); } catch (_) {}
   const keepLook = () => { try { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); } catch (_) {} };
+  // The plain page turns dark with the app, as the Mushaf's does, until a colour is chosen here by hand.
+  const CHOSEN = 'noon-book-colour';
+  const pageTheme = () => { let chosen = false; try { chosen = localStorage.getItem(CHOSEN) === '1'; } catch (_) {} return !chosen && look.theme === 'paper' && document.documentElement.dataset.mode === 'dark' ? 'night' : look.theme; };
 
   const ICONS = {
     close: 'M6 6l12 12M18 6L6 18',
@@ -654,7 +657,7 @@
     box.style.setProperty('--bf', `${look.size}px`);
     box.style.setProperty('--blh', String(look.lh));
     box.style.setProperty('--bff', F[2]);
-    box.dataset.theme = look.theme;
+    box.dataset.theme = pageTheme();
   }
   // A change of size keeps the same line at the top.
   function relook(change) {
@@ -672,9 +675,9 @@
       const choose = (label, opts, key, val) => {
         const g = el('div', 'br-choices');
         opts.forEach(([v, name, css]) => {
-          const b = button('chip', T(name), () => { relook({ [key]: val ? val(v) : v }); g.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
+          const b = button('chip', T(name), () => { if (key === 'theme') { try { localStorage.setItem(CHOSEN, '1'); } catch (_) {} } relook({ [key]: val ? val(v) : v }); g.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
           if (key === 'font') b.style.fontFamily = css;
-          b.setAttribute('aria-pressed', String(look[key] === (val ? val(v) : v)));
+          b.setAttribute('aria-pressed', String((key === 'theme' ? pageTheme() : look[key]) === (val ? val(v) : v)));
           g.append(b);
         });
         c.append(row(label, g));
