@@ -1,10 +1,10 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "Only the app's own pages (/mihrab/), not the other sites on the same host: the website in the main window may show system notifications, open links in the browser, and use the Shamela library on this computer; nothing else.",
+  "description": "The website in the main window may show system notifications, open links in the browser, and use the Shamela library on this computer; nothing else. The address cannot be narrowed to /mihrab/: Tauri judges a call by the Origin header, which carries the host and no path (tried on 2026-12-23: every command was refused).",
   "windows": ["main"],
   "remote": {
-    "urls": ["https://micro4tricks-ai.github.io/mihrab/*"]
+    "urls": ["https://micro4tricks-ai.github.io/*"]
   },
   "permissions": [
     "core:default",
