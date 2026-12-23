@@ -57,3 +57,23 @@ test('the library and the reader fold a word the same way, past marks and the se
   assert.notEqual(norm('سأل'), norm('سئل'));
   assert.ok(rd.includes("ch === 'ؤ' || ch === 'ئ') ch = 'ء'"), 'js/book-reader.js folds ؤ and ئ differently from js/library.js');
 });
+
+test('a question is searched by the words of its subject, not by its frame', () => {
+  const w = { window: {} }; vm.runInNewContext(read('js/library-curated.js'), w);
+  const lib = read('js/library.js');
+  const norm = vm.runInNewContext(`(() => { const MARKS = ${/const MARKS = (\/.+\/g);/.exec(lib)[1]}; return (s) => ${/const norm = \(s\) => (.+);/.exec(lib)[1]}; })()`);
+  const words = (q) => [...w.window.noonCurated._words(q, norm)];
+  assert.deepEqual(words('ما حكم زكاة الذهب الملبوس؟'), ['زكاه', 'ذهب', 'ملبوس']);
+  assert.deepEqual(words('هل يجوز المسح على الجوربين'), ['مسح', 'جوربين']);
+  assert.deepEqual(words('وبالصلاة'), ['بالصلاه'], 'only «ال» with what is joined before it, and a leading و or ف, are taken off');
+  assert.deepEqual(words('ما هو'), [], 'nothing but the frame of a question: no search');
+  assert.ok(words('كلمة '.repeat(3) + 'واحد اثنان ثلاثة اربعة خمسة ستة سبعة ثمانية تسعة').length <= 8);
+});
+
+test('the fatwa screen sends the question nowhere and keeps it nowhere', () => {
+  const src = read('js/library-curated.js');
+  const part = src.slice(src.indexOf("if (screen.name === 'fatawa')"), src.indexOf("if (screen.name === 'path')")) + src.slice(src.indexOf('async function runFatwa'));
+  assert.ok(!/localStorage|sessionStorage|\bstore\(|fetch\(|XMLHttpRequest|sendBeacon/.test(part), 'the fatwa search stores or sends something');
+  assert.ok(!/href = [^;]*\b(text|q\.value)\b/.test(src), 'a link carries the question');
+  for (const [, url] of src.matchAll(/\['[^']+', '(https:[^']+)'\]/g)) assert.ok(!url.includes('?'), `${url}: a site is opened as it is, with nothing passed to it`);
+});

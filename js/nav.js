@@ -71,17 +71,20 @@
   sheet.setAttribute('role', 'dialog');
   sheet.setAttribute('aria-label', T('كل الأقسام'));
   const grid = el('div', 'more-groups');
+  // «الفتاوى»: a question answered: a speech mark with a line of text in it.
+  SVG.fatawa = '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5h15v10.5h-8l-4.5 3.5v-3.5h-2.5z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></g>';
   SVG.full = '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>';
   // Every section and tool, by what it is for. A name with «!» is a tool opened from here, not a section.
   const GROUPS = [
     ['العبادة', [['adhkar', 'الأذكار'], ['habits', 'عادات وصلواتي'], ['!qibla', 'القبلة'], ['calendar', 'التقويم'], ['tools', 'الأدوات'], ['!group', 'تحدٍّ جماعي']]],
-    ['القراءة والحفظ', [['library', 'المكتبة'], ['cards', 'كروت'], ['notes', 'ملاحظات']]],
+    ['القراءة والحفظ', [['library', 'المكتبة'], ['!fatawa', 'الفتاوى'], ['cards', 'كروت'], ['notes', 'ملاحظات']]],
     ['المهام والتركيز', [['tasks', 'المهام'], ['!focus', 'الساعة والتركيز'], ['!sounds', 'أصوات التركيز'], ['!full', 'وضع التركيز'], ['!bell', 'تذكيراتي'], ['report', 'تقرير']]],
     ['التطبيق', [['!gear', 'الإعدادات']]]
   ];
   const RUN = {
     qibla: () => window.noonQibla && window.noonQibla.open(),
     group: () => window.noonChallenge && window.noonChallenge.open(),
+    fatawa: () => window.noonLibrary && window.noonLibrary.open('fatawa'),
     focus: () => go('clock'),
     sounds: () => openSounds(),
     full: () => window.noonFocusMode && window.noonFocusMode.open(),

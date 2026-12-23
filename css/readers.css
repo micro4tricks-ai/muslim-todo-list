@@ -957,3 +957,15 @@ html[data-mode="dark"] .grade.is-weak { color: #F2A28E; background: #3A1F18; bor
 .cur-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .cur-hits { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
 .cur-hits-book { align-self: flex-start; font-family: var(--disp); font-size: var(--fs-7); font-weight: 600; text-align: start; }
+/* ---- «الفتاوى» (js/library-curated.js): a published fatwa, whole, with who gave it and where it stands ---- */
+.cur-fatwa-notes { margin: 10px 0 4px; padding: 10px 14px; border-inline-start: 3px solid var(--goldline); border-radius: var(--r-s); background: var(--surface); }
+.cur-fatwa-notes p { margin: 0; font-size: var(--fs-3); line-height: 1.8; color: var(--ink-soft); }
+.cur-fatwa-notes p + p { margin-top: 4px; }
+.cur-fatwa { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--paper); }
+.cur-fatwa h4 { margin: 0; font-family: var(--disp); font-size: var(--fs-7); font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+.cur-fatwa-by { margin: 2px 0 8px; font-size: var(--fs-3); color: var(--gold-text); }
+.cur-fatwa-text { margin: 0 0 8px; font-family: "Amiri", var(--font); font-size: var(--fs-8); line-height: 1.95; white-space: pre-line; overflow-wrap: anywhere; }
+.cur-fatwa .cur-more { padding: 0; }
+.cur-fatwa .cur-more > summary { color: var(--accent); font-weight: 600; min-height: 40px; display: flex; align-items: center; }
+.cur-sites { margin-top: 22px; }
+.cur-sites a.btn { text-decoration: none; }

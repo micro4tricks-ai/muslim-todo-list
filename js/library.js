@@ -146,7 +146,7 @@
       return window.noonShamela.render(root, { T, I, el, button, toast, skeleton, back, norm, sizeText, deathText, shelf: screen.shelf, open: (slug) => go({ name: 'shelf', slug }) });
     }
     // «المكتبة المختارة» (js/library-curated.js): by scholar, the six books and their commentaries, a student's path.
-    if (['scholars', 'scholar', 'six', 'path', 'search'].includes(screen.name) && window.noonCurated) {
+    if (['scholars', 'scholar', 'six', 'path', 'search', 'fatawa'].includes(screen.name) && window.noonCurated) {
       return window.noonCurated.render(root, { T, I, el, button, back, go, read, shelfBook, deathText, booksN, sizeText, skeleton, norm, pageLabel, gzOnce, base: BOOKS, redraw: render,
         web: SHELF, mine: () => Object.keys(S.books || {}).filter((k) => !k.startsWith('h:')), on: () => screen }, screen);
     }
@@ -594,7 +594,7 @@
     if (window.noonCurated) {
       const pick = el('nav', 'cur-doors');
       pick.setAttribute('aria-label', T('المكتبة المختارة'));
-      [['scholars', 'حسب العالِم', 'كتب الأئمة، كلٌّ بمؤلفاته'], ['six', 'الكتب الستة وشروحها', 'المتن ثم الشروح'], ['path', 'منهج طالب العلم', 'المتون أولاً، علماً علماً'], ['search', 'ابحث في نصوص الكتب', 'كلمة أو جملة، في كتب عالِم أو موضوع']].forEach(([name, title, sub]) => {
+      [['scholars', 'حسب العالِم', 'كتب الأئمة، كلٌّ بمؤلفاته'], ['six', 'الكتب الستة وشروحها', 'المتن ثم الشروح'], ['path', 'منهج طالب العلم', 'المتون أولاً، علماً علماً'], ['search', 'ابحث في نصوص الكتب', 'كلمة أو جملة، في كتب عالِم أو موضوع'], ['fatawa', 'الفتاوى', 'فتاوى منشورة بنصّها ومفتيها']].forEach(([name, title, sub]) => {
         const b = button('cur-door', '', () => go({ name }));
         b.append(el('b', '', T(title)), el('span', '', T(sub)));
         pick.append(b);
