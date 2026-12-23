@@ -1715,5 +1715,7 @@ window.noonI18n.use({
   'التاريخ حسب تقويم أم القرى، وقد يختلف يوماً عن رؤية الهلال في بلدك؛ عدّله من الإعدادات.': "Dates follow the Umm al-Qura calendar and may differ by a day from the moon sighting where you live; adjust it in the settings.",
   'قد لا تكون كل المساجد مسجّلة في الخريطة.': "Not every mosque may be on the map.",
   'بجودة تصل إلى 1080p ودون إعلانات. للشاشة الكاملة استخدم زر التكبير في الفيديو.': "Up to 1080p and without ads. For full screen, use the video’s full-screen button.",
-  'بجودة تصل إلى 1080p. للشاشة الكاملة استخدم زر التكبير في الفيديو.': "Up to 1080p. For full screen, use the video’s full-screen button."
+  'بجودة تصل إلى 1080p. للشاشة الكاملة استخدم زر التكبير في الفيديو.': "Up to 1080p. For full screen, use the video’s full-screen button.",
+  'تعذّر الحفظ على هذا الجهاز: مساحة التخزين ممتلئة. ما تغيّره الآن يبقى حتى إغلاق الصفحة فقط. احذف كتباً محفوظة أو صورة الخلفية ثم أعد المحاولة.': "Could not save on this device: its storage is full. What you change now stays only until the page is closed. Remove some saved books or the background photo, then try again.",
+  'حسناً': "OK"
 });

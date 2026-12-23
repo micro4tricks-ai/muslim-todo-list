@@ -1860,5 +1860,7 @@ window.noonI18n.use({
   'التاريخ حسب تقويم أم القرى، وقد يختلف يوماً عن رؤية الهلال في بلدك؛ عدّله من الإعدادات.': "Tarihler Ümmü'l-Kurâ takvimine göredir ve bulunduğunuz yerdeki hilal gözlemine göre bir gün farklı olabilir; ayarlardan düzeltebilirsiniz.",
   'قد لا تكون كل المساجد مسجّلة في الخريطة.': "Her cami haritada kayıtlı olmayabilir.",
   'بجودة تصل إلى 1080p ودون إعلانات. للشاشة الكاملة استخدم زر التكبير في الفيديو.': "1080p'ye kadar ve reklamsız. Tam ekran için videonun tam ekran düğmesini kullanın.",
-  'بجودة تصل إلى 1080p. للشاشة الكاملة استخدم زر التكبير في الفيديو.': "1080p'ye kadar. Tam ekran için videonun tam ekran düğmesini kullanın."
+  'بجودة تصل إلى 1080p. للشاشة الكاملة استخدم زر التكبير في الفيديو.': "1080p'ye kadar. Tam ekran için videonun tam ekran düğmesini kullanın.",
+  'تعذّر الحفظ على هذا الجهاز: مساحة التخزين ممتلئة. ما تغيّره الآن يبقى حتى إغلاق الصفحة فقط. احذف كتباً محفوظة أو صورة الخلفية ثم أعد المحاولة.': "Bu cihaza kaydedilemedi: depolama alanı dolu. Şimdi yaptığınız değişiklikler yalnızca sayfa kapanana kadar kalır. Kayıtlı kitaplardan bazılarını veya arka plan fotoğrafını silip yeniden deneyin.",
+  'حسناً': "Tamam"
 });

@@ -1860,5 +1860,7 @@ window.noonI18n.use({
   'التاريخ حسب تقويم أم القرى، وقد يختلف يوماً عن رؤية الهلال في بلدك؛ عدّله من الإعدادات.': "Tanggal mengikuti kalender Umm al-Qura dan bisa berbeda sehari dari rukyat hilal di tempat Anda; sesuaikan di pengaturan.",
   'قد لا تكون كل المساجد مسجّلة في الخريطة.': "Mungkin tidak semua masjid tercantum di peta.",
   'بجودة تصل إلى 1080p ودون إعلانات. للشاشة الكاملة استخدم زر التكبير في الفيديو.': "Hingga 1080p dan tanpa iklan. Untuk layar penuh, gunakan tombol layar penuh pada video.",
-  'بجودة تصل إلى 1080p. للشاشة الكاملة استخدم زر التكبير في الفيديو.': "Hingga 1080p. Untuk layar penuh, gunakan tombol layar penuh pada video."
+  'بجودة تصل إلى 1080p. للشاشة الكاملة استخدم زر التكبير في الفيديو.': "Hingga 1080p. Untuk layar penuh, gunakan tombol layar penuh pada video.",
+  'تعذّر الحفظ على هذا الجهاز: مساحة التخزين ممتلئة. ما تغيّره الآن يبقى حتى إغلاق الصفحة فقط. احذف كتباً محفوظة أو صورة الخلفية ثم أعد المحاولة.': "Tidak dapat menyimpan di perangkat ini: penyimpanan penuh. Perubahan sekarang hanya bertahan sampai halaman ditutup. Hapus beberapa buku tersimpan atau foto latar, lalu coba lagi.",
+  'حسناً': "Oke"
 });

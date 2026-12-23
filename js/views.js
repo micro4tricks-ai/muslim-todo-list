@@ -16,7 +16,14 @@
     try { const v = JSON.parse(localStorage.getItem(key), SAFE); return v && typeof v === 'object' ? v : fallback; } catch (_) { return fallback; }
   }
   function store(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) { /* kept in memory */ }
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { storeFailed(); return false; }
+  }
+  // The device's storage is full or closed to the page: said once, since the change lives only until the page closes.
+  let toldFull = false;
+  function storeFailed() {
+    if (toldFull) return;
+    toldFull = true;
+    try { toast(T('تعذّر الحفظ على هذا الجهاز: مساحة التخزين ممتلئة. ما تغيّره الآن يبقى حتى إغلاق الصفحة فقط. احذف كتباً محفوظة أو صورة الخلفية ثم أعد المحاولة.'), { label: T('حسناً'), run() {}, sticky: true }); } catch (_) {}
   }
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -69,8 +76,10 @@
   const listeners = {};
   window.addEventListener('noon-storage', (ev) => (listeners[ev.detail.key] || []).forEach((fn) => fn()));
   const onRemote = (key, fn) => { (listeners[key] = listeners[key] || []).push(fn); };
+  // Another tab or window of the app saved something: the same reload, so two open copies do not overwrite each other.
+  window.addEventListener('storage', (ev) => { if (ev.key && ev.storageArea === localStorage && listeners[ev.key]) window.dispatchEvent(new CustomEvent('noon-storage', { detail: { key: ev.key } })); });
 
-  window.noonUI = { T, I, $, el, button, load, store, dayKey, addDays, uid, toast, onRemote, skeleton };
+  window.noonUI = { T, I, $, el, button, load, store, storeFailed, dayKey, addDays, uid, toast, onRemote, skeleton };
 
   // ---- tabs ----
   const tabs = [...document.querySelectorAll('.views [data-view]')];
