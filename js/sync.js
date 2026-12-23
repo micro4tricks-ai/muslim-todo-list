@@ -6,6 +6,39 @@
   'use strict';
   // Anything that stops this file half-way would leave the account page empty (all of its parts
   // start hidden): say so on the page instead, and keep the error for the emulator check.
+  const TASKS_KEY = 'noon-sweep-v2';
+  // Per-device things (focus timer, the sound mix, photo background, music folder) stay local.
+  // Settings read once at page load (applied by reloading) ...
+  const RELOAD_KEYS = ['noon-sweep-place', 'noon-sweep-look', 'noon-sweep-lang'];
+  // ... and views that refresh themselves live when another device changes them.
+  const LIVE_KEYS = ['noon-sweep-notes', 'noon-sweep-cards', 'noon-sweep-habits', 'noon-sweep-adhkar',
+    'noon-sweep-distractions', 'noon-sweep-focuslog', 'noon-sweep-prayer-alerts', 'noon-sweep-quran', 'noon-sweep-sunnah',
+    'noon-sweep-library', 'noon-sweep-card-look', 'noon-sweep-prayers', 'noon-sweep-zakat', 'noon-sweep-hifz', 'noon-sweep-reminders',
+    'noon-sweep-today', 'noon-sweep-mushafs'];
+  const SETTINGS_KEYS = RELOAD_KEYS.concat(LIVE_KEYS);
+  // Saved on every tap or pause in typing (the adhkar counters, the tasbih, the notes): pushed 10 s
+  // after the first change, so a run of taps is one push and not one every 1.5 s.
+  const TAP_KEYS = ['noon-sweep-adhkar', 'noon-sweep-notes'];
+  const META_KEY = 'noon-sweep-sync-meta';
+  // Edits made while signed out are stamped from the first moment, with or without the sync library: at the
+  // next sign-in a real edit made on this device must still win over the account's older value. setup() takes
+  // over with its own watcher (which also pushes) and switches this one off.
+  let early = null;
+  function watchEarly() {
+    let ls = null;
+    try { ls = window.localStorage; } catch (_) { return; }
+    const original = Storage.prototype.setItem;
+    let on = true;
+    Storage.prototype.setItem = function (k, v) {
+      const tracked = on && this === ls && SETTINGS_KEYS.includes(k);
+      const prev = tracked ? this.getItem(k) : null;
+      original.call(this, k, v);
+      // Only a change of a value already stored: a first write is an app default, and the account's copy wins over it.
+      if (!tracked || prev === null || prev === String(v)) return;
+      try { const m = JSON.parse(ls.getItem(META_KEY) || '{}') || {}; m.ts = m.ts || {}; m.ts[k] = Date.now(); original.call(ls, META_KEY, JSON.stringify(m)); } catch (_) {}
+    };
+    early = () => { on = false; };
+  }
   const SELF = document.currentScript ? document.currentScript.src : '';
   const run = () => { try { setup(); } catch (e) {
     window.__syncFailed = String((e && e.stack) || e).slice(0, 400);
@@ -27,12 +60,13 @@
     try { return !!localStorage.getItem('noon-sweep-auth') || !!localStorage.getItem('noon-sweep-auth-pending') || !!localStorage.getItem('noon-sweep-auth-unconfirmed') || /(^|[#&?])(access_token|refresh_token|error|error_description|code)=/.test(location.hash + location.search); } catch (_) { return true; }
   };
   if (window.supabase || !conf.url || !conf.anonKey) run();
-  else if (wanted()) { window.noonSync = { client: () => null, user: () => null }; lib().then(run); }
+  else if (wanted()) { watchEarly(); window.noonSync = { client: () => null, user: () => null }; lib().then(run); }
   else {
     const T = window.noonI18n ? window.noonI18n.t : (s) => s, g = (id) => document.getElementById(id);
     // Signed out: the page shows the sign-in form at once; js/khatma.js and js/challenge.js ask for a sign-in.
     if (g('syncLabel')) g('syncLabel').textContent = T('تسجيل الدخول للمزامنة');
     if (g('syncSignedOut')) g('syncSignedOut').hidden = false;
+    watchEarly();
     let started = false;
     const load = () => { if (started) return; started = true; lib().then(run); };
     window.noonSync = { client: () => ({}), user: () => null, load };
@@ -48,20 +82,6 @@
   const $ = (id) => document.getElementById(id);
   const cfg = window.NOON_SUPABASE || {};
 
-  const TASKS_KEY = 'noon-sweep-v2';
-  // Per-device things (focus timer, the sound mix, photo background, music folder) stay local.
-  // Settings read once at page load (applied by reloading) ...
-  const RELOAD_KEYS = ['noon-sweep-place', 'noon-sweep-look', 'noon-sweep-lang'];
-  // ... and views that refresh themselves live when another device changes them.
-  const LIVE_KEYS = ['noon-sweep-notes', 'noon-sweep-cards', 'noon-sweep-habits', 'noon-sweep-adhkar',
-    'noon-sweep-distractions', 'noon-sweep-focuslog', 'noon-sweep-prayer-alerts', 'noon-sweep-quran', 'noon-sweep-sunnah',
-    'noon-sweep-library', 'noon-sweep-card-look', 'noon-sweep-prayers', 'noon-sweep-zakat', 'noon-sweep-hifz', 'noon-sweep-reminders',
-    'noon-sweep-today', 'noon-sweep-mushafs'];
-  const SETTINGS_KEYS = RELOAD_KEYS.concat(LIVE_KEYS);
-  // Saved on every tap or pause in typing (the adhkar counters, the tasbih, the notes): pushed 10 s
-  // after the first change, so a run of taps is one push and not one every 1.5 s.
-  const TAP_KEYS = ['noon-sweep-adhkar', 'noon-sweep-notes'];
-  const META_KEY = 'noon-sweep-sync-meta';
   const OWNER_KEY = 'noon-sweep-sync-owner';   // the account this device's data was last synced with
   const BACKUP_KEY = 'noon-sweep-sync-backup'; // another account's data, kept when starting from this one's
   const RELOAD_FLAG = 'noon-sweep-sync-reloaded';
@@ -72,6 +92,7 @@
   try { store = window.localStorage; } catch (_) {}
   const get = (k) => { try { return store ? store.getItem(k) : null; } catch (_) { return null; } };
   const setQuiet = (k, v) => { applying++; try { store && store.setItem(k, v); } catch (_) {} finally { applying--; } };
+  if (early) { early(); early = null; } // from here this file's own watcher, below
   let meta = { ts: {}, base: {}, tombs: {} };
   try { Object.assign(meta, JSON.parse(get(META_KEY) || '{}')); } catch (_) {}
   const saveMeta = () => setQuiet(META_KEY, JSON.stringify(meta));
