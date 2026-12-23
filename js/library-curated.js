@@ -197,6 +197,13 @@
   // ---- a search across the books of one scope: book after book, part after part, results as they are found ----
   let job = 0;
   const stop = () => { job++; };
+  // The parts of the books of a search, in order. While one is searched the next few are already on their way:
+  // a first search that must download its books waits for one connection's worth of time, not for each part in turn.
+  function parts(books, ui, ahead = 5) {
+    const list = books.flatMap((b, n) => Array.from({ length: b.files }, (_, f) => ({ b, n, f, p: null })));
+    const ask = (i) => { const x = list[i]; if (x && !x.p) { x.p = ui.gzOnce(`${x.b.slug}/${x.f}.json.gz`, x.b.v); x.p.catch(() => {}); } return x; };
+    return { list, get(i) { for (let k = 1; k <= ahead; k++) ask(i + k); return ask(i).p; }, drop(i) { list[i].p = null; } };
+  }
   const PER_BOOK = 12, ALL = 300;
   async function run(text, scope, out, ui) {
     const { T, I, el, button, norm } = ui;
@@ -206,6 +213,7 @@
     const status = el('p', 'view-sub'), halt = button('link-btn', T('إيقاف'), () => { stop(); status.textContent = `${I.num(found)} ${T('نتيجة')}`; halt.remove(); });
     const top = el('div', 'cur-status'); top.append(status, halt); out.append(top);
     let found = 0, failed = 0;
+    const P = parts(scope.books, ui, 3);
     const live = () => mine === job && out.isConnected && ui.on().name === 'search';
     for (let n = 0; n < scope.books.length && found < ALL; n++) {
       const b = scope.books[n];
@@ -214,7 +222,8 @@
         if (!live()) return;
         status.textContent = `${T('جارٍ البحث…')} ${I.num(n + 1)} / ${I.num(scope.books.length)}${found ? `${I.sep}${I.num(found)} ${T('نتيجة')}` : ''}`;
         let part;
-        try { part = await ui.gzOnce(`${b.slug}/${f}.json.gz`, b.v); } catch (_) { failed++; break; }
+        const at0 = P.list.findIndex((x) => x.b === b && x.f === f);
+        try { part = await P.get(at0); } catch (_) { failed++; break; } finally { P.drop(at0); }
         if (!live()) return;
         for (const pg of part) {
           for (const x of pg[3]) {
@@ -275,6 +284,7 @@
     const top = el('div', 'cur-status'); top.append(status, halt); out.append(top);
     const live = () => mine === job && out.isConnected && ui.on().name === 'fatawa';
     const strong = [], weak = [];
+    const P = parts(books, ui);
     let failed = 0, done = false;
     // One fatwa: from its heading, its number or its question to the next one.
     const close = (u) => {
@@ -300,7 +310,8 @@
         if (!live()) return;
         status.textContent = `${T('جارٍ البحث…')} ${I.num(n + 1)} / ${I.num(books.length)}`;
         let part;
-        try { part = await ui.gzOnce(`${b.slug}/${f}.json.gz`, b.v); } catch (_) { failed++; break; }
+        const at0 = P.list.findIndex((x) => x.b === b && x.f === f);
+        try { part = await P.get(at0); } catch (_) { failed++; break; } finally { P.drop(at0); }
         if (!live()) return;
         for (const pg of part) {
           for (const x of pg[3]) {
