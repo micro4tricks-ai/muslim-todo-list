@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const LINK = /(src|href)="((?:js|fonts|css)\/[^"?]+\.(?:js|css))\?v=[^"]*"/g;
+const LAZY = { 'js/sync.js': 'js/vendor/supabase.js' }; // a script, and the file it fetches with its own ?v=
 const byI18n = (dir) => [...readdirSync(path.join(dir, 'js/lang')).sort().map((l) => `js/lang/${l}`), 'js/adhkar-i18n.js'];
 const short = (hash) => hash.digest('hex').slice(0, 10);
 
@@ -22,6 +23,8 @@ export function stampSite(dir) {
     const h = createHash('sha256').update(read(f));
     // js/i18n.js asks for the files of a language with its own ?v=, so its fingerprint covers those too.
     if (f === 'js/i18n.js') for (const l of byI18n(dir)) h.update(read(l));
+    // js/sync.js asks for the sync library the same way, when someone signs in.
+    if (f === 'js/sync.js') h.update(read(LAZY['js/sync.js']));
     return short(h);
   };
   const stamps = {};
@@ -31,6 +34,7 @@ export function stampSite(dir) {
   });
   if (!stamps['js/i18n.js'] || Object.keys(stamps).length < 20) throw new Error('index.html: its scripts were not found');
   for (const l of byI18n(dir)) if (!stamps[l]) stamps[l] = stamps['js/i18n.js'];
+  for (const [by, f] of Object.entries(LAZY)) if (stamps[by] && !stamps[f]) stamps[f] = stamps[by];
   const sw = read('sw.js').toString('utf8');
   // With each, the fingerprint of its contents alone, which sw.js checks before it keeps a file.
   const sums = Object.fromEntries(Object.entries(stamps).map(([f, v]) => [f, [v, short(createHash('sha256').update(read(f)))]]));

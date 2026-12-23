@@ -91,6 +91,7 @@
       if (raw) {
         console.warn('tasks: stored data unreadable, kept a copy before starting fresh', err);
         unreadable = true;
+        try { localStorage.setItem(UNREADABLE_KEY, '1'); } catch (_) {}
         try {
           Object.keys(localStorage).filter((k) => k.startsWith(STORE_KEY + '-corrupt-')).forEach((k) => localStorage.removeItem(k));
           localStorage.setItem(`${STORE_KEY}-corrupt-${Date.now()}`, raw);
@@ -103,7 +104,10 @@
   }
   // unreadable: the saved tasks could not be read and this device started empty: sync must not take the
   // missing tasks for deletions (js/sync-core.js). seededNow: the two sample tasks were just written.
+  // Kept across reloads until a sync has brought the account's copy back: the empty list saved meanwhile reads well.
+  const UNREADABLE_KEY = 'noon-sweep-unreadable';
   let unreadable = false, seededNow = false;
+  try { unreadable = localStorage.getItem(UNREADABLE_KEY) === '1'; } catch (_) {}
   const SEEDS_KEY = 'noon-sweep-seeds'; // the sample tasks as first written: untouched, they are not this device's edits
   const S = load();
   if (seededNow) { try { localStorage.setItem(SEEDS_KEY, JSON.stringify(S.tasks)); } catch (_) {} }
@@ -1009,9 +1013,9 @@
     },
     // For js/sync.js: was the saved list unreadable, and the sample tasks as this device first wrote them.
     unreadable: () => unreadable,
+    recovered() { unreadable = false; try { localStorage.removeItem(UNREADABLE_KEY); } catch (_) {} },
     seeds() { try { const l = JSON.parse(localStorage.getItem(SEEDS_KEY)); return Array.isArray(l) ? l : []; } catch (_) { return []; } },
     set(tasks) {
-      unreadable = false;
       S.tasks = tasks.map(normalizeTask);
       if (S.track.taskId !== null && !taskById(S.track.taskId)) clearCurrent();
       if (editingId !== null && !taskById(editingId)) closeForm();
