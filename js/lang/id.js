@@ -1816,7 +1816,7 @@ window.noonI18n.use({
   'حصن المسلم': "Hisnul Muslim",
   'الأذكار من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني، عن موقع hisnmuslim.com، مع تسجيلاته الصوتية.': "Zikir dari kitab «Hisnul Muslim» karya Syekh Sa'id bin Ali bin Wahf al-Qahthani, dari hisnmuslim.com, beserta rekaman audionya.",
   'ترجمات أحاديث الأذكار إلى الأردية والإندونيسية والتركية والإسبانية من موسوعة الأحاديث النبوية المترجمة (HadeethEnc).': "Terjemahan hadis-hadis zikir ke bahasa Urdu, Indonesia, Turki, dan Spanyol dari Ensiklopedia Terjemahan Hadis Nabi (HadeethEnc).",
-  'نصوص الكتب من المكتبة الشاملة، لمؤلفين توفّوا قبل سنة ١٣٥٠هـ، بنص المؤلف وحده دون حواشي المحققين ومقدماتهم. ولكل طبعة اسمها تحت عنوان الكتاب.': "Teks kitab dari al-Maktaba al-Shamela, karya para penulis yang wafat sebelum tahun 1350 H: hanya teks penulis, tanpa catatan dan pengantar para pentahkik. Nama setiap edisi tercantum di bawah judul kitab.",
+  'نصوص الكتب من المكتبة الشاملة: كتب المتقدّمين، وكتب علماء معاصرين منهم السعدي والألباني وابن باز وابن عثيمين والفوزان. بنص المؤلف وحده دون حواشي المحققين ومقدماتهم، ولكل طبعة اسمها تحت عنوان الكتاب.': "Teks kitab dari al-Maktabah asy-Syamilah: kitab para ulama terdahulu, dan kitab ulama masa kini, di antaranya as-Sa'di, al-Albani, Ibnu Baz, Ibnu Utsaimin, dan al-Fauzan. Hanya teks penulis, tanpa catatan dan pengantar penyunting; tiap edisi disebut di bawah judul kitab.",
   'الأسماء الحسنى ومعانيها الإنجليزية من AlAdhan.': "Asmaul Husna dan artinya dalam bahasa Inggris dari AlAdhan.",
   'الصوت والبث': "Audio dan siaran",
   'الإذاعات والتلاوات والتفسير الصوتي وأسماء السور باللغات من موقع MP3Quran.net (موقع الإذاعات الإسلامية).': "Stasiun, tilawah, tafsir audio, dan nama surah dalam berbagai bahasa dari MP3Quran.net.",
